@@ -17,6 +17,29 @@ export interface DealFile {
 
 const BUCKET_NAME = 'deal-files';
 
+// Espelha o bucket deal-files (migration TAG Etapa 3): 10 MB e tipos permitidos.
+export const DEAL_FILE_MAX_BYTES = 10 * 1024 * 1024;
+export const DEAL_FILE_ALLOWED_TYPES = [
+    'application/pdf',
+    'image/jpeg', 'image/png', 'image/webp', 'image/heic',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/plain', 'text/csv',
+] as const;
+
+/** Retorna a mensagem de erro, ou null se o arquivo pode ser enviado. */
+export function validateDealFile(file: { size: number; type: string }): string | null {
+    if (file.size > DEAL_FILE_MAX_BYTES) {
+        return 'Arquivo acima de 10 MB.';
+    }
+    if (!(DEAL_FILE_ALLOWED_TYPES as readonly string[]).includes(file.type)) {
+        return 'Tipo de arquivo não permitido. Envie PDF, imagem (JPG, PNG, WEBP, HEIC), Word, Excel, TXT ou CSV.';
+    }
+    return null;
+}
+
 export const dealFilesService = {
     /**
      * Get all files for a deal
@@ -40,6 +63,10 @@ export const dealFilesService = {
     async uploadFile(dealId: string, file: File) {
         if (!supabase) {
             return { data: null as DealFile | null, error: new Error('Supabase não configurado') };
+        }
+        const invalid = validateDealFile(file);
+        if (invalid) {
+            return { data: null as DealFile | null, error: new Error(invalid) };
         }
         const { data: { user } } = await supabase.auth.getUser();
 

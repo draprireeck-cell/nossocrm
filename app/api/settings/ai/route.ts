@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createStaticAdminClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 import { AI_DEFAULT_MODELS } from '@/lib/ai/defaults';
 
@@ -51,13 +52,16 @@ export async function GET() {
 
   const { data: orgSettings, error: orgError } = await supabase
     .from('organization_settings')
-    .select('ai_enabled, ai_provider, ai_model, ai_google_key, telegram_bot_token, telegram_chat_id')
+    .select('ai_enabled, ai_provider, ai_model, telegram_chat_id')
     .eq('organization_id', profile.organization_id)
     .maybeSingle();
 
   if (orgError) {
     return json({ error: orgError.message }, 500);
   }
+
+  // Segredos: só no servidor (colunas não legíveis por usuários).
+  const secrets = await getOrgSecrets(profile.organization_id);
 
   const aiEnabled = typeof orgSettings?.ai_enabled === 'boolean' ? orgSettings.ai_enabled : true;
 
@@ -71,8 +75,8 @@ export async function GET() {
     aiEnabled,
     aiProvider: 'google' as Provider,
     aiModel: orgSettings?.ai_model || AI_DEFAULT_MODELS.google,
-    aiHasGoogleKey: Boolean(orgSettings?.ai_google_key),
-    hasTelegramBot: Boolean(orgSettings?.telegram_bot_token),
+    aiHasGoogleKey: Boolean(secrets.aiGoogleKey),
+    hasTelegramBot: Boolean(secrets.telegramBotToken),
     telegramChatId: orgSettings?.telegram_chat_id ?? null,
   };
 
@@ -81,7 +85,7 @@ export async function GET() {
     return json({ ...baseResponse, aiGoogleKey: '' });
   }
 
-  return json({ ...baseResponse, aiGoogleKey: maskKey(orgSettings?.ai_google_key) });
+  return json({ ...baseResponse, aiGoogleKey: maskKey(secrets.aiGoogleKey) });
 }
 
 /**
@@ -153,7 +157,10 @@ export async function POST(req: Request) {
     dbUpdates.telegram_chat_id = updates.telegramChatId ? updates.telegramChatId.trim() || null : null;
   }
 
-  const { error: upsertError } = await supabase
+  // Gravação pelo servidor: as colunas de segredo não são legíveis por
+  // usuários, e o upsert precisa ler o valor proposto (EXCLUDED). O papel de
+  // gestor e a organização já foram conferidos acima, a partir do perfil.
+  const { error: upsertError } = await createStaticAdminClient()
     .from('organization_settings')
     .upsert(dbUpdates, { onConflict: 'organization_id' });
 

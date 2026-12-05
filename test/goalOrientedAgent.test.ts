@@ -167,6 +167,16 @@ function buildSupabaseMock({
   }
 }
 
+// Chaves de IA são lidas só no servidor (lib/supabase/orgSecrets) desde a TAG Etapa 3.
+vi.mock('@/lib/supabase/orgSecrets', () => ({
+  getOrgSecrets: vi.fn(async () => ({
+    aiGoogleKey: 'key-test',
+    aiOpenaiKey: null,
+    aiAnthropicKey: null,
+    telegramBotToken: null,
+  })),
+}));
+
 vi.mock('@/lib/ai/agent/provider-failover', () => ({
   generateWithFailover: vi.fn(async () => ({
     text: 'Olá! Como posso ajudar?',

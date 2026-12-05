@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { detectRecentTelegramMessage } from '@/lib/notifications/telegram';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 
@@ -26,18 +27,14 @@ export async function POST(req: Request): Promise<Response> {
   if (!profile?.organization_id) return json({ error: 'Organization not found' }, 404);
   if (profile.role !== 'admin') return json({ error: 'Forbidden' }, 403);
 
-  const { data: org } = await supabase
-    .from('organization_settings')
-    .select('telegram_bot_token')
-    .eq('organization_id', profile.organization_id)
-    .maybeSingle();
+  const { telegramBotToken } = await getOrgSecrets(profile.organization_id);
 
-  if (!org?.telegram_bot_token) {
+  if (!telegramBotToken) {
     return json({ error: 'Token não configurado' }, 400);
   }
 
   try {
-    const msg = await detectRecentTelegramMessage(org.telegram_bot_token);
+    const msg = await detectRecentTelegramMessage(telegramBotToken);
     if (!msg) return json({ found: false });
 
     // Salva o chat_id detectado

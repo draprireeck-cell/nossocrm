@@ -18,6 +18,7 @@ import { SECURITY_PREAMBLE } from '@/lib/ai/agent/agent.service';
 import { sanitizeIncomingMessage } from '@/lib/ai/agent/input-filter';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 import { getResolvedPrompt } from '@/lib/ai/prompts/server';
 import { renderPromptTemplate } from '@/lib/ai/prompts/render';
@@ -194,7 +195,7 @@ export async function POST(req: Request) {
 
   const { data: orgSettings, error: orgError } = await supabase
     .from('organization_settings')
-    .select('ai_enabled, ai_model, ai_google_key')
+    .select('ai_enabled, ai_model')
     .eq('organization_id', profile.organization_id)
     .single();
 
@@ -234,7 +235,7 @@ export async function POST(req: Request) {
 
   // Frontend expects "AI consent required" as a *payload* error.
   const provider: AIProvider = 'google';
-  const apiKey: string | null = orgSettings?.ai_google_key ?? null;
+  const apiKey: string | null = (await getOrgSecrets(profile.organization_id)).aiGoogleKey;
 
   if (orgError || !apiKey) {
     return json<AIActionResponse>({ error: 'AI consent required', consentType: 'AI_CONSENT' }, 200);

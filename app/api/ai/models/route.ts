@@ -9,6 +9,7 @@
 
 import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 
 // =============================================================================
@@ -114,18 +115,14 @@ export async function GET(request: NextRequest) {
     return json({ models: [] });
   }
 
-  const { data: settings, error: settingsError } = await supabase
-    .from('organization_settings')
-    .select('ai_google_key')
-    .eq('organization_id', profile.organization_id)
-    .maybeSingle();
+  const { aiGoogleKey } = await getOrgSecrets(profile.organization_id);
 
-  if (settingsError || !settings?.ai_google_key) {
+  if (!aiGoogleKey) {
     return json({ models: [] });
   }
 
   try {
-    const models = await fetchGoogleModels(settings.ai_google_key);
+    const models = await fetchGoogleModels(aiGoogleKey);
     return json({ models });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Erro desconhecido';

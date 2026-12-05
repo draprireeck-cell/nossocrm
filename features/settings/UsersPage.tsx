@@ -3,7 +3,8 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { ConfirmDialog as ConfirmModal } from '@/components/ui/confirm-dialog';
-import { Loader2, UserPlus, Crown, Briefcase, KeyRound, Mail, Check, X, Sparkles, Clock, RefreshCw, Trash2, Link, Copy, CheckCircle2 } from 'lucide-react';
+import { roleLabel } from '@/lib/auth/roles';
+import { Loader2, UserPlus, Crown, Briefcase, ClipboardList, KeyRound, Mail, Check, X, Sparkles, Clock, RefreshCw, Trash2, Link, Copy, CheckCircle2 } from 'lucide-react';
 
 interface Profile {
     id: string;
@@ -347,7 +348,12 @@ export const UsersPage: React.FC = () => {
                                             {user.role === 'admin' ? (
                                                 <>
                                                     <Crown className="h-3.5 w-3.5" />
-                                                    Administrador
+                                                    Gestor
+                                                </>
+                                            ) : user.role === 'secretaria' ? (
+                                                <>
+                                                    <ClipboardList className="h-3.5 w-3.5" />
+                                                    Secretária
                                                 </>
                                             ) : (
                                                 <>
@@ -460,7 +466,7 @@ export const UsersPage: React.FC = () => {
                                                             ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
                                                             : 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
                                                             }`}>
-                                                            {invite.role}
+                                                            {roleLabel(invite.role)}
                                                         </span>
                                                         <span className="text-xs text-slate-400">
                                                             {invite.expires_at
@@ -507,7 +513,7 @@ export const UsersPage: React.FC = () => {
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                                         Cargo
                                     </label>
-                                    <div className="grid grid-cols-2 gap-3">
+                                    <div className="grid grid-cols-3 gap-3">
                                         <button
                                             type="button"
                                             onClick={() => setNewUserRole('vendedor')}
@@ -528,6 +534,24 @@ export const UsersPage: React.FC = () => {
                                         </button>
                                         <button
                                             type="button"
+                                            onClick={() => setNewUserRole('secretaria')}
+                                            className={`relative p-3 rounded-xl border-2 text-left transition-all ${newUserRole === 'secretaria'
+                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                                                : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                                                }`}
+                                        >
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <ClipboardList className={`h-4 w-4 ${newUserRole === 'secretaria' ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400'}`} />
+                                                <span className={`font-medium text-sm ${newUserRole === 'secretaria' ? 'text-primary-900 dark:text-primary-100' : 'text-slate-700 dark:text-slate-300'}`}>
+                                                    Secretária
+                                                </span>
+                                            </div>
+                                            {newUserRole === 'secretaria' && (
+                                                <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary-500" />
+                                            )}
+                                        </button>
+                                        <button
+                                            type="button"
                                             onClick={() => setNewUserRole('admin')}
                                             className={`relative p-3 rounded-xl border-2 text-left transition-all ${newUserRole === 'admin'
                                                 ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
@@ -537,7 +561,7 @@ export const UsersPage: React.FC = () => {
                                             <div className="flex items-center gap-2 mb-1">
                                                 <Crown className={`h-4 w-4 ${newUserRole === 'admin' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}`} />
                                                 <span className={`font-medium text-sm ${newUserRole === 'admin' ? 'text-amber-900 dark:text-amber-100' : 'text-slate-700 dark:text-slate-300'}`}>
-                                                    Admin
+                                                    Gestor
                                                 </span>
                                             </div>
                                             {newUserRole === 'admin' && (

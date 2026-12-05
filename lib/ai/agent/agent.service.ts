@@ -16,6 +16,7 @@ import { checkTokenBudget } from './token-budget';
 import { buildLeadContext, formatContextForPrompt } from './context-builder';
 import { getChannelRouter } from '@/lib/messaging/channel-router.service';
 import { extractAndUpdateBANT } from '../extraction/extraction.service';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import {
   buildConversationalPromptFromPatterns,
 } from './generative-schema';
@@ -113,7 +114,7 @@ export async function getOrgAIConfig(
   const { data: orgSettings, error } = await supabase
     .from('organization_settings')
     .select(
-      'ai_enabled, ai_provider, ai_model, ai_google_key, ai_hitl_threshold, ai_hitl_min_confidence, ai_hitl_expiration_hours, ai_config_mode, ai_learned_patterns, ai_template_id, ai_takeover_enabled, ai_takeover_minutes, ai_base_system_prompt, timezone'
+      'ai_enabled, ai_provider, ai_model, ai_hitl_threshold, ai_hitl_min_confidence, ai_hitl_expiration_hours, ai_config_mode, ai_learned_patterns, ai_template_id, ai_takeover_enabled, ai_takeover_minutes, ai_base_system_prompt, timezone'
     )
     .eq('organization_id', organizationId)
     .maybeSingle();
@@ -130,7 +131,8 @@ export async function getOrgAIConfig(
 
   const provider = (orgSettings.ai_provider || AI_DEFAULT_PROVIDER) as AIProvider;
 
-  const apiKey = orgSettings.ai_google_key || '';
+  // Chave lida só no servidor (coluna não legível por usuários).
+  const apiKey = (await getOrgSecrets(organizationId)).aiGoogleKey || '';
 
   if (!apiKey) {
     console.warn('[AIAgent] No API key configured for provider:', provider);
@@ -1097,11 +1099,12 @@ async function handleHandoff(
   if (lastMessage) {
     const { data: orgTelegram } = await supabase
       .from('organization_settings')
-      .select('telegram_bot_token, telegram_chat_id')
+      .select('telegram_chat_id')
       .eq('organization_id', organizationId)
       .maybeSingle();
+    const { telegramBotToken } = await getOrgSecrets(organizationId);
 
-    if (orgTelegram?.telegram_bot_token && orgTelegram?.telegram_chat_id) {
+    if (telegramBotToken && orgTelegram?.telegram_chat_id) {
       const { sendTelegramMessage, formatHandoffMessage } = await import('@/lib/notifications/telegram');
       const message = formatHandoffMessage({
         contactName: context.contact?.name ?? 'Lead',
@@ -1112,7 +1115,7 @@ async function handleHandoff(
         dealId: context.deal?.id,
       });
       await sendTelegramMessage(
-        orgTelegram.telegram_bot_token,
+        telegramBotToken,
         orgTelegram.telegram_chat_id,
         message
       ).catch((err: unknown) => {

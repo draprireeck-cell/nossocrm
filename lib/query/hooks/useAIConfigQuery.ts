@@ -53,6 +53,11 @@ export interface TemplateStage {
   prompt_template: string;
 }
 
+// Colunas legíveis pelo cliente. Nunca usar select('*'): as chaves de IA e o
+// token do Telegram não são legíveis por usuários (migration TAG Etapa 3).
+const ORG_AI_CONFIG_COLUMNS =
+  'organization_id, ai_provider, ai_model, ai_enabled, ai_config_mode, ai_template_id, ai_learned_patterns, ai_hitl_threshold, ai_takeover_enabled, ai_takeover_minutes, created_at, updated_at';
+
 // =============================================================================
 // Query: Organization AI Config
 // =============================================================================
@@ -68,7 +73,7 @@ export function useAIConfigQuery() {
       const supabase = getClient();
       const { data, error } = await supabase
         .from('organization_settings')
-        .select('*')
+        .select(ORG_AI_CONFIG_COLUMNS)
         .eq('organization_id', profile.organization_id)
         .single();
 
@@ -115,7 +120,7 @@ export function useUpdateAIConfigMutation() {
           updated_at: new Date().toISOString(),
         })
         .eq('organization_id', profile.organization_id)
-        .select()
+        .select(ORG_AI_CONFIG_COLUMNS)
         .single();
 
       if (error) {

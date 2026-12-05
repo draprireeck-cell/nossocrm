@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 import { getModel, type AIProvider } from '@/lib/ai/config';
 
@@ -87,7 +88,7 @@ export async function requireAITaskContext(req: Request): Promise<AITaskContext>
 
   const { data: orgSettings, error: orgError } = await supabase
     .from('organization_settings')
-    .select('ai_enabled, ai_model, ai_google_key')
+    .select('ai_enabled, ai_model')
     .eq('organization_id', organizationId)
     .single();
 
@@ -97,7 +98,7 @@ export async function requireAITaskContext(req: Request): Promise<AITaskContext>
   }
 
   const provider: AIProvider = 'google';
-  const apiKey: string | null = orgSettings?.ai_google_key ?? null;
+  const apiKey: string | null = (await getOrgSecrets(organizationId)).aiGoogleKey;
 
   if (orgError || !apiKey) {
     throw new AITaskHttpError(

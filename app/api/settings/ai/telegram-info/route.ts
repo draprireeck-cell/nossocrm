@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { getTelegramBotInfo } from '@/lib/notifications/telegram';
 
 function json<T>(body: T, status = 200): Response {
@@ -23,18 +24,14 @@ export async function GET(): Promise<Response> {
   if (!profile?.organization_id) return json({ error: 'Organization not found' }, 404);
   if (profile.role !== 'admin') return json({ error: 'Forbidden' }, 403);
 
-  const { data: org } = await supabase
-    .from('organization_settings')
-    .select('telegram_bot_token')
-    .eq('organization_id', profile.organization_id)
-    .maybeSingle();
+  const { telegramBotToken } = await getOrgSecrets(profile.organization_id);
 
-  if (!org?.telegram_bot_token) {
+  if (!telegramBotToken) {
     return json({ error: 'Token não configurado' }, 400);
   }
 
   try {
-    const info = await getTelegramBotInfo(org.telegram_bot_token);
+    const info = await getTelegramBotInfo(telegramBotToken);
     return json({ username: info.username, firstName: info.firstName });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro desconhecido';

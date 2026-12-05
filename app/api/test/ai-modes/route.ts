@@ -12,6 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { generateText } from 'ai';
 import { getModel } from '@/lib/ai/config';
 import {
@@ -52,7 +53,7 @@ export async function GET() {
     const { data: orgSettings } = await supabase
       .from('organization_settings')
       .select(
-        'ai_config_mode, ai_template_id, ai_learned_patterns, ai_model, ai_google_key, ai_enabled'
+        'ai_config_mode, ai_template_id, ai_learned_patterns, ai_model, ai_enabled'
       )
       .eq('organization_id', profile.organization_id)
       .single();
@@ -89,7 +90,7 @@ export async function GET() {
       'learnedCriteria' in (orgSettings.ai_learned_patterns as object);
 
     // Check API key
-    const hasApiKey = !!orgSettings?.ai_google_key;
+    const hasApiKey = !!(await getOrgSecrets(profile.organization_id)).aiGoogleKey;
 
     return NextResponse.json({
       status: 'ok',
@@ -189,9 +190,10 @@ export async function POST(request: NextRequest) {
     // Get org settings
     const { data: orgSettings } = await supabase
       .from('organization_settings')
-      .select('*')
+      .select('ai_provider, ai_model, ai_config_mode, ai_template_id, ai_learned_patterns, ai_enabled')
       .eq('organization_id', profile.organization_id)
       .single();
+    const secrets = await getOrgSecrets(profile.organization_id);
 
     if (!orgSettings) {
       return NextResponse.json({ error: 'No org settings' }, { status: 404 });
@@ -202,13 +204,13 @@ export async function POST(request: NextRequest) {
     let apiKey = '';
     switch (provider) {
       case 'google':
-        apiKey = orgSettings.ai_google_key || '';
+        apiKey = secrets.aiGoogleKey || '';
         break;
       case 'openai':
-        apiKey = orgSettings.ai_openai_key || '';
+        apiKey = secrets.aiOpenaiKey || '';
         break;
       case 'anthropic':
-        apiKey = orgSettings.ai_anthropic_key || '';
+        apiKey = secrets.aiAnthropicKey || '';
         break;
     }
 

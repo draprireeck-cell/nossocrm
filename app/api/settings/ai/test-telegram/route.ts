@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
 import { sendTelegramMessage } from '@/lib/notifications/telegram';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 
@@ -27,17 +28,18 @@ export async function POST(req: Request): Promise<Response> {
 
   const { data: org } = await supabase
     .from('organization_settings')
-    .select('telegram_bot_token, telegram_chat_id')
+    .select('telegram_chat_id')
     .eq('organization_id', profile.organization_id)
     .maybeSingle();
+  const { telegramBotToken } = await getOrgSecrets(profile.organization_id);
 
-  if (!org?.telegram_bot_token || !org?.telegram_chat_id) {
+  if (!telegramBotToken || !org?.telegram_chat_id) {
     return json({ error: 'Telegram não configurado. Salve o token e o Chat ID primeiro.' }, 400);
   }
 
   try {
     await sendTelegramMessage(
-      org.telegram_bot_token,
+      telegramBotToken,
       org.telegram_chat_id,
       '✅ <b>NossoCRM — Teste de notificação</b>\n\nSe você recebeu esta mensagem, as notificações de handoff estão configuradas corretamente!',
     );

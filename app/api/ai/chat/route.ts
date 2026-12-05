@@ -4,6 +4,8 @@
 import { createAgentUIStreamResponse, UIMessage } from 'ai';
 import { createCRMAgent } from '@/lib/ai/crmAgent';
 import { createClient } from '@/lib/supabase/server';
+import { getOrgSecrets } from '@/lib/supabase/orgSecrets';
+import { isGestor } from '@/lib/auth/roles';
 import { AI_DEFAULT_MODELS } from '@/lib/ai/defaults';
 import type { CRMCallOptions } from '@/types/ai';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
@@ -91,6 +93,16 @@ export async function POST(req: Request) {
         .eq('id', user.id)
         .single();
 
+    // TAG Etapa 3: as ferramentas do agente (lib/ai/tools.ts) usam service role e
+    // não aplicam a carteira por vendedor. Até a Etapa 4 restringir cada
+    // ferramenta, o chat com ferramentas fica disponível só para o gestor.
+    if (!isGestor(profile?.role)) {
+        return new Response(
+            'O assistente de IA está disponível apenas para o gestor nesta versão.',
+            { status: 403 }
+        );
+    }
+
     // Alguns usuários legados podem existir sem organization_id no profile (ex.: signup sem raw_user_meta_data).
     // Se veio boardId no contexto e o board é visível para o usuário autenticado (RLS), inferimos a org com segurança.
     let organizationId = profile?.organization_id ?? null;
@@ -133,7 +145,7 @@ export async function POST(req: Request) {
     // 3. Get AI settings (org-wide: organization_settings é a fonte de verdade)
     const { data: orgSettings } = await supabase
         .from('organization_settings')
-        .select('ai_enabled, ai_provider, ai_model, ai_google_key')
+        .select('ai_enabled, ai_provider, ai_model')
         .eq('organization_id', organizationId)
         .maybeSingle();
 
@@ -155,7 +167,7 @@ export async function POST(req: Request) {
 
     const provider: AIProvider = 'google';
     const modelId: string | null = orgSettings?.ai_model ?? null;
-    const apiKey: string | null = orgSettings?.ai_google_key ?? null;
+    const apiKey: string | null = (await getOrgSecrets(organizationId)).aiGoogleKey;
 
     if (!apiKey) {
         return new Response(
