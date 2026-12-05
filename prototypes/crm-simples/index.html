@@ -283,6 +283,7 @@ dialog.wide{width:min(940px,calc(100vw - 24px))}
 .distlist .chk.all{display:flex;font-weight:600;position:sticky;top:0;background:var(--panel);z-index:1}
 .distlist .chk:last-child{border-bottom:0}
 .journey{list-style:none;margin:0;padding:0}
+.fwdtd select{min-height:38px;font-size:14px;padding:0 8px;max-width:190px}
 .journey li{display:flex;gap:12px;position:relative;padding-bottom:14px}.journey li>div{flex:1 1 auto;min-width:0}.journey .jdot{flex:none}
 .journey li:not(:last-child)::before{content:"";position:absolute;left:8px;top:18px;bottom:-2px;width:2px;background:var(--line)}
 .journey .jdot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);margin-top:2px}
@@ -864,7 +865,7 @@ function contactMatch(c){
   if(q&&!norm([c.name,c.company,c.email,c.spec,c.channel,c.notes].join(' ')).includes(q)&&!(qd.length>=4&&phoneDigits(c.phone).includes(qd)))return false;return true;
 }
 function vContacts(){
-  return `<div class="pagehead"><div><h1>Contatos e leads</h1><p>Cadastre um lead por vez ou importe uma planilha com vários de uma só vez.</p></div><div class="toolbar" style="margin:0">${isAdmin?'<button class="btn" data-act="distribute">Enviar para vendedor</button>':''}<button class="btn" data-act="import-leads">Importar planilha</button><button class="btn primary" data-act="new-contact">+ Novo lead</button></div></div>
+  return `<div class="pagehead"><div><h1>Contatos e leads</h1><p>Cadastre um lead por vez ou importe uma planilha. Depois, escolha em cada lead o vendedor que vai atendê-lo.</p></div><div class="toolbar" style="margin:0"><button class="btn" data-act="import-leads">Importar planilha</button><button class="btn primary" data-act="new-contact">+ Novo lead</button></div></div>
   <div class="toolbar"><label class="search"><span class="sr">Buscar contatos</span><input id="cq" type="search" placeholder="Buscar por nome, telefone, especialidade ou empresa" value="${esc(prefs.cq)}" autocomplete="off"></label><label><span class="sr">Responsável</span><select id="cowner">${ownerOpts(prefs.cowner,'Todos os responsáveis')}</select></label>
   <label><span class="sr">Primeiro contato</span><select id="cchan"><option value="todos">Todos os canais</option>${CHANNELS.map(ch=>`<option ${prefs.cchan===ch?'selected':''}>${ch}</option>`).join('')}</select></label></div><div id="cres"></div>`;
 }
@@ -872,12 +873,12 @@ function contactResults(){
   const box=$('#cres');if(!box)return;
   if(!db.contacts.length){box.innerHTML=`<section class="state"><h2>Nenhum lead ou contato cadastrado</h2><p>Cadastre o primeiro lead manualmente ou importe uma planilha do Excel com nome, telefone, especialidade, canal do primeiro contato e confirmações de CFM e cadastro bancário.</p><div class="ops"><button class="btn primary" data-act="import-leads">Importar planilha</button><button class="btn" data-act="new-contact">+ Novo lead</button></div></section>`;return}
   const base=db.contacts.filter(contactMatch),hasDeal=c=>db.deals.some(d=>d.contactId===c.id);
-  const F={todos:[' Todos',()=>true],leads:['Leads sem negócio',c=>!hasDeal(c)],cfm:['CFM a confirmar',c=>pendConf(c.cfm)],banco:['Bancário a confirmar',c=>pendConf(c.bank)]};
+  const F={todos:[' Todos',()=>true],semv:['Aguardando vendedor',c=>!isAssigned(c)],leads:['Leads sem negócio',c=>!hasDeal(c)],cfm:['CFM a confirmar',c=>pendConf(c.cfm)],banco:['Bancário a confirmar',c=>pendConf(c.bank)]};
   const chips=`<div class="chips" role="group" aria-label="Filtrar">${Object.entries(F).map(([k,[l,f]])=>`<button class="chip" data-act="cfilter" data-v="${k}" aria-pressed="${prefs.cf===k}">${l.trim()}<small>${base.filter(f).length}</small></button>`).join('')}</div>`;
   const list=base.filter((F[prefs.cf]||F.todos)[1]).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||a.name.localeCompare(b.name));
   if(!list.length){box.innerHTML=chips+`<div class="panel inline-state" role="status"><h3>${prefs.cq?`Nenhum lead encontrado para “${esc(prefs.cq)}”`:'Nenhum lead com esses filtros'}</h3><p>Confira a grafia, busque pelo telefone ou tente outro filtro.</p><div class="ops"><button class="btn sm" data-act="clear-cq">Limpar filtros</button><button class="btn sm primary" data-act="new-contact">+ Novo lead</button></div></div>`;return}
-  box.innerHTML=chips+`<div class="summary">${plural(list.length,'registro','registros')} · mais recentes primeiro</div><div class="tablewrap"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>Primeiro contato</th><th>CFM</th><th>Bancário</th><th>Responsável</th><th>Negócios</th></tr></thead><tbody>${list.map(c=>{const ds=db.deals.filter(d=>d.contactId===c.id),op=ds.filter(d=>OPEN.includes(d.stage));
-    return `<tr data-act="open-contact" data-id="${c.id}" tabindex="0" class="${flashId===c.id||(window.__flashSet&&window.__flashSet.has(c.id))?'flash':''}"><td><span class="nm">${esc(c.name)}</span><div class="sub">${esc([c.spec,c.company].filter(Boolean).join(' · ')||'—')}</div></td><td data-l="Telefone" class="nowrap">${esc(c.phone||'—')}</td><td data-l="Primeiro contato">${esc(c.channel||'—')}</td><td data-l="CFM">${confTag(c.cfm||'')}</td><td data-l="Bancário">${confTag(c.bank||'')}</td><td data-l="Responsável" class="nowrap">${esc(ushort(c.owner))}</td><td data-l="Negócios">${ds.length?`${op.length} em aberto${ds.length>op.length?` · ${ds.length-op.length} no histórico`:''}`:'<span class="sub">Lead sem negócio</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+  box.innerHTML=chips+`<div class="summary">${plural(list.length,'registro','registros')} · mais recentes primeiro</div><div class="tablewrap"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>Primeiro contato</th><th>CFM</th><th>Bancário</th><th>Vendedor</th><th>Negócios</th></tr></thead><tbody>${list.map(c=>{const ds=db.deals.filter(d=>d.contactId===c.id),op=ds.filter(d=>OPEN.includes(d.stage));
+    return `<tr data-act="open-contact" data-id="${c.id}" tabindex="0" class="${flashId===c.id||(window.__flashSet&&window.__flashSet.has(c.id))?'flash':''}"><td><span class="nm">${esc(c.name)}</span><div class="sub">${esc([c.spec,c.company].filter(Boolean).join(' · ')||'—')}</div></td><td data-l="Telefone" class="nowrap">${esc(c.phone||'—')}</td><td data-l="Primeiro contato">${esc(c.channel||'—')}</td><td data-l="CFM">${confTag(c.cfm||'')}</td><td data-l="Bancário">${confTag(c.bank||'')}</td><td data-l="Vendedor" data-act="noop" class="nowrap fwdtd">${fwdCell(c)}</td><td data-l="Negócios">${ds.length?`${op.length} em aberto${ds.length>op.length?` · ${ds.length-op.length} no histórico`:''}`:'<span class="sub">Lead sem negócio</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
   flashId=null;window.__flashSet=null;
 }
 function vContact(id){
@@ -889,7 +890,7 @@ function vContact(id){
   return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a><div class="dhead"><div><p class="crumb">Contatos e leads${ds.length?'':' · lead sem negócio'}</p><h1>${esc(c.name)}</h1><p class="co">${esc([c.spec,c.company].filter(Boolean).join(' · ')||'Sem especialidade informada')} · Responsável: ${esc(uname(c.owner))}</p></div><div class="acts"><button class="btn" data-act="edit-contact" data-id="${c.id}">Editar</button><button class="btn" data-act="del-contact" data-id="${c.id}">Excluir</button></div></div>
   <div class="dgrid"><div>${journeyPanel(c)}<section class="panel" style="margin-bottom:20px"><div class="ph"><h2>Negócios relacionados (${ds.length})</h2><button class="btn sm ${ds.length?'':'primary'}" data-act="new-deal" data-contact="${c.id}">+ Novo negócio</button></div>${ds.length?`<ul class="alist">${ds.map(d=>{const at=attention(d);return `<li class="act" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="t"><a href="#negocio-${d.id}">${esc(d.name)}</a></p><p class="meta">${OPEN.includes(d.stage)?esc(d.stage):`<span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span>`} · ${esc(money(d.value))} · ${esc(ushort(d.owner))} ${at.map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join(' ')}</p></div><div class="ops"><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir</button></div></li>`}).join('')}</ul>`:'<p class="muted">Este lead ainda não tem negócio. Quando houver interesse concreto, crie um negócio para acompanhar no funil.</p>'}</section>
   <section class="panel"><div class="ph"><h2>Histórico de atividades</h2><button class="btn sm primary" data-act="new-act" data-contact="${c.id}">+ Nova atividade</button></div>${open.length||closed.length?`<ul class="alist">${open.concat(closed).map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade registrada com este lead.</p>'}</section></div>
-  <aside class="panel"><h2 style="margin-bottom:14px">Dados do lead</h2><dl><dt>Especialidade / profissão</dt><dd>${esc(c.spec||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>Primeiro contato</dt><dd>${esc(c.channel||'—')}</dd>${confRow('cfm','Cadastro no CFM')}${confRow('bank','Cadastro bancário')}<dt>Empresa / clínica</dt><dd>${esc(c.company||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Responsável</dt><dd>${esc(uname(c.owner))}</dd><dt>Cadastrado em</dt><dd>${c.createdAt?fmtDate(c.createdAt):'—'}${c.source?` <span class="sub">· ${esc(c.source)}</span>`:''}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl>
+  <aside class="panel"><h2 style="margin-bottom:14px">Dados do lead</h2><dl><dt>Especialidade / profissão</dt><dd>${esc(c.spec||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>Primeiro contato</dt><dd>${esc(c.channel||'—')}</dd>${confRow('cfm','Cadastro no CFM')}${confRow('bank','Cadastro bancário')}<dt>Empresa / clínica</dt><dd>${esc(c.company||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Vendedor</dt><dd>${isAssigned(c)?`${esc(uname(c.owner))} <span class="sub">· encaminhado em ${dBR(assignedDate(c))}, definitivo</span>`:isAdmin?`<button class="btn sm primary" data-act="fwd" data-id="${c.id}">Escolher vendedor</button>`:'<span class="seal">Aguardando gestão</span>'}</dd><dt>Cadastrado em</dt><dd>${c.createdAt?fmtDate(c.createdAt):'—'}${c.source?` <span class="sub">· ${esc(c.source)}</span>`:''}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl>
   <div class="notes"><p class="sub" style="margin-bottom:4px">Observações</p>${c.notes?esc(c.notes):'<span class="muted">Sem observações. Use “Editar” para registrar informações adicionais.</span>'}</div></aside></div>`;
 }
 function contactForm(id){
@@ -901,12 +902,13 @@ function contactForm(id){
    `<div class="row2">${fld('c-spec','Especialidade médica / profissão',`<input id="c-spec" value="${esc(v.spec||'')}" placeholder="Ex.: Dermatologia, Enfermeira" autocomplete="off">`,null)}${fld('c-channel','Como foi o primeiro contato',`<select id="c-channel">${chOpts}</select>`,null)}</div>`+
    `<div class="row2">${fld('c-cfm','Cadastro no CFM',confSel('c-cfm',v.cfm),null)}${fld('c-bank','Cadastro bancário',confSel('c-bank',v.bank),null)}</div>`+
    `<div class="row2">${fld('c-company','Empresa / clínica',`<input id="c-company" value="${esc(v.company||'')}" autocomplete="off">`,null)}${fld('c-email','E-mail',`<input id="c-email" type="email" value="${esc(v.email||'')}" placeholder="nome@clinica.com.br">`,null)}</div>`+
-   fld('c-owner','Responsável',`<select id="c-owner">${userOpts(v.owner)}</select>`,null)+
+   (c&&isAssigned(c)?`<input type="hidden" id="c-owner" value=""><p class="note-in" style="margin-bottom:12px">Vendedor: <b>${esc(uname(c.owner))}</b> · encaminhado em ${dBR(assignedDate(c))}. O encaminhamento é definitivo.</p>`:isAdmin?fld('c-owner','Encaminhar para vendedor',`<select id="c-owner"><option value="">Decidir depois (fica aguardando vendedor)</option>${sellerOptsHTML('')}</select>`,'Depois de encaminhado, o lead não pode ser enviado para outro vendedor.'):`<input type="hidden" id="c-owner" value="${esc(ME||'')}"><p class="note-in" style="margin-bottom:12px">Este lead fica com você.</p>`)+
    fld('c-notes','Observações',`<textarea id="c-notes" rows="4" placeholder="Informações adicionais: interesse, melhor horário para contato, indicação de quem…">${esc(v.notes||'')}</textarea>`,null)+foot(c?'Salvar':'Cadastrar lead'),
   f=>{const e={},name=val(f,'c-name'),email=val(f,'c-email'),pd=phoneDigits(val(f,'c-phone'));if(!name)e['c-name']='Informe o nome do lead.';if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))e['c-email']='E-mail inválido. Ex.: nome@clinica.com.br';
     const dup=pd.length>=8&&db.contacts.find(x=>x.id!==c?.id&&phoneDigits(x.phone)===pd);if(dup)e['c-phone']=`Este telefone já está cadastrado para ${dup.name}.`;if(!showErrs(f,e))return;
-    const data={name,company:val(f,'c-company'),phone:fmtPhone(val(f,'c-phone')),email,owner:val(f,'c-owner'),spec:val(f,'c-spec'),channel:val(f,'c-channel'),cfm:val(f,'c-cfm'),bank:val(f,'c-bank'),notes:val(f,'c-notes')},nid=c?c.id:uid('c');
-    const ok=commit(()=>{if(c)Object.assign(contactOf(c.id),data);else{db.contacts.push({id:nid,...data,createdAt:Date.now()});flashId=nid;prefs.cq='';prefs.cowner='todos';prefs.cf='todos';prefs.cchan='todos';savePrefs()}},c?'Lead atualizado.':`Lead “${name}” cadastrado.`,c?{}:{label:'Abrir',fn:()=>go('contato-'+nid)});
+    const data={name,company:val(f,'c-company'),phone:fmtPhone(val(f,'c-phone')),email,owner:c?c.owner:ME,spec:val(f,'c-spec'),channel:val(f,'c-channel'),cfm:val(f,'c-cfm'),bank:val(f,'c-bank'),notes:val(f,'c-notes')},nid=c?c.id:uid('c');
+    const fsid=c&&isAssigned(c)?'':val(f,'c-owner'),fu=USERS.find(x=>x.id===fsid);
+    const ok=commit(()=>{if(c)Object.assign(contactOf(c.id),data);else db.contacts.push({id:nid,...data,assignedAt:null,createdAt:Date.now()});if(fsid)applyForward(contactOf(nid),fsid,Date.now());if(!c){flashId=nid;prefs.cq='';prefs.cowner='todos';prefs.cf='todos';prefs.cchan='todos';savePrefs()}},(c?'Lead atualizado.':`Lead “${name}” cadastrado.`)+(fu?` Encaminhado para ${fu.name}.`:''),c?{}:{label:'Abrir',fn:()=>go('contato-'+nid)});
     if(ok)dlg.close()});
 }
 /* ---------- Importação de planilha ---------- */
@@ -970,7 +972,7 @@ function importDialog(){
     <div class="impsum"><span><b>${cnt('new')}</b> novos</span><span><b>${cnt('exists')}</b> já cadastrados</span><span><b>${cnt('dupfile')}</b> repetidos na planilha</span><span class="${cnt('skip')?'late-t':''}"><b>${cnt('skip')}</b> sem nome</span></div>
     <div class="tablewrap impprev"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>Especialidade</th><th>1º contato</th><th>CFM</th><th>Bancário</th><th>Situação</th></tr></thead><tbody>${rows.slice(0,8).map(r=>`<tr style="cursor:default"><td>${esc(r.name||'—')}${r.notes?`<div class="sub">${esc(r.notes.slice(0,60))}</div>`:''}</td><td data-l="Telefone" class="nowrap">${esc(r.phone||'—')}</td><td data-l="Especialidade">${esc(r.spec||'—')}</td><td data-l="1º contato">${esc(r.channel||'—')}</td><td data-l="CFM">${confTag(r.cfm)}</td><td data-l="Bancário">${confTag(r.bank)}</td><td data-l="Situação"><span class="${ST_LBL[r.st][1]?'seal '+ST_LBL[r.st][1]:'tag'}">${ST_LBL[r.st][0]}${r.st==='exists'?': '+esc(r.exName):''}</span></td></tr>`).join('')}</tbody></table></div>${rows.length>8?`<p class="hint">Mostrando 8 de ${rows.length} linhas.</p>`:''}
     <h3 style="font-size:15px;margin-top:8px">3. Opções</h3>
-    <div class="row2">${fld('imp-owner','Responsável pelos novos leads',`<select id="imp-owner">${userOpts(ME||USERS[0]?.id)}</select>`,null)}<div class="fld" style="justify-content:flex-end;gap:2px"><label class="chk"><input type="checkbox" id="imp-upd"> Completar dados dos já cadastrados</label><label class="chk"><input type="checkbox" id="imp-deal"> Criar um negócio em Entrada para cada lead novo</label></div></div>
+    <div class="row2">${isAdmin?fld('imp-owner','Encaminhar os novos leads para',`<select id="imp-owner"><option value="">Ninguém agora: escolher lead a lead</option>${sellerOptsHTML('')}</select>`,'Se escolher um vendedor, todos os novos vão para ele de forma definitiva.'):`<input type="hidden" id="imp-owner" value="${esc(ME||'')}"><p class="note-in">Os novos leads ficam com você.</p>`}<div class="fld" style="justify-content:flex-end;gap:2px"><label class="chk"><input type="checkbox" id="imp-upd"> Completar dados dos já cadastrados</label><label class="chk"><input type="checkbox" id="imp-deal"> Criar um negócio em Entrada para cada lead novo</label></div></div>
     <p class="hint">“Completar” só preenche campos vazios e marca CFM/bancário como confirmados quando a planilha disser “sim”; nada é apagado.</p>`;
     f.querySelector('#impFoot').innerHTML=`<button type="button" class="btn" id="impBack">Trocar arquivo</button><button class="btn primary" type="submit" ${cnt('new')?'':'disabled'}>${btnL(false)}</button>`;
     f.querySelector('#impBack').addEventListener('click',()=>{model=null;step1(f)});
@@ -981,13 +983,13 @@ function importDialog(){
 }
 function doImport(f,model,fileName){
   if(model.map.name==null){const s=f.querySelector('.errsum');s.hidden=false;s.textContent='Indique qual coluna tem o nome dos leads.';return}
-  const rows=evalRows(model),owner=val(f,'imp-owner'),upd=f.querySelector('#imp-upd').checked,mkDeal=f.querySelector('#imp-deal').checked;
+  const rows=evalRows(model),fsid=val(f,'imp-owner'),owner=fsid||ME,upd=f.querySelector('#imp-upd').checked,mkDeal=f.querySelector('#imp-deal').checked;
   const nw=rows.filter(r=>r.st==='new'),ex=upd?rows.filter(r=>r.st==='exists'):[];
   if(!nw.length&&!ex.length){const s=f.querySelector('.errsum');s.hidden=false;s.textContent='Nada a importar: todos os leads já estão cadastrados. Marque “Completar dados dos já cadastrados” se quiser atualizá-los.';return}
   const now=Date.now(),src='Importado de '+fileName+' em '+fmtDate(now),ids=new Set();let changed=0;
   afterSave=mode==='shared'?()=>toast(`Importação salva na base da equipe: ${plural(nw.length,'lead','leads')} disponíveis para todos.`):null;
   const ok=commit(()=>{
-    nw.forEach(r=>{const id=uid('c');ids.add(id);db.contacts.push({id,name:r.name,company:r.company,phone:r.phone,email:r.email,owner,spec:r.spec,channel:r.channel,cfm:r.cfm,bank:r.bank,notes:r.notes,source:src,createdAt:now});
+    nw.forEach(r=>{const id=uid('c');ids.add(id);db.contacts.push({id,name:r.name,company:r.company,phone:r.phone,email:r.email,owner,spec:r.spec,channel:r.channel,cfm:r.cfm,bank:r.bank,notes:r.notes,source:src,createdAt:now,assignedAt:fsid?now:null,...(fsid?{assignedBy:ME||''}:{})});
       if(mkDeal)db.deals.push({id:uid('d'),name:'Primeiro atendimento — '+r.name,contactId:id,value:null,owner,deadline:'',notes:r.notes||'',stage:'Entrada',createdAt:now,updatedAt:now,stageChangedAt:now,closedAt:null,lostReason:'',prevStage:'',log:[{at:now,text:'Negócio criado em Entrada (importação de leads)'}]})});
     ex.forEach(r=>{const c=contactOf(r.exId);if(!c)return;let ch=false;['company','email','spec','channel','notes'].forEach(k=>{if(r[k]&&!c[k]){c[k]=r[k];ch=true}});if(r.phone&&!c.phone){c.phone=r.phone;ch=true}['cfm','bank'].forEach(k=>{if(r[k]==='sim'&&c[k]!=='sim'){c[k]='sim';ch=true}else if(r[k]&&!c[k]){c[k]=r[k];ch=true}});if(ch){changed++;ids.add(c.id)}});
     Object.assign(prefs,{cq:'',cowner:'todos',cf:'todos',cchan:'todos'});savePrefs();window.__flashSet=ids;
@@ -1001,7 +1003,7 @@ function leadInfo(c){
   const ds=db.deals.filter(d=>d.contactId===c.id),dIds=new Set(ds.map(d=>d.id)),acts=db.activities.filter(a=>a.contactId===c.id||dIds.has(a.dealId));
   const doneA=acts.filter(a=>a.status==='Concluída'&&a.doneAt).sort((a,b)=>a.doneAt-b.doneAt),next=acts.filter(isOpenA).sort(byDue)[0]||null;
   const won=ds.filter(d=>d.stage==='Ganho'),open=ds.filter(d=>OPEN.includes(d.stage)),lost=ds.filter(d=>d.stage==='Perdido');
-  const recv=c.assignedAt||c.createdAt||null,wonVal=sum(won.map(d=>d.value||0)),pays=won.flatMap(paysOf),paid=sum(pays.map(p=>p.amount)),lastPay=pays.map(p=>p.date).sort().pop()||'';
+  const recv=isAssigned(c)?assignedDate(c):c.createdAt||null,wonVal=sum(won.map(d=>d.value||0)),pays=won.flatMap(paysOf),paid=sum(pays.map(p=>p.amount)),lastPay=pays.map(p=>p.date).sort().pop()||'';
   let st;
   if(won.length){const close=Math.max(...won.map(d=>d.closedAt||0));st=!paid?{k:'fech',l:'Fechado · aguardando pagamento',at:close}:!wonVal?{k:'parc',l:'Pagamento registrado',at:parseDay(lastPay).getTime()}:paid>=wonVal?{k:'pago',l:'Pago',at:parseDay(lastPay).getTime()}:{k:'parc',l:'Pagamento parcial',at:parseDay(lastPay).getTime()}}
   else if(open.length){const d=open.slice().sort((a,b)=>OPEN.indexOf(b.stage)-OPEN.indexOf(a.stage))[0];st={k:'neg',l:ST_NAME[d.stage]||d.stage,at:d.stageChangedAt||d.createdAt}}
@@ -1014,12 +1016,12 @@ function leadInfo(c){
 const stTag=i=>{const k=i.st.k,c=k==='pago'?'tag won':k==='perd'?'tag lost':k==='neg'||k==='cont'?'tag prog':k==='novo'&&!i.stale?'tag':i.stale?'seal late':'seal';return `<span class="${c}">${esc(i.st.l)}</span>`};
 const dBR=ts=>ts?new Date(ts).toLocaleDateString('pt-BR'):'';
 const LF={todos:['Todos',()=>true],novo:['A contatar',i=>i.st.k==='novo'],andamento:['Em andamento',i=>i.st.k==='cont'||i.st.k==='neg'],fechados:['Fechados',i=>i.won.length>0],receber:['Pagamento pendente',i=>i.won.length>0&&i.st.k!=='pago'],perdidos:['Perdidos',i=>i.st.k==='perd']};
-function sellerLeads(id){return db.contacts.filter(c=>c.owner===id).map(c=>({c,i:leadInfo(c)})).sort((a,b)=>(b.i.recv||0)-(a.i.recv||0))}
+function sellerLeads(id){return db.contacts.filter(c=>c.owner===id&&isAssigned(c)).map(c=>({c,i:leadInfo(c)})).sort((a,b)=>(b.i.recv||0)-(a.i.recv||0))}
 function leadsPanel(id){
   const all=sellerLeads(id),self=id===ME,f=LF[prefs.sl]?prefs.sl:'todos',list=all.filter(x=>LF[f][1](x.i));
   const stale=all.filter(x=>x.i.stale).length,toRecv=sum(all.map(x=>Math.max(0,x.i.wonVal-x.i.paid)));
-  const headP=`<div class="ph"><h2>${self?'Meus leads':'Leads do vendedor'} (${all.length})</h2><div class="toolbar" style="margin:0">${all.length?`<button class="btn sm" data-act="copy-leads" data-id="${esc(id)}">Copiar planilha para o Excel</button>`:''}${isAdmin?`<button class="btn sm primary" data-act="distribute" data-id="${esc(id)}">+ Enviar leads</button>`:''}</div></div>`;
-  if(!all.length)return `<section class="panel sec">${headP}<p class="muted">${self?'Nenhum lead foi enviado para você ainda. Quando a gestão distribuir leads, eles aparecem aqui com todos os dados do cadastro.':'Nenhum lead com este vendedor. Use “Enviar leads” para distribuir os cadastrados ou importados.'}</p></section>`;
+  const headP=`<div class="ph"><h2>${self?'Meus leads':'Leads do vendedor'} (${all.length})</h2><div class="toolbar" style="margin:0">${all.length?`<button class="btn sm" data-act="copy-leads" data-id="${esc(id)}">Copiar planilha para o Excel</button>`:''}${isAdmin?'<button class="btn sm primary" data-act="pick-leads">Encaminhar leads</button>':''}</div></div>`;
+  if(!all.length)return `<section class="panel sec">${headP}<p class="muted">${self?'Nenhum lead foi enviado para você ainda. Quando a gestão distribuir leads, eles aparecem aqui com todos os dados do cadastro.':'Nenhum lead encaminhado para este vendedor. Em Contatos e leads, escolha o vendedor em cada lead.'}</p></section>`;
   const sumL=`<p class="muted" style="margin:-2px 0 12px">${plural(all.filter(x=>x.i.st.k==='novo').length,'a contatar','a contatar')}${stale?` · <span class="late-t">${plural(stale,'há 2 dias ou mais sem contato','há 2 dias ou mais sem contato')}</span>`:''} · ${all.filter(x=>x.i.open.length).length} em negociação · ${all.filter(x=>x.i.won.length).length} fechados${toRecv?` · ${esc(BRL.format(toRecv))} a receber`:''}</p>`;
   const chips=`<div class="chips" role="group" aria-label="Filtrar leads">${Object.entries(LF).map(([k,[l,fn]])=>`<button class="chip" data-act="slfilter" data-v="${k}" aria-pressed="${f===k}">${l}<small>${all.filter(x=>fn(x.i)).length}</small></button>`).join('')}</div>`;
   const rows=list.map(({c,i})=>{const n=i.next,close=i.won.length?`${esc(moneyShort(i.wonVal))}<div class="sub">em ${dBR(Math.max(...i.won.map(d=>d.closedAt||0)))}</div>`:i.st.k==='perd'?`<span class="sub">Perdido em ${dBR(i.st.at)}</span>`:'<span class="sub">—</span>';
@@ -1032,7 +1034,7 @@ function journeyPanel(c){
   const by=c.assignedBy?uname(c.assignedBy):'';
   const S=[
     ['Cadastrado',c.createdAt,c.source||'',null],
-    ['Enviado ao vendedor',c.assignedAt,c.assignedAt?`Para ${uname(c.owner)}${by&&c.assignedBy!==c.owner?' por '+by:''}`:`Responsável: ${uname(c.owner)}`,null],
+    ['Encaminhado ao vendedor',isAssigned(c)?assignedDate(c):null,isAssigned(c)?`Para ${uname(c.owner)}${by&&c.assignedBy!==c.owner?' por '+by:''} · definitivo`:isAdmin?'':'Aguardando a gestão escolher o vendedor',isAssigned(c)||!isAdmin?null:`<button class="btn sm primary" data-act="fwd" data-id="${c.id}">Escolher vendedor</button>`],
     ['Primeiro contato',i.first,i.first?'':i.next?`Agendado: ${fmtDue(i.next.due)}`:'',i.first||i.next?null:`<button class="btn sm primary" data-act="new-act" data-contact="${c.id}" data-type="ligacao" data-title="${esc('Primeiro contato com '+c.name)}">Agendar contato</button>`],
     ['Negócio aberto',d0?.createdAt,d0?esc(d0.name):'',d0?null:`<button class="btn sm ${i.first?'primary':''}" data-act="new-deal" data-contact="${c.id}">+ Criar negócio</button>`],
     ['Fechamento',wonD?wonD.closedAt:(!openD&&i.lost.length?i.st.at:null),wonD?`Ganho · ${money(i.wonVal)}`:!openD&&i.lost.length?'Perdido'+(i.lost[0].lostReason?' · '+i.lost[0].lostReason:''):openD?`Em andamento: ${openD.stage}`:'',openD&&!wonD?`<button class="btn sm" data-act="open-deal" data-id="${openD.id}">Abrir negócio</button>`:null],
@@ -1044,40 +1046,37 @@ const tsvCell=v=>{v=v==null?'':String(v);return /[\t\n"]/.test(v)?'"'+v.replace(
 function leadsTSV(cs){
   const conf=v=>v==='sim'?'Sim':v==='nao'?'Não':v==='na'?'Não se aplica':'';
   const H=['Nome','Telefone','Especialidade/Profissão','Primeiro contato','CFM confirmado','Cadastro bancário confirmado','Observação','Empresa/clínica','E-mail','Vendedor','Recebido em','Status','Data do status','Próxima atividade','Valor fechado','Recebido','Falta receber'];
-  return [H].concat(cs.map(c=>{const i=leadInfo(c);return [c.name,c.phone,c.spec,c.channel,conf(c.cfm),conf(c.bank),c.notes,c.company,c.email,uname(c.owner),dBR(i.recv),i.st.l,dBR(i.st.at),i.next?i.next.title+' ('+new Date(parseDue(i.next.due)).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')':'',i.won.length?String(i.wonVal).replace('.',','):'',i.won.length?String(i.paid).replace('.',','):'',i.won.length&&i.wonVal?String(Math.max(0,i.wonVal-i.paid)).replace('.',','):'']})).map(r=>r.map(tsvCell).join('\t')).join('\n');
+  return [H].concat(cs.map(c=>{const i=leadInfo(c);return [c.name,c.phone,c.spec,c.channel,conf(c.cfm),conf(c.bank),c.notes,c.company,c.email,isAssigned(c)?uname(c.owner):'Aguardando vendedor',dBR(i.recv),i.st.l,dBR(i.st.at),i.next?i.next.title+' ('+new Date(parseDue(i.next.due)).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')':'',i.won.length?String(i.wonVal).replace('.',','):'',i.won.length?String(i.paid).replace('.',','):'',i.won.length&&i.wonVal?String(Math.max(0,i.wonVal-i.paid)).replace('.',','):'']})).map(r=>r.map(tsvCell).join('\t')).join('\n');
 }
 async function copyLeads(cs,btn){try{await navigator.clipboard.writeText(leadsTSV(cs));if(btn)btn.textContent='Planilha copiada';toast(`${plural(cs.length,'lead copiado','leads copiados')}. Abra o Excel, clique na célula A1 e cole (Ctrl+V).`)}catch(e){openDlg(head('Copiar planilha')+`<p class="muted">Seu navegador não permitiu copiar automaticamente. Selecione o texto abaixo (Ctrl+A), copie e cole no Excel.</p><textarea id="tsvBox" rows="10" readonly style="width:100%;font-size:13px">${esc(leadsTSV(cs))}</textarea><footer class="df"><button type="button" class="btn primary" data-act="close-dlg">Fechar</button></footer>`,()=>{},f=>{const t=f.querySelector('#tsvBox');t.focus();t.select()})}}
-function distributeDlg(preSeller){
-  const sellers=USERS.filter(u=>u.active);let flt='sem',q='';const sel=new Set();
-  openDlg(head('Enviar leads para um vendedor')+`<div id="dist"><p class="muted" style="margin-bottom:12px">Os leads escolhidos passam a ser do vendedor e aparecem na área dele, com todos os dados do cadastro. Depois você pode copiar a planilha para enviar por WhatsApp ou e-mail.</p>
-   <div class="row2">${fld('ds-seller','Vendedor',`<select id="ds-seller"><option value="">Escolha o vendedor</option>${sellers.map(u=>`<option value="${esc(u.id)}" ${u.id===preSeller?'selected':''}>${esc(u.name)}</option>`).join('')}</select>`,null,true)}${fld('ds-flt','Mostrar',`<select id="ds-flt"><option value="sem">Leads sem negócio</option><option value="novo">A contatar (sem nenhum contato)</option><option value="todos">Todos os leads</option></select>`,null)}</div>
-   <label class="search" style="margin:4px 0 8px"><span class="sr">Buscar leads</span><input id="ds-q" type="search" placeholder="Buscar por nome, especialidade, telefone ou canal" autocomplete="off"></label>
-   <div id="ds-list"></div><p class="err" id="ds-sel-e" hidden></p>
-   <label class="chk"><input type="checkbox" id="ds-move" checked> Transferir junto os negócios e atividades em aberto desses leads</label></div>
-   <footer class="df" id="distFoot"><button type="button" class="btn" data-act="close-dlg">Cancelar</button><button class="btn primary" type="submit" id="ds-ok">Enviar leads</button></footer>`,f=>submit(f),f=>{
-    f.querySelector('#ds-flt').addEventListener('change',e=>{flt=e.target.value;list(f)});f.querySelector('#ds-q').addEventListener('input',e=>{q=e.target.value;list(f)});f.querySelector('#ds-seller').addEventListener('change',()=>list(f));list(f)},true);
-  function pool(){const nq=norm(q),qd=q.replace(/\D/g,'');return db.contacts.filter(c=>flt==='todos'||(flt==='sem'&&!db.deals.some(d=>d.contactId===c.id))||(flt==='novo'&&leadInfo(c).st.k==='novo')).filter(c=>!nq||norm([c.name,c.spec,c.channel,c.company].join(' ')).includes(nq)||(qd.length>=4&&phoneDigits(c.phone).includes(qd))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
-  function list(f){
-    const p=pool(),sid=val(f,'ds-seller'),box=f.querySelector('#ds-list'),allOn=p.length&&p.every(c=>sel.has(c.id));
-    box.innerHTML=p.length?`<div class="distlist"><label class="chk all"><input type="checkbox" id="ds-all" ${allOn?'checked':''}> Selecionar todos os ${p.length} exibidos</label>${p.map(c=>`<label class="chk lrow"><input type="checkbox" data-cid="${c.id}" ${sel.has(c.id)?'checked':''}><span><b>${esc(c.name)}</b> <span class="sub">${esc([c.spec,c.phone,c.channel].filter(Boolean).join(' · '))}</span></span><span class="sub nowrap">${c.owner===sid?'já é deste vendedor':esc(ushort(c.owner))}</span></label>`).join('')}</div>`:'<p class="muted" style="padding:14px 0">Nenhum lead neste filtro. Troque o filtro ou a busca.</p>';
-    box.querySelectorAll('[data-cid]').forEach(x=>x.addEventListener('change',()=>{x.checked?sel.add(x.dataset.cid):sel.delete(x.dataset.cid);foot(f)}));
-    const a=box.querySelector('#ds-all');if(a)a.addEventListener('change',()=>{p.forEach(c=>a.checked?sel.add(c.id):sel.delete(c.id));list(f)});foot(f);
-  }
-  function foot(f){if(sel.size)f.querySelector('#ds-sel-e').hidden=true;const b=f.querySelector('#ds-ok'),sid=val(f,'ds-seller'),u=USERS.find(x=>x.id===sid);if(b)b.textContent=sel.size?`Enviar ${plural(sel.size,'lead','leads')}${u?' para '+u.name.split(' ')[0]:''}`:'Enviar leads'}
-  function submit(f){
-    const sid=val(f,'ds-seller'),e={};if(!sid)e['ds-seller']='Escolha para qual vendedor enviar.';
-    const okE=showErrs(f,e),se=f.querySelector('#ds-sel-e');se.hidden=!!sel.size;se.textContent=sel.size?'':'Marque pelo menos um lead na lista.';
-    if(!okE||!sel.size)return;
-    const move=f.querySelector('#ds-move').checked,ids=[...sel].filter(id=>contactOf(id)),u=USERS.find(x=>x.id===sid),now=Date.now();let nd=0,na=0;
-    const ok=commit(()=>{ids.forEach(id=>{const c=contactOf(id);c.owner=sid;c.assignedAt=now;c.assignedBy=ME||'';
-      if(move){const ds=db.deals.filter(d=>d.contactId===id&&OPEN.includes(d.stage));ds.forEach(d=>{if(d.owner!==sid){d.owner=sid;d.updatedAt=now;d.log.push({at:now,text:`Responsável alterado para ${u.name} (envio de leads)`});nd++}});
-        const dIds=new Set(ds.map(d=>d.id));db.activities.filter(a=>isOpenA(a)&&(a.contactId===id||dIds.has(a.dealId))&&a.owner!==sid).forEach(a=>{a.owner=sid;na++})}})},
-      `${plural(ids.length,'lead enviado','leads enviados')} para ${u.name}.`);
-    if(!ok)return;
-    f.querySelector('#dist').innerHTML=`<section class="state" style="padding:12px 0;text-align:left"><h2 style="font-size:20px">${plural(ids.length,'lead enviado','leads enviados')} para ${esc(u.name)}</h2><p>Eles já estão na área do vendedor${mode==='shared'?', visíveis assim que ele abrir a página':''}, com status “A contatar” e a data de hoje como recebimento.${move&&(nd||na)?` Também foram transferidos ${plural(nd,'negócio','negócios')} e ${plural(na,'atividade','atividades')} em aberto.`:''}</p><p class="muted">Para enviar a lista por WhatsApp ou e-mail, copie a planilha e cole no Excel.</p></section>`;
-    f.querySelector('#distFoot').innerHTML=`<button type="button" class="btn" data-act="close-dlg">Fechar</button><button type="button" class="btn" id="ds-copy">Copiar planilha para o Excel</button><button type="button" class="btn primary" data-act="open-seller" data-id="${esc(sid)}">Abrir área do vendedor</button>`;
-    f.querySelector('#ds-copy').addEventListener('click',e=>copyLeads(ids.map(contactOf).filter(Boolean),e.target));
-  }
+/* ---------- Encaminhamento lead a lead (definitivo) ---------- */
+const isAssigned=c=>!!c.assignedAt||(!('assignedAt' in c)&&db.deals.some(d=>d.contactId===c.id));
+const assignedDate=c=>c.assignedAt||db.deals.filter(d=>d.contactId===c.id).map(d=>d.createdAt||0).sort((a,b)=>a-b)[0]||c.createdAt||null;
+const sellerOptsHTML=pre=>USERS.filter(u=>u.active).map(u=>`<option value="${esc(u.id)}" ${u.id===pre?'selected':''}>${esc(u.name)}</option>`).join('');
+function applyForward(c,sid,now){
+  const u=USERS.find(x=>x.id===sid),prev={owner:c.owner,assignedAt:c.assignedAt,assignedBy:c.assignedBy,deals:[],acts:[]};
+  c.owner=sid;c.assignedAt=now;c.assignedBy=ME||'';
+  const ds=db.deals.filter(d=>d.contactId===c.id&&OPEN.includes(d.stage));
+  ds.forEach(d=>{if(d.owner!==sid){prev.deals.push([d.id,d.owner]);d.owner=sid;d.updatedAt=now;d.log.push({at:now,text:`Lead encaminhado para ${u?u.name:'vendedor'}`})}});
+  const dIds=new Set(ds.map(d=>d.id));db.activities.filter(a=>isOpenA(a)&&(a.contactId===c.id||dIds.has(a.dealId))&&a.owner!==sid).forEach(a=>{prev.acts.push([a.id,a.owner]);a.owner=sid});
+  return prev;
+}
+function undoForward(id,prev){commit(()=>{const c=contactOf(id);if(!c)return;c.owner=prev.owner;c.assignedAt=prev.assignedAt??null;if(prev.assignedBy)c.assignedBy=prev.assignedBy;else delete c.assignedBy;
+  prev.deals.forEach(([i,o])=>{const d=dealOf(i);if(d)d.owner=o});prev.acts.forEach(([i,o])=>{const a=db.activities.find(x=>x.id===i);if(a)a.owner=o})},'Encaminhamento desfeito. O lead voltou a aguardar vendedor.')}
+function fwdDlg(id,pre){
+  const c=contactOf(id);if(!c)return;
+  if(isAssigned(c)){toast(`${c.name} já está com ${uname(c.owner)} e não pode ser encaminhado para outro vendedor.`,{kind:'err'});return}
+  if(!isAdmin){toast('Só a gestão escolhe o vendedor de cada lead.',{kind:'err'});return}
+  openDlg(head('Encaminhar lead para vendedor')+`<p style="margin-bottom:12px"><b>${esc(c.name)}</b>${c.spec?' · '+esc(c.spec):''}${c.phone?' · '+esc(c.phone):''}</p>`+
+   fld('fw-seller','Vendedor',`<select id="fw-seller"><option value="">Escolha o vendedor</option>${sellerOptsHTML(pre)}</select>`,null,true)+
+   `<p class="note-in"><b>Encaminhamento definitivo.</b> Depois de confirmado, o lead fica com este vendedor e não poderá ser enviado para outro. Negócios e atividades em aberto do lead vão junto.</p>`+foot('Encaminhar'),
+  f=>{const sid=val(f,'fw-seller');if(!showErrs(f,sid?{}:{'fw-seller':'Escolha o vendedor.'}))return;const u=USERS.find(x=>x.id===sid);let prev=null;
+    const ok=commit(()=>{prev=applyForward(contactOf(id),sid,Date.now())},`${c.name} encaminhado para ${u.name}.`,{label:'Desfazer',fn:()=>prev&&undoForward(id,prev)});if(ok)dlg.close()});
+}
+function fwdCell(c){
+  if(isAssigned(c))return `<span>${esc(ushort(c.owner))}</span><div class="sub">desde ${dBR(assignedDate(c))}</div>`;
+  if(!isAdmin)return '<span class="seal">Aguardando gestão</span>';
+  return `<select class="fwd-sel" data-id="${c.id}" aria-label="${esc('Encaminhar '+c.name+' para vendedor')}"><option value="">Escolher vendedor…</option>${sellerOptsHTML('')}</select>`;
 }
 /* ---------- Equipe, comissão e desempenho ---------- */
 const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
@@ -1342,9 +1341,11 @@ document.addEventListener('click',e=>{
     case 'clear-cq':prefs.cq='';prefs.cowner='todos';prefs.cf='todos';prefs.cchan='todos';savePrefs();render();break;
     case 'close-dlg':dlg.close();break;
     case 'import-leads':if(state==='ready')importDialog();break;
-    case 'distribute':if(state==='ready')distributeDlg(id);break;
+    case 'fwd':if(state==='ready')fwdDlg(id);break;
+    case 'noop':break;
+    case 'pick-leads':prefs.cf='semv';prefs.cq='';prefs.cowner='todos';prefs.cchan='todos';savePrefs();go('contatos');break;
     case 'slfilter':prefs.sl=v;savePrefs();render();break;
-    case 'copy-leads':copyLeads(db.contacts.filter(c=>c.owner===id),el);break;
+    case 'copy-leads':copyLeads(db.contacts.filter(c=>c.owner===id&&isAssigned(c)),el);break;
     case 'cfilter':prefs.cf=v;savePrefs();contactResults();break;
     case 'conf':{const f=el.dataset.f;commit(()=>{contactOf(id)[f]=v},v==='sim'?(f==='cfm'?'Cadastro no CFM confirmado.':'Cadastro bancário confirmado.'):'Confirmação desfeita.');break}
     case 'open-seller':if(dlg.open)dlg.close();go('vendedor-'+enc(id));break;
@@ -1364,7 +1365,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][tabindex]')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='dq'){prefs.q=t.value;savePrefs();dealResults()}else if(t.id==='aq'){prefs.aq=t.value;savePrefs();actResults()}else if(t.id==='cq'){prefs.cq=t.value;savePrefs();contactResults()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='tmonth'){if(t.value){teamMonth=t.value;render()}}else if(t.id==='downer'){prefs.owner=t.value;savePrefs();dealResults()}else if(t.id==='dattn'){prefs.attn=t.checked;savePrefs();dealResults()}else if(t.id==='aowner'){prefs.aowner=t.value;savePrefs();actResults()}else if(t.id==='atype'){prefs.atype=t.value;savePrefs();actResults()}else if(t.id==='cchan'){prefs.cchan=t.value;savePrefs();contactResults()}else if(t.id==='cowner'){prefs.cowner=t.value;savePrefs();contactResults()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='tmonth'){if(t.value){teamMonth=t.value;render()}}else if(t.id==='downer'){prefs.owner=t.value;savePrefs();dealResults()}else if(t.id==='dattn'){prefs.attn=t.checked;savePrefs();dealResults()}else if(t.id==='aowner'){prefs.aowner=t.value;savePrefs();actResults()}else if(t.id==='atype'){prefs.atype=t.value;savePrefs();actResults()}else if(t.classList.contains('fwd-sel')){const v=t.value;t.value='';if(v)fwdDlg(t.dataset.id,v)}else if(t.id==='cchan'){prefs.cchan=t.value;savePrefs();contactResults()}else if(t.id==='cowner'){prefs.cowner=t.value;savePrefs();contactResults()}});
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.card[draggable]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move';document.body.classList.add('dragging');c.classList.add('ghost')});
 document.addEventListener('dragend',()=>{document.body.classList.remove('dragging');document.querySelectorAll('.ghost,.over').forEach(x=>x.classList.remove('ghost','over'))});
 document.addEventListener('dragover',e=>{const z=e.target.closest?.('[data-drop]');if(!z)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
