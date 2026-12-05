@@ -137,6 +137,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .flash{animation:flash 2.4s ease-out}
 @keyframes flash{0%,30%{background:var(--rosebg)}100%{background:transparent}}
 .board{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;align-items:start}
+.board.regua{grid-template-columns:repeat(var(--n),minmax(220px,1fr));overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}.board.regua .col{scroll-snap-align:start;min-height:160px}
+.nextstep{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.nextstep .btn{align-self:flex-start;white-space:normal;text-align:left;min-height:40px}
+.ms-mode{margin-left:8px}
+.toolbar .seg{flex:none}
 .col{background:color-mix(in srgb,var(--chip) 70%,var(--bg));border-radius:var(--r);padding:10px;min-height:220px;border:2px solid transparent;transition:border-color .15s,background .15s}
 .col header{padding:4px 6px 10px}
 .col header p{font-size:13px;color:var(--soft)}
@@ -414,7 +418,7 @@ body[data-role=vendedor] label:has(#downer),body[data-role=vendedor] label:has(#
 <body>
 <header class="top"><div class="topin">
   <a class="brand" href="#visao-geral"><span class="mark" aria-hidden="true"></span><span><b>Carteira</b><small>Vértice Climatização</small></span></a>
-  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos e leads</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a><a href="#materiais" data-r="materiais">Materiais</a><a href="#configuracao" data-r="configuracao">Configuração</a></nav>
+  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#contatos" data-r="contatos">Contatos e leads</a><a href="#regua" data-r="regua">Régua do negócio <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a><a href="#materiais" data-r="materiais">Materiais</a><a href="#configuracao" data-r="configuracao">Configuração</a></nav>
   <div class="me"><span class="av" aria-hidden="true" id="meAv">MA</span><span><span id="meName">Marina Alves</span><small id="meRole">Gestor · você</small></span></div>
 </div></header>
 <main id="main" class="wrap"><p class="muted">Carregando sua carteira…</p></main>
@@ -437,7 +441,10 @@ body[data-role=vendedor] label:has(#downer),body[data-role=vendedor] label:has(#
 const KEY='crm-simples-v1',PKEY='crm-simples-prefs-v1',SKEY='crm-simples-sim';
 const STAGES=['Entrada','Qualificação','Proposta','Negociação','Ganho','Perdido'];
 const OPEN=STAGES.slice(0,4);
-const TYPES={ligacao:'Ligação',reuniao:'Reunião',tarefa:'Tarefa',proposta:'Envio de proposta',retorno:'Retorno ao cliente'};
+const TYPES={ligacao:'Ligação',reuniao:'Reunião presencial',reuniao_online:'Reunião on-line',tarefa:'Tarefa',proposta:'Envio de proposta',assinatura:'Assinatura de contrato',retorno:'Retorno ao médico'};
+const STAGE_L={Entrada:'Contato e agendamento','Qualificação':'Reunião',Proposta:'Proposta enviada','Negociação':'Intenção e pagamento',Ganho:'Contrato assinado',Perdido:'Encerrado sem venda'};
+const stL=x=>STAGE_L[x]||x;
+const MEET={presencial:'Presencial',online:'On-line'};
 const STATUS=['Pendente','Em andamento','Concluída','Cancelada'];
 const PRIO=['Alta','Média','Baixa'];
 const SAMPLE=[{id:'u1',name:'Marina Alves'},{id:'u2',name:'Rafael Costa'},{id:'u3',name:'Juliana Prado'},{id:'u4',name:'Bruno Teixeira'}];
@@ -471,7 +478,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function readJSON(k,st){try{const r=st.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
-let db=null,state='loading',storageOK=true,allSteps=false,flashId=null,backTo='negocios',scrollMap={};
+let db=null,state='loading',storageOK=true,allSteps=false,flashId=null,backTo='regua',scrollMap={};
 let prefs;const pk=()=>PKEY+(mode==='shared'?'-equipe':'');
 function loadPrefs(){prefs=Object.assign({view:'lista',q:'',stage:'abertos',owner:'todos',attn:false,hist:false,scope:'minha',aq:'',astatus:'abertas',aowner:ME||'todos',atype:'todos',cq:'',cowner:'todos',cf:'todos',cchan:'todos',sl:'todos'},readJSON(pk(),localStorage)||{})}
 loadPrefs();
@@ -495,7 +502,7 @@ function seed(){
     ['c10','Tiago Ramos','Coworking Ponte','(11) 98444-5120','tiago@coworkingponte.com.br','u3']
   ].map(([id,name,company,phone,email,owner],i)=>({id,name,company,phone,email,owner,createdAt:ago(90),spec:['Gerente de hotelaria','Diretor clínico — Cardiologia','Coordenadora pedagógica','Engenheiro civil','Gerente de operações','Sócio-proprietário','Advogada','Gerente industrial','Personal trainer','Gestor de facilities'][i]||'',channel:['Indicação','Instagram','Site','Ligação','Evento','Indicação','WhatsApp','Ligação','Instagram','WhatsApp'][i]||'',cfm:i===1?'sim':'na',bank:['sim','nao','sim','sim','sim','','sim','sim','nao','sim'][i]||'',notes:i===1?'Prefere contato por WhatsApp após as 18h.':''}));
   const deal=(id,name,contactId,value,stage,owner,dl,cr,up,notes,x={})=>({id,name,contactId,value,stage,owner,deadline:dl==null?'':dd(dl),notes,createdAt:ago(cr),updatedAt:ago(up),stageChangedAt:ago(up),closedAt:null,lostReason:'',prevStage:'',log:[{at:ago(cr),text:'Negócio criado em Entrada'}].concat(stage!=='Entrada'?[{at:ago(up),text:'Estágio atual: '+stage}]:[]),...x});
-  const deals=[
+  const deals0=[
     deal('d1','Climatização do lobby e 40 apartamentos','c1',186000,'Negociação','u1',12,48,3,'Diretoria aprovou o escopo técnico. Pendente: condições de pagamento em 3 parcelas.'),
     deal('d2','Retrofit do centro cirúrgico','c2',248000,'Proposta','u1',20,40,9,'Exige filtragem HEPA e pressão positiva. Paulo decide com o diretor clínico.'),
     deal('d3','Contrato anual de manutenção','c3',54000,'Qualificação','u2',30,15,2,'Atual fornecedor vence em fevereiro.'),
@@ -513,6 +520,9 @@ function seed(){
     deal('d14','Climatização da quadra coberta','c3',95000,'Perdido','u2',null,50,8,'',{closedAt:ago(8),lostReason:'Preço acima do orçamento',prevStage:'Proposta'}),
     deal('d15','Câmaras frias — filial Ribeirão','c8',210000,'Perdido','u2',null,90,40,'',{closedAt:ago(40),lostReason:'Escolheu concorrente: prazo de entrega menor',prevStage:'Negociação'})
   ];
+  const SEQ={Entrada:['contato'],'Qualificação':['contato','agendamento','reuniao'],Proposta:['contato','agendamento','reuniao','proposta'],'Negociação':['contato','agendamento','reuniao','proposta','intencao'],Ganho:['contato','agendamento','reuniao','proposta','intencao'],Perdido:['contato','agendamento','reuniao']};
+  const deals=deals0.map((d,j)=>{const ks=SEQ[d.stage]||[],age=Math.max(ks.length,Math.round((Date.now()-d.createdAt)/864e5));d.ms={};ks.forEach((k,i)=>{d.ms[k]=dd(-Math.round(age-(age-1)*i/Math.max(1,ks.length)))});if(ks.includes('reuniao'))d.meetMode=j%2?'online':'presencial';
+    if(d.stage==='Ganho'){const ps=Array.isArray(d.payments)?d.payments:[],tot=ps.reduce((a,p)=>a+p.amount,0);if(d.value&&tot>=d.value)d.ms.contrato=ps.map(p=>p.date).sort().pop();else{d.prevStage='Negociação';d.stage='Negociação';d.closedAt=null}}return d});
   const A=(id,type,title,dealId,contactId,owner,dOff,hm,priority,status,notes,doneOff,crOff)=>({id,type,title,dealId,contactId,owner,due:dd(dOff)+'T'+hm,priority,status,notes,createdAt:ago(crOff??Math.max(1,-dOff+2)),doneAt:doneOff==null?null:ago(doneOff)});
   const activities=[
     A('a1','reuniao','Reunião de fechamento com a diretoria','d1','c1','u1',-1,'15:00','Alta','Pendente','Levar cronograma de instalação por andar.',null,6),
@@ -601,7 +611,7 @@ async function refreshProfiles(){
 }
 function softRender(){
   const a=document.activeElement,r=route();
-  if(a&&a.matches('#main input')&&a.id){if(r==='negocios')dealResults();else if(r==='atividades')actResults();else if(r==='contatos')contactResults();else render()}
+  if(a&&a.matches('#main input')&&a.id){if(r==='regua'){if(reguaView()==='agenda')actResults();else dealResults()}else if(r==='contatos')contactResults();else render()}
   else render();
 }
 async function connect(){
@@ -663,7 +673,8 @@ async function boot(){
 
 function render(){
   if(db){applyRole();buildUsersSync()}
-  const r=route(),base=r.startsWith('config-')?'configuracao':r.startsWith('negocio-')?'negocios':r.startsWith('contato-')?'contatos':r.startsWith('vendedor-')?'equipe':r;
+  let r=route();if(r==='negocios'||r==='atividades'){if(r==='atividades')prefs.rview='agenda';history.replaceState(null,'','#regua');curRoute=r='regua'}
+  const base=r.startsWith('config-')?'configuracao':r.startsWith('negocio-')?'regua':r.startsWith('contato-')?'contatos':r.startsWith('vendedor-')?'equipe':r;
   if(db)navAccess();
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.r===base?'page':'false'));
   $('#simOff').textContent=sim.offline?'Restabelecer salvamento':'Simular salvamento indisponível';
@@ -673,15 +684,15 @@ function render(){
   document.querySelectorAll('[data-act=reset-seed],[data-act=wipe]').forEach(b=>b.hidden=mode==='shared'&&!isOwnerV);$('#viewAsBox').hidden=mode==='shared';
   const m=$('#main');
   if(state==='slow'){m.innerHTML=`<section class="state" role="status"><h2>A base da equipe está demorando a responder</h2><p>Seus dados continuam guardados. Assim que a conexão responder, a carteira aparece aqui sozinha; não é preciso recarregar.</p><p>Se continuar assim, verifique sua conexão com a internet.</p></section>`;return}
-  if(state==='loading'){m.innerHTML=`<div aria-busy="true" role="status"><p class="muted">Carregando ${base==='visao-geral'?'sua visão geral':base==='negocios'?'seus negócios':base}… Isso leva só um instante.</p><div class="sk h"></div><div class="sk"></div><div class="sk b"></div><div class="sk b"></div></div>`;return}
+  if(state==='loading'){m.innerHTML=`<div aria-busy="true" role="status"><p class="muted">Carregando ${base==='visao-geral'?'sua visão geral':base==='regua'?'a régua do negócio':base}… Isso leva só um instante.</p><div class="sk h"></div><div class="sk"></div><div class="sk b"></div><div class="sk b"></div></div>`;return}
   if(state==='error'){m.innerHTML=`<section class="state err" role="alert"><h2>Não foi possível carregar seus dados</h2><p>${mode==='shared'?'A base compartilhada da equipe não respondeu ou seu acesso a esta página mudou.':'Os dados salvos neste navegador não puderam ser lidos.'} Nada foi apagado.</p><p>O que fazer: tente carregar de novo. ${mode==='shared'?'Se o erro continuar, confirme com a responsável pela página se você ainda tem acesso.':'Se o erro continuar, restaure os dados de exemplo (isso substitui o que estava salvo aqui).'}</p><div class="ops"><button class="btn primary" data-act="retry">Tentar novamente</button>${mode==='shared'?'':'<button class="btn" data-act="reset-seed">Restaurar dados de exemplo</button>'}</div></section>`;return}
   let h;
   if(!routeOK(r)){const f=firstRoute();if(r==='visao-geral'&&f&&f!=='visao-geral'){history.replaceState(null,'','#'+f);curRoute=f;return render()}h=noAccess()}
   else if(r==='materiais')h=vMaterials();else if(r==='configuracao'||r.startsWith('config-'))h=vConfig(r.slice(7));
-  else if(r==='negocios')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='atividades')h=vActs();else if(r==='equipe')h=vTeam();else if(r.startsWith('vendedor-'))h=vSeller(dec(r.slice(9)));else h=vOverview();
+  else if(r==='regua')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='equipe')h=vTeam();else if(r.startsWith('vendedor-'))h=vSeller(dec(r.slice(9)));else h=vOverview();
   const ban=(sim.offline?`<div class="banner" role="status"><span><b>Salvamento temporariamente indisponível.</b> Você pode consultar tudo, mas criar, alterar ou excluir vai falhar sem mudar nada.</span><button class="btn sm" data-act="sim-offline">Restabelecer</button></div>`:'')+(readOnly?`<div class="banner info">Você está com acesso só de leitura: pode consultar tudo, mas não criar nem alterar. Para editar, peça à responsável pela página o acesso de Colaborador.</div>`:'')+(mode==='shared'&&!ME?`<div class="banner info">Entre na sua conta para aparecer como responsável nas atividades e negócios.</div>`:'')+(storageOK||mode==='shared'?'':`<div class="banner info">Este navegador não permite guardar dados. Suas alterações valem até você recarregar a página.</div>`);
   m.innerHTML=previewBanner()+ban+h;
-  if(routeOK(r)){if(r==='negocios')dealResults();if(r==='atividades')actResults();if(r==='contatos')contactResults();}
+  if(routeOK(r)){if(r==='regua'){if(reguaView()==='agenda')actResults();else dealResults()}if(r==='contatos')contactResults();}
 }
 
 /* ---------- Visão geral ---------- */
@@ -695,7 +706,7 @@ function buildSteps(mine){
 function relLinks(a){const d=dealOf(a.dealId),c=contactOf(a.contactId||d?.contactId);return [d?`<a href="#negocio-${esc(d.id)}">${esc(d.name)}</a>`:'',c?`<a href="#contato-${esc(c.id)}">${esc(c.company||c.name)}</a>`:''].filter(Boolean).join(' · ')}
 function stepHTML(s,team){
   const own=x=>team?` · ${esc(ushort(x.owner))}`:'';
-  if(s.k==='attn'){const d=s.d,r=s.rs[0];return `<li class="step"><div><span class="tag attn">Atenção</span></div><div><h3>${esc(d.name)}</h3><p class="ctx">${esc(compOf(d))} · ${esc(d.stage)} · ${esc(money(d.value))}${own(d)}</p><ul class="why">${s.rs.map(x=>`<li><b>${esc(x.label)}.</b> ${esc(x.detail)}</li>`).join('')}</ul><p class="sug">Ação sugerida: ${esc(r.action)}</p></div><div class="sops"><button class="btn sm primary" data-act="new-act" data-deal="${d.id}" data-type="${r.type}" data-title="${esc(r.title)}">${esc(r.action)}</button><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir negócio</button></div></li>`}
+  if(s.k==='attn'){const d=s.d,r=s.rs[0];return `<li class="step"><div><span class="tag attn">Atenção</span></div><div><h3>${esc(d.name)}</h3><p class="ctx">${esc(compOf(d))} · ${esc(stL(d.stage))} · ${esc(money(d.value))}${own(d)}</p><ul class="why">${s.rs.map(x=>`<li><b>${esc(x.label)}.</b> ${esc(x.detail)}</li>`).join('')}</ul><p class="sug">Ação sugerida: ${esc(r.action)}</p></div><div class="sops"><button class="btn sm primary" data-act="new-act" data-deal="${d.id}" data-type="${r.type}" data-title="${esc(r.title)}">${esc(r.action)}</button><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir negócio</button></div></li>`}
   const a=s.a,late=s.k==='late';
   return `<li class="step"><div>${late?`<span class="tag late">${esc(lateLabel(a))}</span>`:`<span class="tag">Hoje, ${hhmm(parseDue(a.due))}</span>`}</div><div><h3>${esc(TYPES[a.type])}: ${esc(a.title)}</h3><p class="ctx">${relLinks(a)||'Sem relação'}${own(a)}</p>${late?'<p class="sug">Ação sugerida: concluir ou reagendar</p>':''}</div><div class="sops"><button class="btn sm primary" data-act="done-act" data-id="${a.id}">Concluir</button>${late?`<button class="btn sm" data-act="edit-act" data-id="${a.id}">Reagendar</button>`:''}${a.dealId?`<button class="btn sm" data-act="open-deal" data-id="${a.dealId}">Abrir negócio</button>`:''}</div></li>`;
 }
@@ -741,8 +752,8 @@ function dashboard(mine,team,open){
   const now=new Date(),scopeDeals=db.deals.filter(mine);
   /* funil + previsão */
   const st=OPEN.map((s,i)=>{const l=open.filter(d=>d.stage===s);return {s,i,n:l.length,v:sum(l.map(d=>d.value||0))}}),fc=sum(st.map(x=>x.v*PROB[x.s])),tot=sum(st.map(x=>x.v));
-  const funnel=`<section class="panel dcard wide">${ph('funnel','Funil de vendas','Quantidade e valor em cada etapa, e a participação no total em aberto. Toque numa etapa para filtrar.')}<div class="fgrid"><div class="funnel">${st.map(x=>`<button class="frow" data-act="go-deals" data-stage="${x.s}" data-tip="${esc(`${x.s}: ${plural(x.n,'negócio','negócios')} · ${BRL.format(x.v)}`)}"><span class="ftrack"><i class="f${x.i+1}" style="width:${100-x.i*14}%"><span>${plural(x.n,'negócio','negócios')}</span></i></span><span class="flab"><b>${x.s} · ${moneyShort(x.v)}</b><span>${tot?Math.round(x.v/tot*100):0}% do valor em aberto</span><span class="hbt"><i style="width:${tot?x.v/tot*100:0}%"></i></span></span></button>`).join('')}</div>
-   <div class="fcast"><p class="k">Previsão ponderada</p><p class="big">${moneyShort(fc)}</p><p class="c">de ${moneyShort(tot)} em aberto, considerando a chance típica de fechamento de cada fase.</p><ul>${st.map(x=>`<li><span>${x.s}</span><span>${Math.round(PROB[x.s]*100)}%</span><b>${moneyShort(x.v*PROB[x.s])}</b></li>`).join('')}</ul></div></div></section>`;
+  const funnel=`<section class="panel dcard wide">${ph('funnel','Funil da régua','Quantidade e valor em cada etapa, e a participação no total em aberto. Toque numa etapa para filtrar.')}<div class="fgrid"><div class="funnel">${st.map(x=>`<button class="frow" data-act="go-deals" data-stage="${x.s}" data-tip="${esc(`${stL(x.s)}: ${plural(x.n,'negócio','negócios')} · ${BRL.format(x.v)}`)}"><span class="ftrack"><i class="f${x.i+1}" style="width:${100-x.i*14}%"><span>${plural(x.n,'negócio','negócios')}</span></i></span><span class="flab"><b>${stL(x.s)} · ${moneyShort(x.v)}</b><span>${tot?Math.round(x.v/tot*100):0}% do valor em aberto</span><span class="hbt"><i style="width:${tot?x.v/tot*100:0}%"></i></span></span></button>`).join('')}</div>
+   <div class="fcast"><p class="k">Previsão ponderada</p><p class="big">${moneyShort(fc)}</p><p class="c">de ${moneyShort(tot)} em aberto, considerando a chance típica de fechamento de cada fase.</p><ul>${st.map(x=>`<li><span>${stL(x.s)}</span><span>${Math.round(PROB[x.s]*100)}%</span><b>${moneyShort(x.v*PROB[x.s])}</b></li>`).join('')}</ul></div></div></section>`;
   /* recebimentos 6 meses */
   const months=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)});
   const pays=scopeDeals.flatMap(d=>paysOf(d)),mv=months.map(m=>sum(pays.filter(p=>String(p.date).startsWith(m)).map(p=>p.amount))),mMax=Math.max(...mv),cur=months.length-1,top=mv.indexOf(mMax);
@@ -783,62 +794,77 @@ function dealMatch(d){
 }
 const stageOK=d=>prefs.stage==='todos'||(prefs.stage==='abertos'?OPEN.includes(d.stage):d.stage===prefs.stage);
 const ownerOpts=(sel,all='Toda a equipe')=>`<option value="todos" ${sel==='todos'?'selected':''}>${all}</option>`+USERS.map(u=>`<option value="${u.id}" ${sel===u.id?'selected':''}>${esc(u.name)}${u.id===ME?' (você)':''}</option>`).join('');
+/* ---------- Régua do negócio ---------- */
+const rgSteps=()=>cfgMain().statuses.filter(s=>s.active!==false&&itemVisible(s));
+function stepDone(d,s){return s.kind==='payment'?paysOf(d).length>0:!!(d.ms||{})[s.id]}
+function rgIdx(d,steps=rgSteps()){let i=-1;steps.forEach((s,k)=>{if(stepDone(d,s))i=k});
+  if(i<0&&!Object.keys(d.ms||{}).length){const st=d.stage==='Perdido'?d.prevStage:d.stage,id={'Qualificação':'reuniao',Proposta:'proposta','Negociação':'intencao',Ganho:'intencao'}[st];if(id)i=steps.findIndex(s=>s.id===id)}return i}
+function syncStage(x){if(x.stage==='Perdido')return;const all=cfgMain().statuses.filter(s=>s.active!==false),done=s=>stepDone(x,s),now=Date.now();
+  if(all.some(s=>s.kind==='contract'&&done(s))){if(x.stage!=='Ganho'){x.prevStage=x.stage;x.stage='Ganho';x.closedAt=now;x.stageChangedAt=now}return}
+  let to='Entrada';const M={contato:'Entrada',agendamento:'Entrada',reuniao:'Qualificação',proposta:'Proposta',intencao:'Negociação'};all.forEach(s=>{if(done(s)){if(s.kind==='payment')to='Negociação';else if(M[s.id]&&OPEN.indexOf(M[s.id])>OPEN.indexOf(to))to=M[s.id]}});
+  if(x.stage!==to){if(x.stage==='Ganho')x.closedAt=null;x.stage=to;x.stageChangedAt=now}}
+const reguaView=()=>{let v=prefs.rview||'quadro';if(!can('negocios'))v='agenda';else if(v==='agenda'&&!can('agenda'))v='quadro';return v};
+function stepBtn(d,s){if(!s||readOnly)return '';if(s.kind==='payment')return `<button class="btn sm" data-act="add-pay" data-id="${d.id}">Registrar pagamento</button>`;
+  if(s.kind==='contract'&&!payInfo(d).full)return `<span class="sub">${esc(s.label)}: liberado após pagamento integral</span>`;
+  if(s.kind==='commission'&&!isAdmin)return `<span class="sub">Comissionamento: marcado pela gestão</span>`;
+  return `<button class="btn sm" data-act="ms-today" data-id="${d.id}" data-v="${esc(s.id)}">${esc(s.label)} hoje</button>`}
+function stepWhen(d,s){if(!s)return '';if(s.kind==='payment'){const pi=payInfo(d);return pi.n?(pi.full?'Pagamento total':'Pagamento parcial')+(pi.inst?` · ${Math.min(pi.n,pi.inst)} de ${pi.inst} parcelas`:'')+' · '+parseDay(pi.last).toLocaleDateString('pt-BR'):''}const dt=(d.ms||{})[s.id];return dt?parseDay(dt).toLocaleDateString('pt-BR'):''}
 function vDeals(){
-  return `<div class="pagehead"><div><h1>Negócios</h1><p>Busque, filtre e acompanhe cada oportunidade. Ganhos e perdidos ficam no histórico.</p></div><button class="btn primary" data-act="new-deal">+ Novo negócio</button></div>
-  <div class="toolbar"><label class="search"><span class="sr">Buscar negócios</span><input id="dq" type="search" placeholder="Buscar por negócio, empresa ou contato" value="${esc(prefs.q)}" autocomplete="off"></label>
+  const v=reguaView(),cd=can('negocios'),ca=can('agenda');
+  const seg=`<div class="seg" role="group" aria-label="Visualização da régua">${cd?`<button data-act="rview" data-v="quadro" aria-pressed="${v==='quadro'}">Quadro</button><button data-act="rview" data-v="lista" aria-pressed="${v==='lista'}">Lista</button>`:''}${ca?`<button data-act="rview" data-v="agenda" aria-pressed="${v==='agenda'}">Compromissos</button>`:''}</div>`;
+  const head=`<div class="pagehead"><div><h1>Régua do negócio</h1><p>Cada médico na etapa da venda: contato, agendamento, reunião presencial ou on-line, proposta, contrato de intenção, pagamento e contrato. Compromissos e agenda no mesmo lugar.</p></div><div class="toolbar" style="margin:0">${ca?'<button class="btn" data-act="new-act">+ Novo compromisso</button>':''}${cd?'<button class="btn primary" data-act="new-deal">+ Novo negócio</button>':''}</div></div>`;
+  if(v==='agenda')return head+`<div class="toolbar">${seg}<label class="search"><span class="sr">Buscar compromissos</span><input id="aq" type="search" placeholder="Buscar por título, médico ou negócio" value="${esc(prefs.aq)}" autocomplete="off"></label>
+  <label><span class="sr">Responsável</span><select id="aowner">${ownerOpts(prefs.aowner,'Toda a equipe')}</select></label>
+  <label><span class="sr">Tipo</span><select id="atype"><option value="todos">Todos os tipos</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${prefs.atype===k?'selected':''}>${l}</option>`).join('')}</select></label></div><div id="ares"></div>`;
+  return head+`<div class="toolbar">${seg}<label class="search"><span class="sr">Buscar na régua</span><input id="dq" type="search" placeholder="Buscar por médico, negócio ou especialidade" value="${esc(prefs.q)}" autocomplete="off"></label>
   <label><span class="sr">Responsável</span><select id="downer">${ownerOpts(prefs.owner,'Todos os responsáveis')}</select></label>
-  <label class="chk"><input type="checkbox" id="dattn" ${prefs.attn?'checked':''}> Só com atenção</label>
-  <div class="seg" role="group" aria-label="Visualização"><button data-act="view" data-v="lista" aria-pressed="${prefs.view==='lista'}">Lista</button><button data-act="view" data-v="quadro" aria-pressed="${prefs.view==='quadro'}">Quadro</button></div></div>
-  <div id="dres"></div>`;
+  <label class="chk"><input type="checkbox" id="dattn" ${prefs.attn?'checked':''}> Só com atenção</label></div><div id="dres"></div>`;
 }
 function sevOf(d){const a=attention(d);return a.length?a[0].sev:9}
+const medOf=d=>{const c=contactOf(d.contactId);return c?c.name:d.name};
 function dealResults(){
   const box=$('#dres');if(!box)return;
-  if(!db.deals.length){box.innerHTML=`<section class="state"><h2>Nenhum negócio cadastrado</h2><p>Negócios são as oportunidades que você acompanha até o fechamento. Cada novo negócio começa em Entrada e aparece aqui, na lista e no quadro.</p><div class="ops"><button class="btn primary" data-act="new-deal">Criar primeiro negócio</button><button class="btn" data-act="reset-seed">Carregar dados de exemplo</button></div></section>`;return}
-  const base=db.deals.filter(dealMatch),cnt=f=>base.filter(f).length;
-  const chipsL=[['abertos','Em aberto',cnt(d=>OPEN.includes(d.stage))],...STAGES.map(s=>[s,s,cnt(d=>d.stage===s)]),['todos','Todos',base.length]];
-  const chips=`<div class="chips" role="group" aria-label="Filtrar por estágio">${chipsL.map(([v,l,n])=>`<button class="chip" data-act="stage-chip" data-v="${v}" aria-pressed="${prefs.stage===v}">${l}<small>${n}</small></button>`).join('')}</div>`;
-  const list=base.filter(stageOK),filtered=prefs.q||prefs.owner!=='todos'||prefs.attn||prefs.stage!=='abertos';
-  const summ=`<div class="summary" role="status"><span>${plural(list.length,'negócio','negócios')} · ${moneyShort(sum(list.map(d=>d.value||0)))}${prefs.q?` · busca “${esc(prefs.q)}”`:''}</span>${filtered?'<button class="link" data-act="clear-filters">Limpar filtros</button>':''}</div>`;
-  const noRes=`<div class="panel inline-state" role="status"><h3>${prefs.q?`Nenhum negócio encontrado para “${esc(prefs.q)}”`:'Nenhum negócio com esses filtros'}</h3><p>${prefs.q?'Confira a grafia ou busque pelo nome da empresa ou do contato.':'Tente outro estágio ou responsável.'}${prefs.attn?' O filtro “Só com atenção” também está ativo.':''}</p><div class="ops">${prefs.q?'<button class="btn sm" data-act="clear-q">Limpar busca</button>':''}<button class="btn sm" data-act="clear-filters">Limpar todos os filtros</button><button class="btn sm primary" data-act="new-deal">+ Novo negócio</button></div></div>`;
-  if(prefs.view==='lista'){
-    if(!list.length){box.innerHTML=chips+summ+noRes;return}
-    const rows=list.slice().sort((a,b)=>{const ao=OPEN.includes(a.stage),bo=OPEN.includes(b.stage);if(ao!==bo)return ao?-1:1;if(!ao)return (b.closedAt||0)-(a.closedAt||0);const s=sevOf(a)-sevOf(b);if(s)return s;const na=nextAct(a),nb=nextAct(b);return (na?parseDue(na.due):9e15)-(nb?parseDue(nb.due):9e15)});
-    box.innerHTML=chips+summ+`<div class="tablewrap"><table class="stack"><thead><tr><th>Negócio</th><th>Estágio</th><th class="num">Valor</th><th>Responsável</th><th>Próxima atividade</th><th>Prazo</th><th>Atenção</th></tr></thead><tbody>${rows.map(d=>{const n=nextAct(d),at=attention(d),closed=!OPEN.includes(d.stage);
-      return `<tr data-act="open-deal" data-id="${d.id}" tabindex="0" class="${flashId===d.id?'flash':''}"><td><span class="nm">${esc(d.name)}</span><div class="sub">${esc(compOf(d))}</div></td><td data-l="Estágio">${closed?`<span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span>`:esc(d.stage)}</td><td class="num" data-l="Valor">${d.value==null?'<span class="sub">Sem valor</span>':esc(BRL.format(d.value))}</td><td data-l="Responsável" class="nowrap">${esc(ushort(d.owner))}</td><td data-l="Próxima atividade">${closed?`<span class="sub">Encerrado em ${fmtDate(d.closedAt)}</span>`:n?`${esc(n.title)}<div class="sub ${isLate(n)?'late-t':''}">${esc(fmtDue(n.due))}${isLate(n)?' · atrasada':''}</div>`:'<span class="sub">Nenhuma agendada</span>'}</td><td data-l="Prazo" class="nowrap">${d.deadline&&!closed?esc(parseDay(d.deadline).toLocaleDateString('pt-BR')):'<span class="sub">—</span>'}</td><td data-l="Atenção">${at.length?at.map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join(' '):''}</td></tr>`}).join('')}</tbody></table></div>`;
+  if(!db.deals.length){box.innerHTML=`<section class="state"><h2>Nenhum negócio na régua</h2><p>Cada negócio é a venda de uma cota a um médico. Ele entra na régua no contato e avança por agendamento, reunião, proposta, contrato de intenção, pagamento e contrato.</p><div class="ops"><button class="btn primary" data-act="new-deal">Criar primeiro negócio</button><button class="btn" data-act="reset-seed">Carregar dados de exemplo</button></div></section>`;return}
+  const steps=rgSteps(),base=db.deals.filter(dealMatch),act=base.filter(d=>d.stage!=='Perdido'),lost=base.filter(d=>d.stage==='Perdido'),filtered=prefs.q||prefs.owner!=='todos'||prefs.attn;
+  const summ=`<div class="summary" role="status"><span>${plural(act.length,'negócio ativo','negócios ativos')} na régua · ${moneyShort(sum(act.map(d=>d.value||0)))}${prefs.q?` · busca “${esc(prefs.q)}”`:''}</span>${filtered?'<button class="link" data-act="clear-filters">Limpar filtros</button>':''}</div>`;
+  const lostH=lost.length?`<details class="more hist" ${prefs.hist?'open':''}><summary>Encerrados sem venda (${lost.length})</summary><div class="cards" style="margin-top:10px">${lost.map(closedCard).join('')}</div></details>`:'';
+  if(!act.length){box.innerHTML=summ+`<div class="panel inline-state" role="status"><h3>${prefs.q?`Nada encontrado para “${esc(prefs.q)}”`:'Nenhum negócio com esses filtros'}</h3><p>Confira a grafia ou busque pelo nome do médico.${prefs.attn?' O filtro “Só com atenção” também está ativo.':''}</p><div class="ops"><button class="btn sm" data-act="clear-filters">Limpar filtros</button><button class="btn sm primary" data-act="new-deal">+ Novo negócio</button></div></div>`+lostH;return}
+  const ix=new Map(act.map(d=>[d.id,rgIdx(d,steps)]));
+  if(reguaView()==='lista'){
+    const rows=act.slice().sort((a,b)=>sevOf(a)-sevOf(b)||ix.get(b.id)-ix.get(a.id));
+    box.innerHTML=summ+`<div class="tablewrap"><table class="stack"><thead><tr><th>Médico</th><th>Etapa atual</th><th>Próximo passo</th><th>Próximo compromisso</th><th>Responsável</th><th class="num">Valor</th></tr></thead><tbody>${rows.map(d=>{const i=ix.get(d.id),cur=steps[i],nx=steps[i+1],n=nextAct(d),at=attention(d);
+      return `<tr data-act="open-deal" data-id="${d.id}" tabindex="0" class="${flashId===d.id?'flash':''}"><td><span class="nm">${esc(medOf(d))}</span><div class="sub">${esc(d.name)}</div></td><td data-l="Etapa atual">${cur?`${esc(cur.label)}<div class="sub">${esc(stepWhen(d,cur))}</div>`:'<span class="sub">A iniciar</span>'}</td><td data-l="Próximo passo">${nx?esc(nx.label):'<span class="tag won">Régua concluída</span>'}</td><td data-l="Próximo compromisso">${n?`${esc(TYPES[n.type])}<div class="sub ${isLate(n)?'late-t':''}">${esc(fmtDue(n.due))}${isLate(n)?' · atrasado':''}</div>`:'<span class="sub">Nenhum agendado</span>'}${at.length?`<div class="seals">${at.slice(0,2).map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join('')}</div>`:''}</td><td data-l="Responsável" class="nowrap">${esc(ushort(d.owner))}</td><td class="num" data-l="Valor">${d.value==null?'<span class="sub">Sem valor</span>':esc(BRL.format(d.value))}</td></tr>`}).join('')}</tbody></table></div>`+lostH;
   }else{
-    const cols=OPEN.includes(prefs.stage)?[prefs.stage]:['Ganho','Perdido'].includes(prefs.stage)?[]:OPEN;
-    if(!list.length&&(prefs.q||prefs.attn||prefs.owner!=='todos')){box.innerHTML=chips+summ+noRes;return}
-    const won=base.filter(d=>d.stage==='Ganho'),lost=base.filter(d=>d.stage==='Perdido');
-    box.innerHTML=chips+summ+(cols.length?`<div class="board" style="--n:${cols.length}">${cols.map(st=>{const l=base.filter(d=>d.stage===st).sort((a,b)=>sevOf(a)-sevOf(b));
-      return `<section class="col" data-drop="${st}" aria-label="Coluna ${st}"><header><h3>${st}</h3><p><b>${plural(l.length,'negócio','negócios')}</b> · ${moneyShort(sum(l.map(d=>d.value||0)))}</p></header><div class="cards">${l.length?l.map(card).join(''):`<div class="colempty"><p>Nenhum negócio em ${st}</p><button class="link" data-act="new-deal">+ Criar negócio</button></div>`}</div></section>`}).join('')}</div>`:'')+
-      `<section class="hist" aria-label="Histórico"><div class="histbar"><button class="histtoggle" data-act="hist" aria-expanded="${prefs.hist}">Histórico · ${won.length+lost.length}</button><div class="dropz" data-drop="Ganho"><span class="tag won">Ganho</span><b>${won.length}</b><span class="muted">${moneyShort(sum(won.map(d=>d.value||0)))}</span><span class="hint">Solte aqui para marcar como ganho</span></div><div class="dropz" data-drop="Perdido"><span class="tag lost">Perdido</span><b>${lost.length}</b><span class="hint">Solte aqui para marcar como perdido</span></div></div>
-      ${prefs.hist?`<div class="histbody"><div><h4>Ganhos</h4>${won.length?`<div class="cards">${won.map(closedCard).join('')}</div>`:'<p class="muted">Nenhum negócio ganho ainda.</p>'}</div><div><h4>Perdidos</h4>${lost.length?`<div class="cards">${lost.map(closedCard).join('')}</div>`:'<p class="muted">Nenhum negócio perdido.</p>'}</div></div>`:''}</section>`;
+    const cols=[{id:'_novo',label:'A iniciar'}].concat(steps);
+    box.innerHTML=summ+`<div class="board regua" style="--n:${cols.length}">${cols.map((c,k)=>{const l=act.filter(d=>ix.get(d.id)===k-1).sort((a,b)=>sevOf(a)-sevOf(b));
+      return `<section class="col" aria-label="Etapa ${esc(c.label)}"><header><h3>${esc(c.label)}</h3><p><b>${plural(l.length,'médico','médicos')}</b>${l.length?' · '+moneyShort(sum(l.map(d=>d.value||0))):''}</p></header><div class="cards">${l.length?l.map(d=>card(d,steps,k-1)).join(''):'<div class="colempty"><p>Ninguém nesta etapa</p></div>'}</div></section>`}).join('')}</div>`+lostH;
   }
   flashId=null;
 }
-function card(d){const n=nextAct(d),at=attention(d);
-  return `<article class="card ${flashId===d.id?'flash':''}" draggable="true" data-id="${d.id}" data-act="open-deal" tabindex="0" aria-label="${esc(d.name)}"><div class="ct"><h4>${esc(d.name)}</h4></div><p class="co">${esc(compOf(d))}</p><p class="val ${d.value==null?'none':''}">${esc(money(d.value))}</p><p class="nx">${n?`${esc(TYPES[n.type])}: ${esc(n.title)}<br><span class="${isLate(n)?'late-t':'muted'}">${esc(fmtDue(n.due))}${isLate(n)?' · atrasada':''}</span>`:'<span class="muted">Sem próxima atividade</span>'}</p>${at.length?`<div class="seals">${at.map(r=>`<span class="seal ${r.k==='late'?'late':''}" title="${esc(r.detail)}">${esc(r.short)}</span>`).join('')}</div>`:''}<div class="cf"><span>${esc(ushort(d.owner))}</span><button class="btn sm mv" data-act="move-menu" data-id="${d.id}">Mover para…</button></div></article>`}
-function closedCard(d){return `<article class="card" data-act="open-deal" data-id="${d.id}" tabindex="0"><h4>${esc(d.name)}</h4><p class="co">${esc(compOf(d))} · ${esc(money(d.value))}</p><p class="co">${d.stage} em ${fmtDate(d.closedAt)}${d.lostReason?' · '+esc(d.lostReason):''}</p></article>`}
+function card(d,steps,i){const n=nextAct(d),at=attention(d),cur=steps[i],nx=steps[i+1],p=prodOf(d.productId);
+  return `<article class="card ${flashId===d.id?'flash':''}" data-id="${d.id}" data-act="open-deal" tabindex="0" aria-label="${esc(medOf(d))}"><div class="ct"><h4>${esc(medOf(d))}</h4></div><p class="co">${esc(d.name)}${p?' · '+esc(p.name):''}</p><p class="val ${d.value==null?'none':''}">${esc(money(d.value))}</p>
+  ${cur?`<p class="co">${esc(stepWhen(d,cur))}${cur.id==='reuniao'&&d.meetMode?' · '+MEET[d.meetMode]:''}</p>`:''}
+  <p class="nx">${n?`${esc(TYPES[n.type])}: ${esc(n.title)}<br><span class="${isLate(n)?'late-t':'muted'}">${esc(fmtDue(n.due))}${isLate(n)?' · atrasado':''}</span>`:'<span class="muted">Sem compromisso agendado</span>'}</p>${at.length?`<div class="seals">${at.slice(0,2).map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join('')}</div>`:''}
+  ${nx?`<div class="nextstep"><span class="sub">Próximo passo</span>${stepBtn(d,nx)}</div>`:'<div class="nextstep"><span class="tag won">Régua concluída</span></div>'}</article>`}
+function closedCard(d){return `<article class="card" data-act="open-deal" data-id="${d.id}" tabindex="0"><h4>${esc(medOf(d))}</h4><p class="co">${esc(d.name)} · ${esc(money(d.value))}</p><p class="co">Encerrado em ${fmtDate(d.closedAt)}${d.lostReason?' · '+esc(d.lostReason):''}</p></article>`}
 
 function vDeal(id){
   const d=dealOf(id);
-  if(!d)return `<section class="state"><h2>Negócio não encontrado</h2><p>Ele pode ter sido excluído ou o link está incompleto.</p><div class="ops"><a class="btn primary" href="#negocios">Voltar para Negócios</a></div></section>`;
+  if(!d)return `<section class="state"><h2>Negócio não encontrado</h2><p>Ele pode ter sido excluído ou o link está incompleto.</p><div class="ops"><a class="btn primary" href="#regua">Voltar para a Régua do negócio</a></div></section>`;
   const c=contactOf(d.contactId),acts=actsOf(d.id),open=acts.filter(isOpenA).sort(byDue),closedA=acts.filter(a=>!isOpenA(a)).sort((a,b)=>(b.doneAt||parseDue(b.due))-(a.doneAt||parseDue(a.due)));
   const n=open[0],at=attention(d),i=OPEN.indexOf(d.stage),closed=i<0,prev=OPEN[i-1],next=OPEN[i+1];
-  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades',equipe:'Equipe'}[backTo]||'Negócios';
+  const backL={'visao-geral':'Visão geral',regua:'Régua do negócio',contatos:'Contatos',equipe:'Equipe'}[backTo]||'Régua do negócio',rs=rgSteps(),ri=rgIdx(d,rs);
   return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a>
-  <div class="dhead"><div><p class="crumb">Negócios / ${esc(d.stage)}</p><h1>${esc(d.name)}</h1><p class="co">${c?`<a href="#contato-${c.id}">${esc(c.company||c.name)}</a> · ${esc(c.name)}`:'Sem contato vinculado'} · ${esc(money(d.value))}${prodOf(d.productId)?' · '+esc(prodOf(d.productId).name):''}</p></div><div class="acts"><button class="btn" data-act="edit-deal" data-id="${d.id}">Editar dados</button><button class="btn" data-act="del-deal" data-id="${d.id}">Excluir</button></div></div>
-  ${closed?`<div class="closed"><span><span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span> em ${fmtDate(d.closedAt)}${d.lostReason?' · Motivo: '+esc(d.lostReason):''}. O negócio continua disponível no histórico.</span><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${esc(d.prevStage||'Negociação')}">Reabrir em ${esc(d.prevStage||'Negociação')}</button></div>`:
-  `<ol class="stepper" aria-label="Estágio">${OPEN.map((s,k)=>`<li class="${k<i?'past':k===i?'cur':''}"><button data-act="set-stage" data-id="${d.id}" data-v="${s}" ${k===i?'aria-current="step"':''}>${s}</button></li>`).join('')}</ol>
-  <div class="stagebtns">${prev?`<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${prev}">← Voltar para ${prev}</button>`:''}${next?`<button class="btn sm primary" data-act="set-stage" data-id="${d.id}" data-v="${next}">Avançar para ${next} →</button>`:''}<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Ganho">Marcar como ganho</button><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Perdido">Marcar como perdido</button><span class="muted" style="font-size:14px;align-self:center">No estágio há ${plural(daysSince(d.stageChangedAt),'dia','dias')}</span></div>`}
-  ${statusPanel(d)}${d.stage==='Ganho'||paysOf(d).length?paysPanel(d):''}
+  <div class="dhead"><div><p class="crumb">Régua do negócio / ${esc(d.stage==="Perdido"?"Encerrado sem venda":rs[ri]?rs[ri].label:"A iniciar")}</p><h1>${esc(d.name)}</h1><p class="co">${c?`<a href="#contato-${c.id}">${esc(c.company||c.name)}</a> · ${esc(c.name)}`:'Sem contato vinculado'} · ${esc(money(d.value))}${prodOf(d.productId)?' · '+esc(prodOf(d.productId).name):''}</p></div><div class="acts"><button class="btn" data-act="edit-deal" data-id="${d.id}">Editar dados</button><button class="btn" data-act="del-deal" data-id="${d.id}">Excluir</button></div></div>
+  ${d.stage==='Perdido'?`<div class="closed"><span><span class="tag lost">Encerrado sem venda</span> em ${fmtDate(d.closedAt)}${d.lostReason?' · Motivo: '+esc(d.lostReason):''}. O negócio continua no histórico da régua.</span><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${esc(d.prevStage||'Entrada')}">Reabrir na régua</button></div>`:
+  `<div class="stagebtns">${d.stage==='Ganho'?`<span class="tag won">Contrato assinado</span>`:''}${rs[ri+1]?`<span class="muted" style="font-size:14px;align-self:center">Próximo passo: <b>${esc(rs[ri+1].label)}</b></span>${stepBtn(d,rs[ri+1])}`:''}${d.stage!=='Ganho'?`<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Perdido">Encerrar sem venda</button>`:''}</div>`}
+  ${statusPanel(d)}${d.stage==='Ganho'||paysOf(d).length||(d.ms||{}).intencao?paysPanel(d):''}
   ${at.length?`<section class="attnbox" aria-labelledby="atT"><h2 id="atT">Por que este negócio precisa de atenção</h2><ul>${at.map(r=>`<li><span class="r"><b>${esc(r.label)}.</b> ${esc(r.detail)}</span>${r.k==='late'?`<span class="sops"><button class="btn sm primary" data-act="done-act" data-id="${r.actId}">Concluir</button><button class="btn sm" data-act="edit-act" data-id="${r.actId}">Reagendar</button></span>`:`<button class="btn sm primary" data-act="new-act" data-deal="${d.id}" data-type="${r.type}" data-title="${esc(r.title)}">${esc(r.action)}</button>`}</li>`).join('')}</ul></section>`:''}
-  <div class="dgrid"><section class="panel" aria-labelledby="acT"><div class="ph"><h2 id="acT">Atividades</h2><button class="btn sm primary" data-act="new-act" data-deal="${d.id}">+ Nova atividade</button></div>
-   <div class="nextbox"><p class="lbl">Próxima atividade</p>${n?`<p><b>${esc(TYPES[n.type])}: ${esc(n.title)}</b></p><p class="${isLate(n)?'late-t':'muted'}" style="font-size:14px">${esc(fmtDue(n.due))}${isLate(n)?' · '+esc(lateLabel(n).toLowerCase()):''} · ${esc(uname(n.owner))}</p>`:`<p class="muted">${closed?'Negócio encerrado.':'Nenhuma atividade agendada. Defina o próximo passo para o negócio não esfriar.'}</p>`}</div>
+  <div class="dgrid"><section class="panel" aria-labelledby="acT"><div class="ph"><h2 id="acT">Compromissos</h2><button class="btn sm primary" data-act="new-act" data-deal="${d.id}">+ Novo compromisso</button></div>
+   <div class="nextbox"><p class="lbl">Próximo compromisso</p>${n?`<p><b>${esc(TYPES[n.type])}: ${esc(n.title)}</b></p><p class="${isLate(n)?'late-t':'muted'}" style="font-size:14px">${esc(fmtDue(n.due))}${isLate(n)?' · '+esc(lateLabel(n).toLowerCase()):''} · ${esc(uname(n.owner))}</p>`:`<p class="muted">${closed?'Negócio encerrado.':'Nenhuma atividade agendada. Defina o próximo passo para o negócio não esfriar.'}</p>`}</div>
    ${open.length?`<ul class="alist">${open.map(a=>actRow(a,{noDeal:true})).join('')}</ul>`:''}
    ${closedA.length?`<details class="more" ${open.length?'':'open'}><summary>Concluídas e canceladas (${closedA.length})</summary><ul class="alist">${closedA.map(a=>actRow(a,{noDeal:true})).join('')}</ul></details>`:(!open.length?'<p class="muted">Ainda não há atividades neste negócio.</p>':'')}</section>
-  <aside class="panel"><h2 style="margin-bottom:14px">Dados do negócio</h2><dl><dt>Valor estimado</dt><dd>${esc(money(d.value))}${d.value===0?' <span class="sub">(zero informado)</span>':''}</dd><dt>Estágio</dt><dd>${esc(d.stage)}</dd><dt>Responsável</dt><dd>${esc(uname(d.owner))}</dd><dt>Prazo</dt><dd class="${d.deadline&&daysUntil(d.deadline)<=7&&!closed?'late-t':''}">${esc(closed&&d.deadline?parseDay(d.deadline).toLocaleDateString('pt-BR'):fmtDeadline(d.deadline))}</dd>${c?`<dt>Contato</dt><dd><a href="#contato-${c.id}">${esc(c.name)}</a></dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd>`:''}<dt>Criado em</dt><dd>${fmtDate(d.createdAt)}</dd><dt>Última alteração</dt><dd>${fmtDate(d.updatedAt)}</dd></dl>
+  <aside class="panel"><h2 style="margin-bottom:14px">Dados do negócio</h2><dl><dt>Valor estimado</dt><dd>${esc(money(d.value))}${d.value===0?' <span class="sub">(zero informado)</span>':''}</dd><dt>Etapa da régua</dt><dd>${esc(d.stage==='Perdido'?'Encerrado sem venda':rs[ri]?rs[ri].label:'A iniciar')}</dd>${d.meetMode?`<dt>Reunião</dt><dd>${MEET[d.meetMode]}</dd>`:''}<dt>Responsável</dt><dd>${esc(uname(d.owner))}</dd><dt>Prazo</dt><dd class="${d.deadline&&daysUntil(d.deadline)<=7&&!closed?'late-t':''}">${esc(closed&&d.deadline?parseDay(d.deadline).toLocaleDateString('pt-BR'):fmtDeadline(d.deadline))}</dd>${c?`<dt>Contato</dt><dd><a href="#contato-${c.id}">${esc(c.name)}</a></dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd>`:''}<dt>Criado em</dt><dd>${fmtDate(d.createdAt)}</dd><dt>Última alteração</dt><dd>${fmtDate(d.updatedAt)}</dd></dl>
   <div class="notes"><p class="sub" style="margin-bottom:4px">Observações</p>${d.notes?esc(d.notes):'<span class="muted">Sem observações.</span>'}</div>
   <details class="more"><summary>Histórico do negócio (${d.log.length})</summary><ul class="log">${d.log.slice().reverse().map(l=>`<li><time>${fmtDate(l.at)}</time><span>${esc(l.text)}</span></li>`).join('')}</ul></details></aside></div>`;
 }
@@ -1111,7 +1137,7 @@ function fwdCell(c){
 /* ---------- Perfis, acesso e configuração ---------- */
 const ROLES={gestor:'Gestor',vendedor:'Vendedor',secretaria:'Secretária'};
 const RK=['gestor','vendedor','secretaria'];
-const AREAS=[['visao','Visão geral'],['negocios','Negócios'],['contatos','Contatos e leads (todos)'],['agenda','Atividades e agenda dos vendedores'],['minha','Minha área (painel do vendedor)'],['equipe_cad','Equipe: cadastro de vendedores'],['equipe_comm','Equipe: comissões e desempenho'],['materiais','Materiais para baixar'],['cfg','Configuração (produtos, vendedores, comissionamento, status, materiais e perfis): ver e alterar']];
+const AREAS=[['visao','Visão geral'],['negocios','Régua do negócio: vendas e etapas'],['contatos','Contatos e leads (todos)'],['agenda','Régua do negócio: compromissos e agenda dos vendedores'],['minha','Minha área (painel do vendedor)'],['equipe_cad','Equipe: cadastro de vendedores'],['equipe_comm','Equipe: comissões e desempenho'],['materiais','Materiais para baixar'],['cfg','Configuração (produtos, vendedores, comissionamento, status, materiais e perfis): ver e alterar']];
 const DEF_STATUS=[{id:'contato',label:'Contato',kind:'date',roles:RK},{id:'agendamento',label:'Agendamento',kind:'date',roles:RK},{id:'reuniao',label:'Reunião',kind:'date',roles:RK},{id:'proposta',label:'Proposta enviada',kind:'date',roles:RK},{id:'intencao',label:'Assinatura do contrato de intenção',kind:'date',roles:RK},{id:'pagamento',label:'Pagamento (total ou parcial)',kind:'payment',roles:RK},{id:'contrato',label:'Assinatura do contrato de efetivação',kind:'contract',roles:RK},{id:'comissao',label:'Comissionamento',kind:'commission',roles:['gestor','vendedor']}];
 const KIND={date:'Data informada pela equipe',payment:'Automático pelos recebimentos: total ou parcial e parcelas pagas',contract:'Data liberada só após o pagamento integral',commission:'Data marcada pela gestão quando a comissão é paga'};
 const DEF_CFG={id:'main',access:{vendedor:['negocios','agenda','minha','materiais'],secretaria:['contatos','agenda','equipe_cad','materiais']},statuses:DEF_STATUS,rulesOn:['parcela','fixo','meta'],sellerSeesComm:true};
@@ -1135,11 +1161,10 @@ const rolesPick=(name,sel)=>{sel=Array.isArray(sel)?sel:RK;return `<fieldset cla
 const rolesVal=(f,name)=>['gestor',...[...f.querySelectorAll(`[name=${name}]:checked`)].map(x=>x.value).filter(v=>v!=='gestor')];
 const rolesBadges=rs=>RK.filter(r=>(Array.isArray(rs)?rs:RK).includes(r)).map(r=>`<span class="tag">${ROLES[r]}</span>`).join(' ');
 function routeOK(r){
-  if(r==='visao-geral')return can('visao');if(r==='negocios')return can('negocios');
+  if(r==='visao-geral')return can('visao');if(r==='regua')return can('negocios')||can('agenda');
   if(r.startsWith('negocio-')){const d=dealOf(r.slice(8));return ROLE==='vendedor'?!d||d.owner===ME:can('negocios')||can('contatos')||can('agenda')}
   if(r==='contatos')return can('contatos');
   if(r.startsWith('contato-')){const c=contactOf(r.slice(8));return ROLE==='vendedor'?!c||c.owner===ME:can('contatos')}
-  if(r==='atividades')return can('agenda');
   if(r==='equipe')return can('equipe_cad')||can('equipe_comm')||can('minha');
   if(r.startsWith('vendedor-'))return can('equipe_cad')||can('equipe_comm')||dec(r.slice(9))===ME;
   if(r==='materiais')return can('materiais');
@@ -1147,10 +1172,10 @@ function routeOK(r){
   if(r.startsWith('config-'))return cfgTabs().some(t=>t[0]===r.slice(7));
   return true;
 }
-const firstRoute=()=>['visao-geral','negocios','equipe','contatos','atividades','materiais','configuracao'].find(routeOK)||'';
+const firstRoute=()=>['visao-geral','regua','equipe','contatos','materiais','configuracao'].find(routeOK)||'';
 function noAccess(){const f=firstRoute();return `<section class="state"><h2>Sem acesso a esta área</h2><p>O perfil ${esc(ROLES[ROLE])} não tem acesso a esta parte do sistema. Se precisar, peça à gestão para liberar em Configuração → Perfis de usuário.</p>${f?`<div class="ops"><a class="btn primary" href="#${f}">Ir para a minha página inicial</a></div>`:''}</section>`}
 function navAccess(){
-  const show={'visao-geral':can('visao'),negocios:can('negocios'),contatos:can('contatos'),atividades:can('agenda'),equipe:can('equipe_cad')||can('equipe_comm')||can('minha'),materiais:can('materiais'),configuracao:cfgTabs().length>0};
+  const show={'visao-geral':can('visao'),regua:can('negocios')||can('agenda'),contatos:can('contatos'),equipe:can('equipe_cad')||can('equipe_comm')||can('minha'),materiais:can('materiais'),configuracao:cfgTabs().length>0};
   document.querySelectorAll('nav a[data-r]').forEach(a=>{a.hidden=!show[a.dataset.r]});
   $('#navTeam').textContent=ROLE==='vendedor'||!(can('equipe_cad')||can('equipe_comm'))?'Minha área':'Equipe';
   $('#meRole').textContent=ROLES[ROLE]+' · você';
@@ -1211,7 +1236,7 @@ function statusPanel(d){
       ctl=`<label class="inst">Nº de parcelas <input type="number" min="1" max="120" class="ms-inst" data-deal="${d.id}" value="${pi.inst||''}" placeholder="—" ${readOnly?'disabled':''}></label><button class="btn sm" data-act="add-pay" data-id="${d.id}">+ Registrar pagamento</button>`}
     else if(s.kind==='contract'){date=ms[s.id]||'';const ok=pi.full||!!date;if(!ok)body='Liberado após o pagamento integral';ctl=dateCtl(d,s,date,!ok)}
     else if(s.kind==='commission'){date=ms[s.id]||'';if(canSeeComp(d.owner))body=dealCommText(d)||'Regra de comissão do vendedor não definida';ctl=dateCtl(d,s,date,!isAdmin)}
-    else{date=ms[s.id]||'';ctl=dateCtl(d,s,date,false)}
+    else{date=ms[s.id]||'';ctl=dateCtl(d,s,date,false);if(s.id==='reuniao'){ctl+=`<select class="ms-mode" data-deal="${d.id}" aria-label="Formato da reunião" ${readOnly?'disabled':''}><option value="">Formato…</option>${Object.entries(MEET).map(([k,l])=>`<option value="${k}" ${d.meetMode===k?'selected':''}>${l}</option>`).join('')}</select>`;if(d.meetMode)body=`Reunião ${MEET[d.meetMode].toLowerCase()}`}}
     return `<li class="${date?'ok':''}"><span class="jdot" aria-hidden="true"></span><div><p class="t">${esc(s.label)}${date?` <time>${esc(parseDay(date).toLocaleDateString('pt-BR'))}</time>`:' <span class="sub">pendente</span>'}</p>${body?`<p class="meta">${s.kind==='payment'?body:esc(body)}</p>`:''}<div class="msctl">${ctl}</div></div></li>`}).join('');
   const cur=msCurrent(d);
   return `<section class="panel" style="margin-bottom:20px" aria-labelledby="msT"><div class="ph"><h2 id="msT">Status da venda</h2>${cur?`<span class="tag prog">${esc(cur.label)} · ${esc(cur.when)}</span>`:'<span class="sub">Nenhuma etapa registrada</span>'}</div><ol class="journey">${rows}</ol></section>`;
@@ -1220,7 +1245,7 @@ function setMs(dealId,key,date){
   const d=dealOf(dealId),s=cfgMain().statuses.find(x=>x.id===key);if(!d||!s)return;
   if(s.kind==='contract'&&date&&!payInfo(d).full){toast('O contrato de efetivação só pode ser datado depois do pagamento integral.',{kind:'err'});render();return}
   if(s.kind==='commission'&&!isAdmin){toast('Só a gestão marca o comissionamento.',{kind:'err'});render();return}
-  commit(()=>{const x=dealOf(dealId);x.ms={...(x.ms||{})};if(date)x.ms[key]=date;else delete x.ms[key];x.updatedAt=Date.now();x.log.push({at:Date.now(),text:date?`${s.label}: ${parseDay(date).toLocaleDateString('pt-BR')}`:`${s.label}: data removida`})},date?`${s.label} registrado em ${parseDay(date).toLocaleDateString('pt-BR')}.`:`Data de “${s.label}” removida.`);
+  commit(()=>{const x=dealOf(dealId);x.ms={...(x.ms||{})};if(date)x.ms[key]=date;else delete x.ms[key];x.updatedAt=Date.now();syncStage(x);x.log.push({at:Date.now(),text:date?`${s.label}: ${parseDay(date).toLocaleDateString('pt-BR')}`:`${s.label}: data removida`})},date?`${s.label} registrado em ${parseDay(date).toLocaleDateString('pt-BR')}.`:`Data de “${s.label}” removida.`);
 }
 
 /* ---------- Área Materiais ---------- */
@@ -1488,7 +1513,7 @@ function payForm(dealId){
    fld('p-note','Observação','<input id="p-note" placeholder="Ex.: Parcela 2 de 12" autocomplete="off">',null)+foot('Registrar'),
   f=>{const amt=parseMoney(val(f,'p-amount')),date=val(f,'p-date'),e={};if(amt==null||Number.isNaN(amt)||amt<=0)e['p-amount']='Informe um valor maior que zero, ex.: 4000 ou 4.000,00.';if(!date)e['p-date']='Informe a data do recebimento.';if(!showErrs(f,e))return;
     const over=d.value&&rec+amt>d.value;
-    const ok=commit(()=>{const x=dealOf(dealId);x.payments=paysOf(x).concat([{id:uid('p'),date,amount:amt,note:val(f,'p-note')}]);x.updatedAt=Date.now();x.log.push({at:Date.now(),text:`Recebimento registrado: ${BRL.format(amt)} em ${parseDay(date).toLocaleDateString('pt-BR')}`})},
+    const ok=commit(()=>{const x=dealOf(dealId);x.payments=paysOf(x).concat([{id:uid('p'),date,amount:amt,note:val(f,'p-note')}]);x.updatedAt=Date.now();syncStage(x);x.log.push({at:Date.now(),text:`Recebimento registrado: ${BRL.format(amt)} em ${parseDay(date).toLocaleDateString('pt-BR')}`})},
       `Recebimento de ${BRL.format(amt)} registrado.`+(over?' Atenção: o total recebido passou do valor estimado do negócio.':''));if(ok)dlg.close()});
 }
 /* ---------- Formulários ---------- */
@@ -1630,14 +1655,15 @@ document.addEventListener('click',e=>{
     case 'clear-q':prefs.q='';savePrefs();render();break;
     case 'clear-filters':Object.assign(prefs,{q:'',stage:'abertos',owner:'todos',attn:false});savePrefs();render();break;
     case 'hist':prefs.hist=!prefs.hist;savePrefs();dealResults();break;
+    case 'rview':prefs.rview=v;savePrefs();render();break;
     case 'move-menu':moveMenu(id);break;
     case 'pick-stage':dlg.close();requestMove(id,v);break;
     case 'set-stage':requestMove(id,v);break;
     case 'scope':prefs.scope=v;savePrefs();render();break;
     case 'more-steps':allSteps=!allSteps;render();break;
-    case 'go-deals':Object.assign(prefs,{q:'',stage:el.dataset.stage||'abertos',attn:!!el.dataset.attn,owner:prefs.scope==='equipe'?'todos':ME,view:el.dataset.hist?'quadro':prefs.view,hist:el.dataset.hist?true:prefs.hist});savePrefs();go('negocios');break;
-    case 'go-board':Object.assign(prefs,{q:'',stage:'abertos',attn:false,owner:prefs.scope==='equipe'?'todos':ME,view:'quadro'});savePrefs();go('negocios');break;
-    case 'go-acts':Object.assign(prefs,{aq:'',astatus:v,atype:'todos',aowner:prefs.scope==='equipe'?'todos':ME});savePrefs();go('atividades');break;
+    case 'go-deals':Object.assign(prefs,{q:'',stage:el.dataset.stage||'abertos',attn:!!el.dataset.attn,owner:prefs.scope==='equipe'?'todos':ME,rview:el.dataset.hist?'quadro':'lista',hist:el.dataset.hist?true:prefs.hist});savePrefs();go('regua');break;
+    case 'go-board':Object.assign(prefs,{q:'',stage:'abertos',attn:false,owner:prefs.scope==='equipe'?'todos':ME,rview:'quadro'});savePrefs();go('regua');break;
+    case 'go-acts':Object.assign(prefs,{aq:'',astatus:v,atype:'todos',aowner:prefs.scope==='equipe'?'todos':ME,rview:'agenda'});savePrefs();go('regua');break;
     case 'astatus':prefs.astatus=v;savePrefs();actResults();break;
     case 'clear-aq':prefs.aq='';savePrefs();render();break;
     case 'clear-afilters':Object.assign(prefs,{aq:'',astatus:'abertas',aowner:'todos',atype:'todos'});savePrefs();render();break;
@@ -1673,7 +1699,7 @@ document.addEventListener('click',e=>{
     case 'mark-paid':{const st=sellerStats(id,teamMonth),m=teamMonth,n=uname(id);if(st.comm==null)break;commit(()=>{let c=db.comp.find(x=>x.id===id);if(!c){c={id,rates:[],paid:{}};db.comp.push(c)}c.paid={...(c.paid||{}),[m]:{at:Date.now(),amount:st.comm}}},`Comissão de ${n} (${monthLabel(m).toLowerCase()}) marcada como paga.`,{label:'Desfazer',fn:()=>commit(()=>{const c=db.comp.find(x=>x.id===id);if(c&&c.paid){const p={...c.paid};delete p[m];c.paid=p}},'Pagamento desfeito.')});break}
     case 'unmark-paid':commit(()=>{const c=db.comp.find(x=>x.id===id);if(c&&c.paid){const p={...c.paid};delete p[teamMonth];c.paid=p}},'Pagamento da comissão desfeito.');break;
     case 'add-pay':payForm(id);break;
-    case 'del-pay':{const pid=el.dataset.p,d=dealOf(id),py=paysOf(d).find(x=>x.id===pid);if(!py)break;confirmDlg('Excluir este recebimento?',`${esc(BRL.format(py.amount))} recebido em ${esc(parseDay(py.date).toLocaleDateString('pt-BR'))}. A comissão do mês será recalculada.`,'Excluir',()=>{commit(()=>{const x=dealOf(id);x.payments=paysOf(x).filter(p=>p.id!==pid);x.updatedAt=Date.now();x.log.push({at:Date.now(),text:'Recebimento excluído: '+BRL.format(py.amount)})},'Recebimento excluído.')},true);break}
+    case 'del-pay':{const pid=el.dataset.p,d=dealOf(id),py=paysOf(d).find(x=>x.id===pid);if(!py)break;confirmDlg('Excluir este recebimento?',`${esc(BRL.format(py.amount))} recebido em ${esc(parseDay(py.date).toLocaleDateString('pt-BR'))}. A comissão do mês será recalculada.`,'Excluir',()=>{commit(()=>{const x=dealOf(id);x.payments=paysOf(x).filter(p=>p.id!==pid);x.updatedAt=Date.now();syncStage(x);x.log.push({at:Date.now(),text:'Recebimento excluído: '+BRL.format(py.amount)})},'Recebimento excluído.')},true);break}
     case 'retry':sim.error=false;saveSim();state='loading';if(mode==='shared'){render();subscribe()}else boot();break;
     case 'reset-seed':if(mode==='shared'&&!isOwnerV){toast('Só a responsável pela página pode carregar os dados de exemplo.',{kind:'err'});break}confirmDlg('Restaurar dados de exemplo?',mode==='shared'?'Tudo o que estiver na base da equipe será substituído pelos dados fictícios iniciais, para todas as pessoas com acesso.':'Tudo o que estiver salvo neste navegador será substituído pelos dados fictícios iniciais.','Restaurar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();seedShared();render();toast('Dados de exemplo carregados na base da equipe.');return}const old=db;db=seed();try{persist();state='ready';sim.error=false;saveSim();render();toast('Dados de exemplo restaurados.')}catch(err){db=old;unavailable()}},true);break;
     case 'wipe':if(state!=='ready')break;confirmDlg('Esvaziar todos os dados?',(mode==='shared'?'Negócios, contatos e atividades serão apagados da base da equipe, para todos.':'Negócios, contatos e atividades serão apagados deste navegador.')+' Use para ver as telas vazias. Dá para restaurar os dados de exemplo depois.','Esvaziar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();wipeShared();render();toast('A base da equipe foi esvaziada.');return}commit(wipeData,'Todos os dados foram apagados.')},true);break;
@@ -1691,13 +1717,14 @@ document.addEventListener('drop',e=>{const z=e.target.closest?.('[data-drop]');i
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.classList.contains('ms-date'))setMs(t.dataset.deal,t.dataset.ms,t.value);
+  else if(t.classList.contains('ms-mode')){const v=t.value;commit(()=>{const d=dealOf(t.dataset.deal);if(v)d.meetMode=v;else delete d.meetMode;d.updatedAt=Date.now();d.log.push({at:Date.now(),text:'Formato da reunião: '+(MEET[v]||'não informado')})},v?`Reunião ${MEET[v].toLowerCase()}.`:'Formato da reunião removido.')}
   else if(t.classList.contains('ms-inst')){const n=parseInt(t.value,10)||null;commit(()=>{const d=dealOf(t.dataset.deal);d.installments=n;d.updatedAt=Date.now()},n?`Pagamento em ${plural(n,'parcela','parcelas')}.`:'Número de parcelas removido.')}
   else if(t.classList.contains('role-sel')){const uid0=t.dataset.id,r=t.value,u=USERS.find(x=>x.id===uid0);if(r==='vendedor'&&roleOf(uid0)!=='vendedor'&&u&&u.active&&u.inTeam&&activeSellers().length>=MAX_SELLERS){t.value=roleOf(uid0);toast(`Limite de ${MAX_SELLERS} vendedores ativos atingido.`,{kind:'err'});return}commit(()=>{const x=db.roles.find(y=>y.id===uid0);if(x){x.role=r;x.updatedAt=Date.now()}else db.roles.push({id:uid0,role:r,updatedAt:Date.now()})},`${u?u.name:'Pessoa'} agora tem o perfil ${ROLES[r]}.`)}
   else if(t.classList.contains('acc-chk')){const r=t.dataset.r,a=t.dataset.a,on=t.checked,l=(AREAS.find(x=>x[0]===a)||[])[1];commit(()=>cfgEdit(c=>{const cur=new Set(c.access[r]||[]);on?cur.add(a):cur.delete(a);c.access={...c.access,[r]:[...cur]}}),`${ROLES[r]}: ${on?'acesso liberado':'acesso removido'} em ${l}.`)}
   else if(t.classList.contains('crule')){const cur=rulesOn(),nx=t.checked?[...new Set([...cur,t.value])]:cur.filter(k=>k!==t.value);if(!nx.length){t.checked=true;toast('Mantenha ao menos uma regra disponível.',{kind:'err'});return}commit(()=>cfgEdit(c=>{c.rulesOn=Object.keys(RULES).filter(k=>nx.includes(k))}),`${RULES[t.value]}: ${t.checked?'disponível':'indisponível'} no cadastro de vendedores.`)}
   else if(t.id==='cseller')commit(()=>cfgEdit(c=>{c.sellerSeesComm=t.checked}),t.checked?'Cada vendedor passa a ver a própria comissão.':'Vendedores deixam de ver comissões.');
 });
-window.addEventListener('hashchange',()=>{scrollMap[curRoute]=window.scrollY;const r=route();if(isDetail(r)&&!isDetail(curRoute))backTo=curRoute||'negocios';curRoute=r;if(dlg.open)dlg.close();render();window.scrollTo(0,isDetail(r)?0:(scrollMap[r]||0))});
+window.addEventListener('hashchange',()=>{scrollMap[curRoute]=window.scrollY;const r=route();if(isDetail(r)&&!isDetail(curRoute))backTo=curRoute||'regua';curRoute=r;if(dlg.open)dlg.close();render();window.scrollTo(0,isDetail(r)?0:(scrollMap[r]||0))});
 setInterval(()=>{if(state==='ready'&&!dlg.open&&!document.activeElement?.matches('input'))render()},60000);
 const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
 const tipAt=(x,y)=>{tip.style.left=Math.max(8,Math.min(x+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.min(y+16,innerHeight-tip.offsetHeight-8)+'px'};
