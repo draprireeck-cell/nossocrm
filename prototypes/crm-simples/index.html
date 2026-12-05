@@ -452,7 +452,7 @@ let USERS=SAMPLE.slice(),ME='u1';
 const COLLS=['deals','contacts','activities','team','comp','products','materials','roles','cfg'];
 let isAdmin=true,psCache={},teamMonth='',afterSave=null;
 let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote=Object.fromEntries(COLLS.map(c=>[c,[]]));
-const LOST=['Preço acima do orçamento','Escolheu concorrente','Projeto adiado ou cancelado','Sem retorno do cliente','Fora do escopo técnico','Outro motivo'];
+const LOST=['Valor da cota acima do esperado','Optou por outro investimento','Adiou a decisão','Sem retorno do médico','Documentação ou perfil não atende (CFM, bancário)','Outro motivo'];
 const $=s=>document.querySelector(s);
 const dlg=$('#dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1235,7 +1235,7 @@ function statusPanel(d){
     if(s.kind==='payment'){date=pi.n?pi.last:'';body=pi.n?`${pi.full?'<span class="tag won">Pagamento total</span>':'<span class="seal">Pagamento parcial</span>'} ${esc(BRL.format(pi.rec))} de ${esc(money(d.value))} · ${pi.inst?`${Math.min(pi.n,pi.inst)} de ${pi.inst} parcelas pagas`:plural(pi.n,'parcela paga','parcelas pagas')}`:'Nenhum pagamento registrado';
       ctl=`<label class="inst">Nº de parcelas <input type="number" min="1" max="120" class="ms-inst" data-deal="${d.id}" value="${pi.inst||''}" placeholder="—" ${readOnly?'disabled':''}></label><button class="btn sm" data-act="add-pay" data-id="${d.id}">+ Registrar pagamento</button>`}
     else if(s.kind==='contract'){date=ms[s.id]||'';const ok=pi.full||!!date;if(!ok)body='Liberado após o pagamento integral';ctl=dateCtl(d,s,date,!ok)}
-    else if(s.kind==='commission'){date=ms[s.id]||'';if(canSeeComp(d.owner))body=dealCommText(d)||'Regra de comissão do vendedor não definida';ctl=dateCtl(d,s,date,!isAdmin)}
+    else if(s.kind==='commission'){date=ms[s.id]||'';if(canSeeComp(d.owner)){const t=dealCommText(d);body=t?t.replace(/<\/?b>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"):'Regra de comissão do vendedor não definida'}ctl=dateCtl(d,s,date,!isAdmin)}
     else{date=ms[s.id]||'';ctl=dateCtl(d,s,date,false);if(s.id==='reuniao'){ctl+=`<select class="ms-mode" data-deal="${d.id}" aria-label="Formato da reunião" ${readOnly?'disabled':''}><option value="">Formato…</option>${Object.entries(MEET).map(([k,l])=>`<option value="${k}" ${d.meetMode===k?'selected':''}>${l}</option>`).join('')}</select>`;if(d.meetMode)body=`Reunião ${MEET[d.meetMode].toLowerCase()}`}}
     return `<li class="${date?'ok':''}"><span class="jdot" aria-hidden="true"></span><div><p class="t">${esc(s.label)}${date?` <time>${esc(parseDay(date).toLocaleDateString('pt-BR'))}</time>`:' <span class="sub">pendente</span>'}</p>${body?`<p class="meta">${s.kind==='payment'?body:esc(body)}</p>`:''}<div class="msctl">${ctl}</div></div></li>`}).join('');
   const cur=msCurrent(d);
