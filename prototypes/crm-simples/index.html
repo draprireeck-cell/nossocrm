@@ -268,6 +268,20 @@ legend{font-weight:700;font-size:14px;padding:0 6px}
 .foot details{border-top:1px solid var(--line);padding-top:12px}
 .foot summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 .foot .ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mctl{display:inline-flex;align-items:center;gap:10px;font-size:15px}
+.mctl input{min-height:44px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;background:var(--panel);font-size:16px;width:190px}
+.tgrid .act{grid-template-columns:70px minmax(0,1fr)}
+.tgrid .act .ops{grid-column:1/-1;justify-content:flex-start}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.sec{margin-top:24px}
+.sec>h2{margin-bottom:10px}
+.payline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.ok-t{font-weight:600}
+.picklist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.picklist button{width:100%;justify-content:flex-start}
+.picklist button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.radios{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:980px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:980px){.ovgrid,.dgrid{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(var(--n,4),minmax(250px,82%));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.col{scroll-snap-align:start}}
 @media (max-width:760px),(pointer:coarse){.mv{display:inline-flex}.card{cursor:pointer}}
@@ -278,7 +292,7 @@ legend{font-weight:700;font-size:14px;padding:0 6px}
 <body>
 <header class="top"><div class="topin">
   <a class="brand" href="#visao-geral"><span class="mark" aria-hidden="true"></span><span><b>Carteira</b><small>Vértice Climatização</small></span></a>
-  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a></nav>
+  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a></nav>
   <div class="me"><span class="av" aria-hidden="true" id="meAv">MA</span><span><span id="meName">Marina Alves</span><small>Vendas · você</small></span></div>
 </div></header>
 <main id="main" class="wrap"><p class="muted">Carregando sua carteira…</p></main>
@@ -305,8 +319,9 @@ const STATUS=['Pendente','Em andamento','Concluída','Cancelada'];
 const PRIO=['Alta','Média','Baixa'];
 const SAMPLE=[{id:'u1',name:'Marina Alves'},{id:'u2',name:'Rafael Costa'},{id:'u3',name:'Juliana Prado'},{id:'u4',name:'Bruno Teixeira'}];
 let USERS=SAMPLE.slice(),ME='u1';
-const COLLS=['deals','contacts','activities'];
-let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote={deals:[],contacts:[],activities:[],team:[]};
+const COLLS=['deals','contacts','activities','team','comp'];
+let isAdmin=true,psCache={},teamMonth='';
+let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote={deals:[],contacts:[],activities:[],team:[],comp:[]};
 const LOST=['Preço acima do orçamento','Escolheu concorrente','Projeto adiado ou cancelado','Sem retorno do cliente','Fora do escopo técnico','Outro motivo'];
 const $=s=>document.querySelector(s);
 const dlg=$('#dlg');
@@ -369,8 +384,9 @@ function seed(){
     deal('d9','Climatização da sala de musculação','c9',72000,'Qualificação','u1',15,12,5,'Pé-direito de 6 m; avaliar solução de dutos.'),
     deal('d10','Avaliação técnica do coworking','c10',0,'Entrada','u3',10,4,4,'Valor zero: visita técnica gratuita para abrir conta.'),
     deal('d11','Segunda unidade — clínica de imagem','c2',135000,'Qualificação','u1',40,30,16,'Mesma decisora da Santa Luzia. Aguardando planta baixa.'),
-    deal('d12','Manutenção do hotel — 2026','c1',48000,'Ganho','u1',null,80,12,'Contrato assinado por 12 meses.',{closedAt:ago(12),prevStage:'Negociação'}),
-    deal('d13','Climatização de 2 salas de reunião','c7',26000,'Ganho','u4',null,70,30,'',{closedAt:ago(30),prevStage:'Proposta'}),
+    deal('d12','Manutenção do hotel — 2026','c1',48000,'Ganho','u1',null,80,12,'Contrato assinado por 12 meses.',{closedAt:ago(12),prevStage:'Negociação',payments:[{id:'p1',date:dd(-10),amount:4000,note:'Parcela 1 de 12'}]}),
+    deal('d16','Exaustão do subsolo','c4',64000,'Ganho','u1',null,45,9,'Pagamento em 2 parcelas: entrada e entrega.',{closedAt:ago(9),prevStage:'Negociação',payments:[{id:'p3',date:dd(-3),amount:32000,note:'Entrada de 50%'}]}),
+    deal('d13','Climatização de 2 salas de reunião','c7',26000,'Ganho','u4',null,70,30,'',{closedAt:ago(30),prevStage:'Proposta',payments:[{id:'p2',date:dd(-28),amount:26000,note:'Pagamento integral'}]}),
     deal('d14','Climatização da quadra coberta','c3',95000,'Perdido','u2',null,50,8,'',{closedAt:ago(8),lostReason:'Preço acima do orçamento',prevStage:'Proposta'}),
     deal('d15','Câmaras frias — filial Ribeirão','c8',210000,'Perdido','u2',null,90,40,'',{closedAt:ago(40),lostReason:'Escolheu concorrente: prazo de entrega menor',prevStage:'Negociação'})
   ];
@@ -394,8 +410,11 @@ function seed(){
     A('a13','reuniao','Assinatura do contrato de manutenção','d12','c1','u1',-12,'10:00','Alta','Concluída','',12,15),
     A('a14','retorno','Retorno à Luciana sobre a vistoria','','c7','u4',4,'10:00','Baixa','Pendente','',null,2)
   ];
-  if(ME!=='u1')[deals,contacts,activities].forEach(l=>l.forEach(x=>{if(x.owner==='u1')x.owner=ME}));
-  return {deals,contacts,activities};
+  const cargos=['Executiva de contas','Executivo de vendas','Executiva de vendas','Executivo de vendas'],pcts=[5,4,4.5,3.5];
+  const team=SAMPLE.map((u,i)=>({id:u.id,name:u.name,sample:true,cargo:cargos[i],phone:'',active:true,joinedAt:ago(200)}));
+  const comp=SAMPLE.map((u,i)=>({id:u.id,rates:[{from:dd(-200),pct:pcts[i]}],paid:{}}));
+  if(ME!=='u1'){[deals,contacts,activities].forEach(l=>l.forEach(x=>{if(x.owner==='u1')x.owner=ME}));if(ME){team[0]={id:ME,cargo:cargos[0],phone:'',active:true,joinedAt:now};comp[0].id=ME}else{team.shift();comp.shift()}}
+  return {deals,contacts,activities,team,comp};
 }
 
 const dealOf=id=>db.deals.find(d=>d.id===id);
@@ -445,12 +464,15 @@ function queueOps(ops){
     render();
   });
 }
-async function buildUsers(){
-  const team=remote.team,ids=new Set(team.map(t=>t.id));if(ME)ids.add(ME);
-  COLLS.forEach(c=>db[c].forEach(x=>{if(x.owner)ids.add(x.owner)}));
-  const sampleOf=id=>team.find(t=>t.id===id&&t.sample),real=[...ids].filter(id=>!sampleOf(id));
-  const ps=suser&&real.length?await suser.profiles(real):{};
-  USERS=[...ids].map(id=>{const t=sampleOf(id);return {id,name:t?String(t.name||'Pessoa de exemplo'):(ps[id]?.name||(id===ME?'Você':'Pessoa da equipe'))}}).sort((a,b)=>(b.id===ME)-(a.id===ME)||a.name.localeCompare(b.name,'pt-BR'));
+function buildUsersSync(){
+  const team=db.team||[],ids=new Set(team.map(t=>t.id));if(ME)ids.add(ME);
+  ['deals','contacts','activities'].forEach(c=>db[c].forEach(x=>{if(x.owner)ids.add(x.owner)}));
+  USERS=[...ids].map(id=>{const t=team.find(x=>x.id===id);return {id,name:t&&t.name?String(t.name):(psCache[id]?.name||(id===ME&&mode==='shared'?'Você':'Pessoa da equipe')),active:t?t.active!==false:true,inTeam:!!t,cargo:t?String(t.cargo||''):'',phone:t?String(t.phone||''):'',named:!!(t&&t.name)}}).sort((a,b)=>(b.id===ME)-(a.id===ME)||a.name.localeCompare(b.name,'pt-BR'));
+}
+async function refreshProfiles(){
+  if(!suser||!db)return;const team=db.team||[],ids=new Set(team.filter(t=>!t.name).map(t=>t.id));if(ME)ids.add(ME);
+  ['deals','contacts','activities'].forEach(c=>db[c].forEach(x=>{if(x.owner&&!team.some(t=>t.id===x.owner&&t.name))ids.add(x.owner)}));
+  if(ids.size)Object.assign(psCache,await suser.profiles([...ids]));
 }
 function softRender(){
   const a=document.activeElement,r=route();
@@ -461,17 +483,17 @@ async function connect(){
   if(!window.claude||typeof window.claude.use!=='function')return false;
   let d=null,u=null;try{[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){return false}
   if(!d)return false;sdb=d;suser=u;mode='shared';
-  ME=(await u?.id())||'';isOwnerV=(await u?.isOwner())??false;readOnly=(await u?.can('data.write'))===false;
+  const q=async f=>{try{return await f()}catch(e){return null}};ME=(await q(()=>u.id()))||'';isOwnerV=(await q(()=>u.isOwner()))??false;isAdmin=(await q(()=>u.canEdit()))??false;readOnly=(await q(()=>u.can('data.write')))===false;
   loadPrefs();return true;
 }
 function subscribe(){
-  unsubs.forEach(f=>f());unsubs=[];db={deals:[],contacts:[],activities:[]};
+  unsubs.forEach(f=>f());unsubs=[];db={deals:[],contacts:[],activities:[],team:[],comp:[]};
   const got=new Set();const timer=setTimeout(()=>{if(state==='loading'){state='slow';render()}},10000);
-  ['deals','contacts','activities','team'].forEach(c=>{
+  COLLS.forEach(c=>{
     unsubs.push(sdb.collection(c).onSnapshot(snap=>{
-      remote[c]=snap.docs.map(x=>({...clone(x.data()),id:x.id}));if(c!=='team')db[c]=clone(remote[c]);got.add(c);
-      buildUsers().then(()=>{
-        if(got.size===4&&(state==='loading'||state==='slow')){clearTimeout(timer);state='ready';
+      remote[c]=snap.docs.map(x=>({...clone(x.data()),id:x.id}));db[c]=clone(remote[c]);got.add(c);
+      refreshProfiles().catch(()=>{}).then(()=>{
+        if(got.size===COLLS.length&&(state==='loading'||state==='slow')){clearTimeout(timer);state='ready';
           if(ME&&!readOnly&&!remote.team.some(t=>t.id===ME))sdb.doc('team/'+ME).set({joinedAt:Date.now()}).catch(()=>{});
           render()}
         else if(state==='ready')softRender();
@@ -479,8 +501,9 @@ function subscribe(){
     },err=>{clearTimeout(timer);unsubs.forEach(f=>f());unsubs=[];state='error';render()}));
   });
 }
-function seedShared(){const before=clone(db);db=seed();pushDiff(before);queueOps(SAMPLE.filter(u=>u.id!=='u1').map(u=>['team/'+u.id,{sample:true,name:u.name}]))}
-function wipeShared(){const before=clone(db);db={deals:[],contacts:[],activities:[]};pushDiff(before);queueOps(remote.team.filter(t=>t.sample).map(t=>['team/'+t.id,null]))}
+function seedShared(){const before=clone(db),x=seed();db={deals:x.deals,contacts:x.contacts,activities:x.activities,team:before.team.filter(t=>!x.team.some(y=>y.id===t.id)&&!t.sample).concat(x.team),comp:before.comp.filter(c=>!x.comp.some(y=>y.id===c.id)).concat(x.comp)};pushDiff(before)}
+function wipeData(){db.deals=[];db.contacts=[];db.activities=[];db.team=db.team.filter(t=>!t.sample);db.comp=db.comp.filter(c=>db.team.some(t=>t.id===c.id))}
+function wipeShared(){const before=clone(db);wipeData();pushDiff(before)}
 
 function toast(msg,o={}){
   const box=$('#toasts'),t=document.createElement('div');t.className='toast '+(o.kind||'');t.setAttribute('role',o.kind==='err'?'alert':'status');
@@ -491,7 +514,9 @@ function toast(msg,o={}){
 }
 
 const route=()=>decodeURIComponent(location.hash.slice(1))||'visao-geral';
-const isDetail=r=>/^(negocio|contato)-/.test(r);
+const isDetail=r=>/^(negocio|contato|vendedor)-/.test(r);
+const enc=id=>[...String(id)].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+const dec=h=>(h.match(/[0-9a-f]{2}/g)||[]).map(x=>String.fromCharCode(parseInt(x,16))).join('');
 let curRoute=route();
 const go=r=>{if(location.hash.slice(1)===r)render();else location.hash=r};
 
@@ -502,7 +527,7 @@ async function boot(){
     try{
       if(sim.error)throw new Error('simulado');
       let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false}
-      if(raw){const p=JSON.parse(raw);if(!p||!Array.isArray(p.deals)||!Array.isArray(p.contacts)||!Array.isArray(p.activities))throw new Error('formato');db=p}
+      if(raw){const p=JSON.parse(raw);if(!p||!Array.isArray(p.deals)||!Array.isArray(p.contacts)||!Array.isArray(p.activities))throw new Error('formato');if(!Array.isArray(p.team)||!Array.isArray(p.comp)){const x=seed();p.team=p.team||x.team;p.comp=p.comp||x.comp}db=p}
       else{db=seed();try{if(storageOK)localStorage.setItem(KEY,JSON.stringify(db))}catch(e){storageOK=false}}
       state='ready';
     }catch(e){state='error'}
@@ -511,7 +536,9 @@ async function boot(){
 }
 
 function render(){
-  const r=route(),base=r.startsWith('negocio-')?'negocios':r.startsWith('contato-')?'contatos':r;
+  if(db)buildUsersSync();
+  const r=route(),base=r.startsWith('negocio-')?'negocios':r.startsWith('contato-')?'contatos':r.startsWith('vendedor-')?'equipe':r;
+  $('#navTeam').textContent=isAdmin?'Equipe':'Meu desempenho';
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.r===base?'page':'false'));
   $('#simOff').textContent=sim.offline?'Restabelecer salvamento':'Simular salvamento indisponível';
   const lc=$('#lateCount'),n=state==='ready'?db.activities.filter(a=>isLate(a)&&a.owner===ME).length:0;lc.hidden=!n;lc.textContent=n;lc.setAttribute('aria-label',n+' atrasadas');
@@ -523,7 +550,7 @@ function render(){
   if(state==='loading'){m.innerHTML=`<div aria-busy="true" role="status"><p class="muted">Carregando ${base==='visao-geral'?'sua visão geral':base==='negocios'?'seus negócios':base}… Isso leva só um instante.</p><div class="sk h"></div><div class="sk"></div><div class="sk b"></div><div class="sk b"></div></div>`;return}
   if(state==='error'){m.innerHTML=`<section class="state err" role="alert"><h2>Não foi possível carregar seus dados</h2><p>${mode==='shared'?'A base compartilhada da equipe não respondeu ou seu acesso a esta página mudou.':'Os dados salvos neste navegador não puderam ser lidos.'} Nada foi apagado.</p><p>O que fazer: tente carregar de novo. ${mode==='shared'?'Se o erro continuar, confirme com a responsável pela página se você ainda tem acesso.':'Se o erro continuar, restaure os dados de exemplo (isso substitui o que estava salvo aqui).'}</p><div class="ops"><button class="btn primary" data-act="retry">Tentar novamente</button>${mode==='shared'?'':'<button class="btn" data-act="reset-seed">Restaurar dados de exemplo</button>'}</div></section>`;return}
   let h;
-  if(r==='negocios')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='atividades')h=vActs();else h=vOverview();
+  if(r==='negocios')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='atividades')h=vActs();else if(r==='equipe')h=vTeam();else if(r.startsWith('vendedor-'))h=vSeller(dec(r.slice(9)));else h=vOverview();
   const ban=(sim.offline?`<div class="banner" role="status"><span><b>Salvamento temporariamente indisponível.</b> Você pode consultar tudo, mas criar, alterar ou excluir vai falhar sem mudar nada.</span><button class="btn sm" data-act="sim-offline">Restabelecer</button></div>`:'')+(readOnly?`<div class="banner info">Você está com acesso só de leitura: pode consultar tudo, mas não criar nem alterar. Para editar, peça à responsável pela página o acesso de Colaborador.</div>`:'')+(mode==='shared'&&!ME?`<div class="banner info">Entre na sua conta para aparecer como responsável nas atividades e negócios.</div>`:'')+(storageOK||mode==='shared'?'':`<div class="banner info">Este navegador não permite guardar dados. Suas alterações valem até você recarregar a página.</div>`);
   m.innerHTML=ban+h;
   if(r==='negocios')dealResults();if(r==='atividades')actResults();if(r==='contatos')contactResults();
@@ -628,12 +655,13 @@ function vDeal(id){
   if(!d)return `<section class="state"><h2>Negócio não encontrado</h2><p>Ele pode ter sido excluído ou o link está incompleto.</p><div class="ops"><a class="btn primary" href="#negocios">Voltar para Negócios</a></div></section>`;
   const c=contactOf(d.contactId),acts=actsOf(d.id),open=acts.filter(isOpenA).sort(byDue),closedA=acts.filter(a=>!isOpenA(a)).sort((a,b)=>(b.doneAt||parseDue(b.due))-(a.doneAt||parseDue(a.due)));
   const n=open[0],at=attention(d),i=OPEN.indexOf(d.stage),closed=i<0,prev=OPEN[i-1],next=OPEN[i+1];
-  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades'}[backTo]||'Negócios';
+  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades',equipe:'Equipe'}[backTo]||'Negócios';
   return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a>
   <div class="dhead"><div><p class="crumb">Negócios / ${esc(d.stage)}</p><h1>${esc(d.name)}</h1><p class="co">${c?`<a href="#contato-${c.id}">${esc(c.company||c.name)}</a> · ${esc(c.name)}`:'Sem contato vinculado'} · ${esc(money(d.value))}</p></div><div class="acts"><button class="btn" data-act="edit-deal" data-id="${d.id}">Editar dados</button><button class="btn" data-act="del-deal" data-id="${d.id}">Excluir</button></div></div>
   ${closed?`<div class="closed"><span><span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span> em ${fmtDate(d.closedAt)}${d.lostReason?' · Motivo: '+esc(d.lostReason):''}. O negócio continua disponível no histórico.</span><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${esc(d.prevStage||'Negociação')}">Reabrir em ${esc(d.prevStage||'Negociação')}</button></div>`:
   `<ol class="stepper" aria-label="Estágio">${OPEN.map((s,k)=>`<li class="${k<i?'past':k===i?'cur':''}"><button data-act="set-stage" data-id="${d.id}" data-v="${s}" ${k===i?'aria-current="step"':''}>${s}</button></li>`).join('')}</ol>
   <div class="stagebtns">${prev?`<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${prev}">← Voltar para ${prev}</button>`:''}${next?`<button class="btn sm primary" data-act="set-stage" data-id="${d.id}" data-v="${next}">Avançar para ${next} →</button>`:''}<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Ganho">Marcar como ganho</button><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Perdido">Marcar como perdido</button><span class="muted" style="font-size:14px;align-self:center">No estágio há ${plural(daysSince(d.stageChangedAt),'dia','dias')}</span></div>`}
+  ${d.stage==='Ganho'?paysPanel(d):''}
   ${at.length?`<section class="attnbox" aria-labelledby="atT"><h2 id="atT">Por que este negócio precisa de atenção</h2><ul>${at.map(r=>`<li><span class="r"><b>${esc(r.label)}.</b> ${esc(r.detail)}</span>${r.k==='late'?`<span class="sops"><button class="btn sm primary" data-act="done-act" data-id="${r.actId}">Concluir</button><button class="btn sm" data-act="edit-act" data-id="${r.actId}">Reagendar</button></span>`:`<button class="btn sm primary" data-act="new-act" data-deal="${d.id}" data-type="${r.type}" data-title="${esc(r.title)}">${esc(r.action)}</button>`}</li>`).join('')}</ul></section>`:''}
   <div class="dgrid"><section class="panel" aria-labelledby="acT"><div class="ph"><h2 id="acT">Atividades</h2><button class="btn sm primary" data-act="new-act" data-deal="${d.id}">+ Nova atividade</button></div>
    <div class="nextbox"><p class="lbl">Próxima atividade</p>${n?`<p><b>${esc(TYPES[n.type])}: ${esc(n.title)}</b></p><p class="${isLate(n)?'late-t':'muted'}" style="font-size:14px">${esc(fmtDue(n.due))}${isLate(n)?' · '+esc(lateLabel(n).toLowerCase()):''} · ${esc(uname(n.owner))}</p>`:`<p class="muted">${closed?'Negócio encerrado.':'Nenhuma atividade agendada. Defina o próximo passo para o negócio não esfriar.'}</p>`}</div>
@@ -697,13 +725,123 @@ function vContact(id){
   const c=contactOf(id);
   if(!c)return `<section class="state"><h2>Contato não encontrado</h2><p>Ele pode ter sido excluído.</p><div class="ops"><a class="btn primary" href="#contatos">Voltar para Contatos</a></div></section>`;
   const ds=db.deals.filter(d=>d.contactId===c.id),acts=db.activities.filter(a=>a.contactId===c.id||ds.some(d=>d.id===a.dealId)),open=acts.filter(isOpenA).sort(byDue),closed=acts.filter(a=>!isOpenA(a)).sort((a,b)=>(b.doneAt||parseDue(b.due))-(a.doneAt||parseDue(a.due)));
-  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades'}[backTo]||'Contatos';
+  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades',equipe:'Equipe'}[backTo]||'Contatos';
   return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a><div class="dhead"><div><p class="crumb">Contatos</p><h1>${esc(c.name)}</h1><p class="co">${esc(c.company||'Pessoa física')} · Responsável: ${esc(uname(c.owner))}</p></div><div class="acts"><button class="btn" data-act="edit-contact" data-id="${c.id}">Editar</button><button class="btn" data-act="del-contact" data-id="${c.id}">Excluir</button></div></div>
   <div class="dgrid"><div><section class="panel" style="margin-bottom:20px"><div class="ph"><h2>Negócios relacionados (${ds.length})</h2><button class="btn sm" data-act="new-deal" data-contact="${c.id}">+ Novo negócio</button></div>${ds.length?`<ul class="alist">${ds.map(d=>{const at=attention(d);return `<li class="act" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="t"><a href="#negocio-${d.id}">${esc(d.name)}</a></p><p class="meta">${OPEN.includes(d.stage)?esc(d.stage):`<span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span>`} · ${esc(money(d.value))} · ${esc(ushort(d.owner))} ${at.map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join(' ')}</p></div><div class="ops"><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir</button></div></li>`}).join('')}</ul>`:'<p class="muted">Nenhum negócio com este contato ainda.</p>'}</section>
   <section class="panel"><div class="ph"><h2>Histórico de atividades</h2><button class="btn sm primary" data-act="new-act" data-contact="${c.id}">+ Nova atividade</button></div>${open.length||closed.length?`<ul class="alist">${open.concat(closed).map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade registrada com este contato.</p>'}</section></div>
   <aside class="panel"><h2 style="margin-bottom:14px">Dados de contato</h2><dl><dt>Empresa</dt><dd>${esc(c.company||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Responsável</dt><dd>${esc(uname(c.owner))}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl></aside></div>`;
 }
 
+/* ---------- Equipe, comissão e desempenho ---------- */
+const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const monthLabel=m=>{const [y,mo]=m.split('-').map(Number);const t=new Date(y,mo-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const fmtPct=n=>n==null?'—':String(n).replace('.',',')+'%';
+const commOf=id=>(db.comp||[]).find(c=>c.id===id);
+const canSeeComp=id=>isAdmin||id===ME;
+function rateAt(id,date){const c=commOf(id);if(!c||!Array.isArray(c.rates))return null;const r=c.rates.filter(x=>x.from<=date).sort((a,b)=>a.from<b.from?1:-1)[0];return r?Number(r.pct):null}
+const curRate=id=>{const c=commOf(id);if(!c||!Array.isArray(c.rates)||!c.rates.length)return null;return c.rates.filter(x=>x.from<=dayStr(new Date())).sort((a,b)=>a.from<b.from?1:-1)[0]||null};
+const paysOf=d=>Array.isArray(d.payments)?d.payments:[];
+function commissionRows(id,month){const rows=[];db.deals.filter(d=>d.owner===id).forEach(d=>paysOf(d).filter(p=>String(p.date).startsWith(month)).forEach(p=>{const pct=rateAt(id,p.date);rows.push({d,p,pct,value:pct==null?null:Math.round(p.amount*pct)/100})}));return rows.sort((a,b)=>a.p.date<b.p.date?-1:1)}
+function sellerStats(id,month){
+  const acts=db.activities.filter(a=>a.owner===id),doneM=acts.filter(a=>a.status==='Concluída'&&a.doneAt&&dayStr(new Date(a.doneAt)).startsWith(month));
+  const onTime=doneM.filter(a=>dayDiff(parseDue(a.due),new Date(a.doneAt))<=0).length,open=db.deals.filter(d=>d.owner===id&&OPEN.includes(d.stage));
+  const rows=commissionRows(id,month),unknown=rows.some(r=>r.value==null);
+  return {done:doneM.length,onTime,punct:doneM.length?Math.round(onTime/doneM.length*100):null,late:acts.filter(isLate).sort(byDue),open,attn:open.filter(d=>attention(d).length),noNext:open.filter(d=>!nextAct(d)),rows,base:sum(rows.map(r=>r.p.amount)),comm:unknown?null:sum(rows.map(r=>r.value)),pipeline:sum(open.map(d=>d.value||0))};
+}
+const discipline=st=>st.late.length?{t:'late',l:'Com atrasos'}:st.punct!=null&&st.punct<80?{t:'attn',l:'Pontualidade baixa'}:st.attn.length?{t:'attn',l:'Negócios em atenção'}:{t:'',l:'Em dia'};
+function paysPanel(d){
+  const ps=paysOf(d).slice().sort((a,b)=>a.date<b.date?1:-1),rec=sum(ps.map(p=>p.amount)),tot=d.value||0,pc=tot?Math.min(100,Math.round(rec/tot*100)):0;
+  let comm='';if(canSeeComp(d.owner)){const rs=ps.map(p=>rateAt(d.owner,p.date));comm=rs.some(r=>r==null)?`<p class="sub">Comissão: percentual de ${esc(uname(d.owner))} não definido.${isAdmin?' Defina na área Equipe.':''}</p>`:`<p class="sub">Comissão de ${esc(uname(d.owner))} sobre o recebido: <b>${esc(BRL.format(sum(ps.map((p,i)=>Math.round(p.amount*rs[i])/100))))}</b>${isAdmin?'':' (visível só para você e a gestão)'}</p>`}
+  return `<section class="panel" style="margin-bottom:20px" aria-labelledby="pyT"><div class="ph"><h2 id="pyT">Recebimentos</h2><button class="btn sm primary" data-act="add-pay" data-id="${d.id}">+ Registrar recebimento</button></div>
+  <div class="payline"><span>Recebido <b>${esc(BRL.format(rec))}</b> de ${esc(money(d.value))}${tot?` · ${pc}%`:''}</span>${tot&&rec<tot?`<span class="muted">Falta receber ${esc(BRL.format(tot-rec))}</span>`:''}</div>${tot?`<div class="bar" style="margin-bottom:12px"><i style="width:${pc}%"></i></div>`:''}
+  ${ps.length?`<ul class="log">${ps.map(p=>`<li style="grid-template-columns:96px minmax(0,1fr) auto"><time>${esc(parseDay(p.date).toLocaleDateString('pt-BR'))}</time><span><b>${esc(BRL.format(p.amount))}</b>${p.note?' · '+esc(p.note):''}</span><button class="link" data-act="del-pay" data-id="${d.id}" data-p="${esc(p.id)}">Excluir</button></li>`).join('')}</ul>`:'<p class="muted">Nenhum recebimento registrado. A comissão só é devida quando o cliente paga: registre cada valor recebido aqui.</p>'}${comm}</section>`;
+}
+function teamList(){return USERS.filter(u=>u.inTeam||db.deals.some(d=>d.owner===u.id&&(OPEN.includes(d.stage)||paysOf(d).length)))}
+function monthCtl(){return `<label class="mctl">Mês <input type="month" id="tmonth" value="${esc(teamMonth)}"></label>`}
+function vTeam(){
+  if(!teamMonth)teamMonth=monthNow();
+  if(!isAdmin)return ME?vSeller(ME):`<section class="state"><h2>Entre na sua conta</h2><p>Seu desempenho e sua comissão aparecem aqui quando você abre a página com a sua conta.</p></section>`;
+  const list=teamList(),act=list.filter(u=>u.active),stats=Object.fromEntries(list.map(u=>[u.id,sellerStats(u.id,teamMonth)]));
+  const head=`<div class="pagehead"><div><h1>Equipe</h1><p>Cadastro, comissão e disciplina de follow-up de cada vendedor. A comissão é calculada sobre o valor recebido no mês.</p></div><div class="toolbar" style="margin:0">${monthCtl()}<button class="btn primary" data-act="add-seller">+ Adicionar vendedor</button></div></div>`;
+  if(!list.length)return head+`<section class="state"><h2>Nenhum vendedor cadastrado</h2><p>Cada pessoa com quem você compartilhar esta página como Colaboradora entra aqui ao abri-la pela primeira vez. Você também pode cadastrar alguém agora.</p><div class="ops"><button class="btn primary" data-act="add-seller">Adicionar vendedor</button></div></section>`;
+  const totBase=sum(list.map(u=>stats[u.id].base)),totComm=sum(list.map(u=>stats[u.id].comm||0)),pend=list.filter(u=>(stats[u.id].comm||0)>0&&!commOf(u.id)?.paid?.[teamMonth]),late=sum(list.map(u=>stats[u.id].late.length)),noRate=act.filter(u=>!curRate(u.id));
+  const open=u=>`data-act="open-seller" data-id="${esc(u.id)}" tabindex="0"`;
+  return head+(noRate.length?`<div class="banner info">${plural(noRate.length,'vendedor ativo está','vendedores ativos estão')} sem percentual de comissão: ${noRate.map(u=>esc(u.name)).join(', ')}. Abra o cadastro para definir.</div>`:'')+
+  `<div class="kpis"><div class="kpi"><span class="k">Vendedores ativos</span><span class="v">${act.length}</span><span class="c">${list.length>act.length?plural(list.length-act.length,'inativo mantido','inativos mantidos')+' no histórico':'Todos ativos'}</span></div>
+  <div class="kpi"><span class="k">Recebido em ${esc(monthLabel(teamMonth).toLowerCase())}</span><span class="v">${moneyShort(totBase)}</span><span class="c">Base de cálculo das comissões</span></div>
+  <div class="kpi ${pend.length?'attn':''}"><span class="k">Comissão devida no mês</span><span class="v">${moneyShort(totComm)}</span><span class="c">${pend.length?plural(pend.length,'pagamento pendente','pagamentos pendentes'):'Nada pendente de pagamento'}</span></div>
+  <div class="kpi ${late?'warn':''}"><span class="k">Atividades atrasadas da equipe</span><span class="v">${late}</span><span class="c">${late?'Veja quem precisa de apoio abaixo':'Follow-up em dia'}</span></div></div>
+  <section class="sec"><h2>Comissões de ${esc(monthLabel(teamMonth).toLowerCase())}</h2><div class="tablewrap"><table class="stack"><thead><tr><th>Vendedor</th><th class="num">% vigente</th><th class="num">Recebido no mês</th><th class="num">Comissão</th><th>Pagamento ao vendedor</th></tr></thead><tbody>${list.map(u=>{const st=stats[u.id],r=curRate(u.id),pd=commOf(u.id)?.paid?.[teamMonth];
+    return `<tr ${open(u)}><td><span class="nm">${esc(u.name)}</span><div class="sub">${esc(u.cargo||'Vendedor')}${u.active?'':' · inativo'}</div></td><td class="num" data-l="% vigente">${r?fmtPct(r.pct):'<span class="late-t">Definir</span>'}</td><td class="num" data-l="Recebido no mês">${esc(BRL.format(st.base))}</td><td class="num" data-l="Comissão">${st.comm==null?'<span class="sub">Sem %</span>':esc(BRL.format(st.comm))}</td><td data-l="Pagamento">${pd?`<span class="tag done">Paga em ${fmtDate(pd.at)}</span>`:(st.comm||0)>0?`<button class="btn sm" data-act="mark-paid" data-id="${esc(u.id)}">Marcar como paga</button>`:'<span class="sub">Nada a pagar</span>'}</td></tr>`}).join('')}</tbody></table></div></section>
+  <section class="sec"><h2>Disciplina de follow-up</h2><p class="muted" style="margin:-4px 0 10px">Pontualidade = atividades concluídas até a data prevista, no mês. Atrasos e atenção mostram a situação de agora.</p><div class="tablewrap"><table class="stack"><thead><tr><th>Vendedor</th><th>Situação</th><th class="num">Concluídas no mês</th><th class="num">Pontualidade</th><th class="num">Atrasadas</th><th class="num">Em atenção</th><th class="num">Sem próxima ação</th></tr></thead><tbody>${list.map(u=>{const st=stats[u.id],ds=discipline(st);
+    return `<tr ${open(u)}><td><span class="nm">${esc(u.name)}</span><div class="sub">${plural(st.open.length,'negócio','negócios')} em aberto · ${moneyShort(st.pipeline)}</div></td><td data-l="Situação">${ds.t?`<span class="seal ${ds.t==='late'?'late':''}">${ds.l}</span>`:`<span class="tag">${ds.l}</span>`}</td><td class="num" data-l="Concluídas no mês">${st.done}</td><td class="num" data-l="Pontualidade">${st.punct==null?'<span class="sub">—</span>':st.punct+'%'}</td><td class="num ${st.late.length?'late-t':''}" data-l="Atrasadas">${st.late.length}</td><td class="num" data-l="Em atenção">${st.attn.length}</td><td class="num" data-l="Sem próxima ação">${st.noNext.length}</td></tr>`}).join('')}</tbody></table></div></section>
+  <p class="muted" style="margin-top:16px;font-size:14px">Percentuais e comissões ficam protegidos: só você e quem edita a página veem os de todos; cada vendedor vê apenas os próprios, na aba Meu desempenho.</p>`;
+}
+function vSeller(id){
+  if(!teamMonth)teamMonth=monthNow();
+  const u=USERS.find(x=>x.id===id);
+  if(!u||(!isAdmin&&id!==ME))return `<section class="state"><h2>Vendedor não encontrado</h2><p>O cadastro pode ter sido removido ou você não tem acesso a ele.</p><div class="ops"><a class="btn primary" href="#equipe">Voltar</a></div></section>`;
+  const self=id===ME&&!isAdmin,st=sellerStats(id,teamMonth),c=commOf(id),r=curRate(id),pd=c?.paid?.[teamMonth],ds=discipline(st);
+  const rates=c&&Array.isArray(c.rates)?c.rates.slice().sort((a,b)=>a.from<b.from?1:-1):[];
+  return `${self?'':`<a class="back" href="#equipe">← Voltar para Equipe</a>`}<div class="dhead"><div><p class="crumb">${self?'Meu desempenho':'Equipe'}</p><h1>${esc(u.name)}</h1><p class="co">${esc(u.cargo||'Vendedor')}${u.phone?' · '+esc(u.phone):''} · ${u.active?'Ativo':'Inativo'}</p></div><div class="acts">${monthCtl()}${isAdmin?`<button class="btn" data-act="edit-seller" data-id="${esc(id)}">Editar cadastro</button>`:''}</div></div>
+  <div class="kpis"><div class="kpi"><span class="k">Comissão de ${esc(monthLabel(teamMonth).toLowerCase())}</span><span class="v">${st.comm==null?'—':moneyShort(st.comm)}</span><span class="c">${st.comm==null?'Percentual não definido':pd?'Paga em '+fmtDate(pd.at):st.comm>0?'A pagar':'Nenhum recebimento no mês'}</span></div>
+  <div class="kpi"><span class="k">Recebido no mês</span><span class="v">${moneyShort(st.base)}</span><span class="c">${plural(st.rows.length,'recebimento','recebimentos')} de clientes</span></div>
+  <div class="kpi ${st.punct!=null&&st.punct<80?'warn':''}"><span class="k">Pontualidade no follow-up</span><span class="v">${st.punct==null?'—':st.punct+'%'}</span><span class="c">${st.done?`${st.onTime} de ${st.done} no prazo`:'Nenhuma atividade concluída no mês'}</span></div>
+  <div class="kpi ${st.attn.length?'attn':''}"><span class="k">Carteira em aberto</span><span class="v">${moneyShort(st.pipeline)}</span><span class="c">${plural(st.open.length,'negócio','negócios')} · ${plural(st.attn.length,'em atenção','em atenção')}</span></div></div>
+  <div class="tgrid sec"><section class="panel"><div class="ph"><h2>Comissão</h2>${isAdmin?`<button class="btn sm" data-act="set-rate" data-id="${esc(id)}">Alterar percentual</button>`:''}</div>
+   <p>${r?`Percentual vigente: <b>${fmtPct(r.pct)}</b> desde ${esc(parseDay(r.from).toLocaleDateString('pt-BR'))}, aplicado sobre cada valor recebido.`:`<span class="late-t">Percentual não definido.</span> ${isAdmin?'Defina para calcular a comissão.':'Fale com a gestão.'}`}</p>
+   ${st.rows.length?`<div class="tablewrap" style="margin-top:12px"><table class="stack"><thead><tr><th>Negócio</th><th>Recebido em</th><th class="num">Valor</th><th class="num">%</th><th class="num">Comissão</th></tr></thead><tbody>${st.rows.map(x=>`<tr data-act="open-deal" data-id="${x.d.id}" tabindex="0"><td><span class="nm">${esc(x.d.name)}</span><div class="sub">${esc(x.p.note||compOf(x.d))}</div></td><td data-l="Recebido em" class="nowrap">${esc(parseDay(x.p.date).toLocaleDateString('pt-BR'))}</td><td class="num" data-l="Valor">${esc(BRL.format(x.p.amount))}</td><td class="num" data-l="%">${fmtPct(x.pct)}</td><td class="num" data-l="Comissão">${x.value==null?'—':esc(BRL.format(x.value))}</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin-top:10px">Nenhum recebimento de cliente em ${esc(monthLabel(teamMonth).toLowerCase())}. A comissão aparece quando um pagamento é registrado num negócio ganho.</p>`}
+   ${isAdmin&&(st.comm||0)>0?`<div class="stagebtns" style="margin:14px 0 0">${pd?`<span class="tag done">Paga em ${fmtDate(pd.at)} · ${esc(BRL.format(pd.amount))}</span><button class="link" data-act="unmark-paid" data-id="${esc(id)}">Desfazer pagamento</button>`:`<button class="btn sm primary" data-act="mark-paid" data-id="${esc(id)}">Marcar ${esc(BRL.format(st.comm))} como paga</button>`}</div>`:''}
+   ${rates.length>1?`<details class="more"><summary>Histórico de percentuais (${rates.length})</summary><ul class="log">${rates.map(x=>`<li><time>${esc(parseDay(x.from).toLocaleDateString('pt-BR'))}</time><span>${fmtPct(x.pct)}</span></li>`).join('')}</ul></details>`:''}</section>
+  <section class="panel"><div class="ph"><h2>Disciplina de follow-up</h2>${ds.t?`<span class="seal ${ds.t==='late'?'late':''}">${ds.l}</span>`:`<span class="tag">${ds.l}</span>`}</div>
+   ${st.late.length?`<h3 style="font-size:15px;color:var(--late)">Atrasadas agora (${st.late.length})</h3><ul class="alist">${st.late.map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade atrasada.</p>'}
+   ${st.noNext.length?`<h3 style="font-size:15px;margin-top:14px">Negócios sem próxima ação (${st.noNext.length})</h3><ul class="log">${st.noNext.map(d=>`<li style="grid-template-columns:minmax(0,1fr) auto"><a href="#negocio-${d.id}">${esc(d.name)}</a><span class="muted">${esc(d.stage)}</span></li>`).join('')}</ul>`:''}
+   ${st.attn.length?`<h3 style="font-size:15px;margin-top:14px">Em atenção (${st.attn.length})</h3><ul class="log">${st.attn.map(d=>`<li style="grid-template-columns:minmax(0,1fr) auto"><a href="#negocio-${d.id}">${esc(d.name)}</a><span class="seal ${attention(d)[0].k==='late'?'late':''}">${esc(attention(d)[0].short)}</span></li>`).join('')}</ul>`:''}</section></div>`;
+}
+function sellerForm(id){
+  const u=USERS.find(x=>x.id===id),t=db.team.find(x=>x.id===id)||{id,joinedAt:Date.now()};
+  openDlg(head('Editar cadastro')+(u.named?fld('s-name','Nome',`<input id="s-name" value="${esc(u.name)}" autocomplete="off">`,null,true):`<p class="note-in">O nome vem da conta de ${esc(u.name)} no Claude.</p>`)+
+   `<div class="row2">${fld('s-cargo','Cargo',`<input id="s-cargo" value="${esc(u.cargo)}" placeholder="Ex.: Executiva de contas">`,null)}${fld('s-phone','Telefone',`<input id="s-phone" type="tel" value="${esc(u.phone)}">`,null)}</div>`+
+   `<label class="chk"><input type="checkbox" id="s-active" ${u.active?'checked':''}> Ativo (aparece como opção de responsável)</label><p class="hint">Inativar mantém o histórico de negócios e comissões.</p>`+foot('Salvar'),
+  f=>{const e={};if(u.named&&!val(f,'s-name'))e['s-name']='Informe o nome.';if(!showErrs(f,e))return;
+    const ok=commit(()=>{const ix=db.team.findIndex(x=>x.id===id),nt={...t,cargo:val(f,'s-cargo'),phone:val(f,'s-phone'),active:f.querySelector('#s-active').checked};if(u.named)nt.name=val(f,'s-name');if(ix>-1)db.team[ix]=nt;else db.team.push(nt)},'Cadastro atualizado.');if(ok)dlg.close()});
+}
+function parsePct(s){s=String(s).trim().replace('%','').replace(',','.');if(!s)return NaN;const n=Number(s);return isFinite(n)&&n>=0&&n<=100?n:NaN}
+function rateForm(id){
+  const u=USERS.find(x=>x.id===id),r=curRate(id),d=new Date(),first=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';
+  openDlg(head('Percentual de comissão')+`<p>${esc(u.name)}${r?` · atual: <b>${fmtPct(r.pct)}</b>`:' · sem percentual definido'}</p>`+
+   `<div class="row2">${fld('r-pct','Novo percentual (%)',`<input id="r-pct" inputmode="decimal" value="${r?esc(String(r.pct).replace('.',',')):''}" placeholder="Ex.: 5 ou 4,5">`,null,true)}${fld('r-from','Vale a partir de',`<input id="r-from" type="date" value="${first}">`,'Recebimentos a partir desta data usam o novo percentual.',true)}</div>`+foot('Salvar percentual'),
+  f=>{const pct=parsePct(val(f,'r-pct')),from=val(f,'r-from'),e={};if(Number.isNaN(pct))e['r-pct']='Informe um percentual entre 0 e 100, ex.: 5 ou 4,5.';if(!from)e['r-from']='Informe a data de início.';if(!showErrs(f,e))return;
+    const ok=commit(()=>{let c=db.comp.find(x=>x.id===id);if(!c){c={id,rates:[],paid:{}};db.comp.push(c)}c.rates=(c.rates||[]).filter(x=>x.from!==from).concat([{from,pct}]);c.updatedAt=Date.now()},`Comissão de ${u.name}: ${fmtPct(pct)} a partir de ${parseDay(from).toLocaleDateString('pt-BR')}.`);if(ok)dlg.close()});
+}
+function addSellerForm(){
+  const shared=mode==='shared'&&suser;let picked=null;
+  openDlg(head('Adicionar vendedor')+(shared?`<div class="radios" role="radiogroup"><label class="chk"><input type="radio" name="s-kind" value="org" checked> Pessoa da organização</label><label class="chk"><input type="radio" name="s-kind" value="manual"> Sem conta (só o nome)</label></div>
+   <div id="k-org">${fld('s-search','Buscar por nome ou e-mail','<input id="s-search" type="search" autocomplete="off" placeholder="Digite para buscar">','Para a pessoa usar o CRM, compartilhe também a página com ela como Colaboradora.',true)}<ul class="picklist" id="s-res"></ul></div>`:'')+
+   `<div id="k-man" ${shared?'hidden':''}>${fld('s-mname','Nome',`<input id="s-mname" autocomplete="off">`,shared?'Use para quem não acessa o sistema; a gestão registra os negócios no nome dela.':null,true)}</div>`+
+   `<div class="row2">${fld('s-cargo','Cargo','<input id="s-cargo" value="Executivo(a) de vendas">',null)}${fld('s-pct','Comissão (%)','<input id="s-pct" inputmode="decimal" placeholder="Ex.: 5">','Pode definir depois.')}</div>`+foot('Adicionar'),
+  f=>{const kind=shared?f.querySelector('[name=s-kind]:checked').value:'manual',e={},pctS=val(f,'s-pct'),pct=pctS?parsePct(pctS):null;
+    if(kind==='org'&&!picked)e['s-search']='Escolha uma pessoa na lista de resultados.';if(kind==='manual'&&!val(f,'s-mname'))e['s-mname']='Informe o nome do vendedor.';if(Number.isNaN(pct))e['s-pct']='Percentual entre 0 e 100, ex.: 5.';
+    if(kind==='org'&&picked&&db.team.some(t=>t.id===picked.id))e['s-search']='Essa pessoa já está na equipe.';
+    if(!showErrs(f,e))return;
+    const id=kind==='org'?picked.id:uid('s'),name=kind==='org'?picked.name:val(f,'s-mname'),now=Date.now();
+    const ok=commit(()=>{const t={id,cargo:val(f,'s-cargo'),phone:'',active:true,joinedAt:now};if(kind==='manual')t.name=name;db.team.push(t);if(pct!=null)db.comp.push({id,rates:[{from:dayStr(new Date()),pct}],paid:{}})},`${name} adicionado à equipe.`,{label:'Abrir',fn:()=>go('vendedor-'+enc(id))});if(ok)dlg.close()},
+  f=>{if(!shared)return;f.querySelectorAll('[name=s-kind]').forEach(r=>r.addEventListener('change',()=>{const org=f.querySelector('[name=s-kind]:checked').value==='org';f.querySelector('#k-org').hidden=!org;f.querySelector('#k-man').hidden=org}));
+    const inp=f.querySelector('#s-search'),ul=f.querySelector('#s-res');
+    const show=async q=>{const hits=await suser.search(q);ul.replaceChildren();if(!hits.length&&q){const li=document.createElement('li');li.className='muted';li.textContent='Ninguém encontrado. Confira o nome ou use “Sem conta”.';ul.append(li);return}
+      hits.forEach(h=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(picked?.id===h.id));b.textContent=h.name+(db.team.some(t=>t.id===h.id)?' · já na equipe':'');b.addEventListener('click',()=>{picked={id:h.id,name:h.name};ul.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});li.append(b);ul.append(li)})};
+    inp.addEventListener('focus',()=>show(''));inp.addEventListener('input',()=>show(inp.value.trim()))});
+}
+function payForm(dealId){
+  const d=dealOf(dealId),rec=sum(paysOf(d).map(p=>p.amount)),rest=d.value?Math.max(0,d.value-rec):0;
+  openDlg(head('Registrar recebimento')+`<p class="muted">${esc(d.name)} · recebido até agora ${esc(BRL.format(rec))} de ${esc(money(d.value))}</p>`+
+   `<div class="row2">${fld('p-amount','Valor recebido (R$)',`<input id="p-amount" inputmode="decimal" value="${rest?esc(String(rest).replace('.',',')):''}">`,null,true)}${fld('p-date','Recebido em',`<input id="p-date" type="date" value="${dayStr(new Date())}">`,'Define o mês da comissão.',true)}</div>`+
+   fld('p-note','Observação','<input id="p-note" placeholder="Ex.: Parcela 2 de 12" autocomplete="off">',null)+foot('Registrar'),
+  f=>{const amt=parseMoney(val(f,'p-amount')),date=val(f,'p-date'),e={};if(amt==null||Number.isNaN(amt)||amt<=0)e['p-amount']='Informe um valor maior que zero, ex.: 4000 ou 4.000,00.';if(!date)e['p-date']='Informe a data do recebimento.';if(!showErrs(f,e))return;
+    const over=d.value&&rec+amt>d.value;
+    const ok=commit(()=>{const x=dealOf(dealId);x.payments=paysOf(x).concat([{id:uid('p'),date,amount:amt,note:val(f,'p-note')}]);x.updatedAt=Date.now();x.log.push({at:Date.now(),text:`Recebimento registrado: ${BRL.format(amt)} em ${parseDay(date).toLocaleDateString('pt-BR')}`})},
+      `Recebimento de ${BRL.format(amt)} registrado.`+(over?' Atenção: o total recebido passou do valor estimado do negócio.':''));if(ok)dlg.close()});
+}
 /* ---------- Formulários ---------- */
 function openDlg(html,onSubmit,onOpen){
   dlg.innerHTML=`<form id="dform" novalidate>${html}</form>`;const f=$('#dform');
@@ -724,7 +862,7 @@ function showErrs(f,errs){
 const val=(f,id)=>(f.querySelector('#'+id)?.value??'').trim();
 function parseMoney(s){s=String(s).trim();if(!s)return null;let t=s.replace(/[R$\s]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=Number(t);return isFinite(n)&&n>=0?n:NaN}
 function valueHint(s){const n=parseMoney(s);return n===null?'Vazio: aparecerá como “Sem valor informado”. Você pode preencher depois.':Number.isNaN(n)?'Use apenas números, ex.: 45000 ou 45.000,00.':n===0?'Valor zero informado: aparecerá como R$ 0.':'Será salvo como '+BRL.format(n)+'.'}
-const userOpts=sel=>USERS.map(u=>`<option value="${u.id}" ${u.id===sel?'selected':''}>${esc(u.name)}${u.id===ME?' (você)':''}</option>`).join('');
+const userOpts=sel=>USERS.filter(u=>u.active||u.id===sel).map(u=>`<option value="${u.id}" ${u.id===sel?'selected':''}>${esc(u.name)}${u.id===ME?' (você)':''}</option>`).join('');
 const contactOptsHTML=sel=>db.contacts.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}${c.company?' — '+esc(c.company):''}</option>`).join('');
 function nextHour(){const d=new Date();d.setHours(d.getHours()+1,0,0,0);return {date:dayStr(d),time:hhmm(d)}}
 
@@ -864,16 +1002,24 @@ document.addEventListener('click',e=>{
     case 'clear-afilters':Object.assign(prefs,{aq:'',astatus:'abertas',aowner:'todos',atype:'todos'});savePrefs();render();break;
     case 'clear-cq':prefs.cq='';prefs.cowner='todos';savePrefs();render();break;
     case 'close-dlg':dlg.close();break;
+    case 'open-seller':go('vendedor-'+enc(id));break;
+    case 'add-seller':if(!isAdmin)break;addSellerForm();break;
+    case 'edit-seller':sellerForm(id);break;
+    case 'set-rate':rateForm(id);break;
+    case 'mark-paid':{const st=sellerStats(id,teamMonth),m=teamMonth,n=uname(id);if(st.comm==null)break;commit(()=>{let c=db.comp.find(x=>x.id===id);if(!c){c={id,rates:[],paid:{}};db.comp.push(c)}c.paid={...(c.paid||{}),[m]:{at:Date.now(),amount:st.comm}}},`Comissão de ${n} (${monthLabel(m).toLowerCase()}) marcada como paga.`,{label:'Desfazer',fn:()=>commit(()=>{const c=db.comp.find(x=>x.id===id);if(c&&c.paid){const p={...c.paid};delete p[m];c.paid=p}},'Pagamento desfeito.')});break}
+    case 'unmark-paid':commit(()=>{const c=db.comp.find(x=>x.id===id);if(c&&c.paid){const p={...c.paid};delete p[teamMonth];c.paid=p}},'Pagamento da comissão desfeito.');break;
+    case 'add-pay':payForm(id);break;
+    case 'del-pay':{const pid=el.dataset.p,d=dealOf(id),py=paysOf(d).find(x=>x.id===pid);if(!py)break;confirmDlg('Excluir este recebimento?',`${esc(BRL.format(py.amount))} recebido em ${esc(parseDay(py.date).toLocaleDateString('pt-BR'))}. A comissão do mês será recalculada.`,'Excluir',()=>{commit(()=>{const x=dealOf(id);x.payments=paysOf(x).filter(p=>p.id!==pid);x.updatedAt=Date.now();x.log.push({at:Date.now(),text:'Recebimento excluído: '+BRL.format(py.amount)})},'Recebimento excluído.')},true);break}
     case 'retry':sim.error=false;saveSim();state='loading';if(mode==='shared'){render();subscribe()}else boot();break;
     case 'reset-seed':if(mode==='shared'&&!isOwnerV){toast('Só a responsável pela página pode carregar os dados de exemplo.',{kind:'err'});break}confirmDlg('Restaurar dados de exemplo?',mode==='shared'?'Tudo o que estiver na base da equipe será substituído pelos dados fictícios iniciais, para todas as pessoas com acesso.':'Tudo o que estiver salvo neste navegador será substituído pelos dados fictícios iniciais.','Restaurar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();seedShared();render();toast('Dados de exemplo carregados na base da equipe.');return}const old=db;db=seed();try{persist();state='ready';sim.error=false;saveSim();render();toast('Dados de exemplo restaurados.')}catch(err){db=old;unavailable()}},true);break;
-    case 'wipe':if(state!=='ready')break;confirmDlg('Esvaziar todos os dados?',(mode==='shared'?'Negócios, contatos e atividades serão apagados da base da equipe, para todos.':'Negócios, contatos e atividades serão apagados deste navegador.')+' Use para ver as telas vazias. Dá para restaurar os dados de exemplo depois.','Esvaziar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();wipeShared();render();toast('A base da equipe foi esvaziada.');return}commit(()=>{db={deals:[],contacts:[],activities:[]}},'Todos os dados foram apagados.')},true);break;
+    case 'wipe':if(state!=='ready')break;confirmDlg('Esvaziar todos os dados?',(mode==='shared'?'Negócios, contatos e atividades serão apagados da base da equipe, para todos.':'Negócios, contatos e atividades serão apagados deste navegador.')+' Use para ver as telas vazias. Dá para restaurar os dados de exemplo depois.','Esvaziar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();wipeShared();render();toast('A base da equipe foi esvaziada.');return}commit(wipeData,'Todos os dados foram apagados.')},true);break;
     case 'sim-error':sim.error=true;saveSim();if(mode==='shared'){state='error';render()}else boot();break;
     case 'sim-offline':sim.offline=!sim.offline;saveSim();render();toast(sim.offline?'Simulação ligada: salvar está indisponível.':'Salvamento restabelecido.');break;
   }
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][tabindex]')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='dq'){prefs.q=t.value;savePrefs();dealResults()}else if(t.id==='aq'){prefs.aq=t.value;savePrefs();actResults()}else if(t.id==='cq'){prefs.cq=t.value;savePrefs();contactResults()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='downer'){prefs.owner=t.value;savePrefs();dealResults()}else if(t.id==='dattn'){prefs.attn=t.checked;savePrefs();dealResults()}else if(t.id==='aowner'){prefs.aowner=t.value;savePrefs();actResults()}else if(t.id==='atype'){prefs.atype=t.value;savePrefs();actResults()}else if(t.id==='cowner'){prefs.cowner=t.value;savePrefs();contactResults()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='tmonth'){if(t.value){teamMonth=t.value;render()}}else if(t.id==='downer'){prefs.owner=t.value;savePrefs();dealResults()}else if(t.id==='dattn'){prefs.attn=t.checked;savePrefs();dealResults()}else if(t.id==='aowner'){prefs.aowner=t.value;savePrefs();actResults()}else if(t.id==='atype'){prefs.atype=t.value;savePrefs();actResults()}else if(t.id==='cowner'){prefs.cowner=t.value;savePrefs();contactResults()}});
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.card[draggable]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move';document.body.classList.add('dragging');c.classList.add('ghost')});
 document.addEventListener('dragend',()=>{document.body.classList.remove('dragging');document.querySelectorAll('.ghost,.over').forEach(x=>x.classList.remove('ghost','over'))});
 document.addEventListener('dragover',e=>{const z=e.target.closest?.('[data-drop]');if(!z)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
