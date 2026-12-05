@@ -279,11 +279,11 @@ legend{font-weight:700;font-size:14px;padding:0 6px}
 <header class="top"><div class="topin">
   <a class="brand" href="#visao-geral"><span class="mark" aria-hidden="true"></span><span><b>Carteira</b><small>Vértice Climatização</small></span></a>
   <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a></nav>
-  <div class="me"><span class="av" aria-hidden="true">MA</span><span>Marina Alves<small>Vendas · você</small></span></div>
+  <div class="me"><span class="av" aria-hidden="true" id="meAv">MA</span><span><span id="meName">Marina Alves</span><small>Vendas · você</small></span></div>
 </div></header>
 <main id="main" class="wrap"><p class="muted">Carregando sua carteira…</p></main>
 <footer class="foot wrap">
-  <p>Dados fictícios de uma empresa de climatização corporativa. Tudo o que você cria fica salvo neste navegador.</p>
+  <p id="modeNote">Dados fictícios de uma empresa de climatização corporativa. Tudo o que você cria fica salvo neste navegador.</p>
   <details><summary>Ferramentas de demonstração (para testar estados)</summary>
     <div class="ops">
       <button class="btn sm" data-act="reset-seed">Restaurar dados de exemplo</button>
@@ -303,8 +303,10 @@ const OPEN=STAGES.slice(0,4);
 const TYPES={ligacao:'Ligação',reuniao:'Reunião',tarefa:'Tarefa',proposta:'Envio de proposta',retorno:'Retorno ao cliente'};
 const STATUS=['Pendente','Em andamento','Concluída','Cancelada'];
 const PRIO=['Alta','Média','Baixa'];
-const USERS=[{id:'u1',name:'Marina Alves'},{id:'u2',name:'Rafael Costa'},{id:'u3',name:'Juliana Prado'},{id:'u4',name:'Bruno Teixeira'}];
-const ME='u1';
+const SAMPLE=[{id:'u1',name:'Marina Alves'},{id:'u2',name:'Rafael Costa'},{id:'u3',name:'Juliana Prado'},{id:'u4',name:'Bruno Teixeira'}];
+let USERS=SAMPLE.slice(),ME='u1';
+const COLLS=['deals','contacts','activities'];
+let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote={deals:[],contacts:[],activities:[],team:[]};
 const LOST=['Preço acima do orçamento','Escolheu concorrente','Projeto adiado ou cancelado','Sem retorno do cliente','Fora do escopo técnico','Outro motivo'];
 const $=s=>document.querySelector(s);
 const dlg=$('#dlg');
@@ -332,9 +334,11 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function readJSON(k,st){try{const r=st.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 let db=null,state='loading',storageOK=true,allSteps=false,flashId=null,backTo='negocios',scrollMap={};
-let prefs=Object.assign({view:'lista',q:'',stage:'abertos',owner:'todos',attn:false,hist:false,scope:'minha',aq:'',astatus:'abertas',aowner:ME,atype:'todos',cq:'',cowner:'todos'},readJSON(PKEY,localStorage)||{});
+let prefs;const pk=()=>PKEY+(mode==='shared'?'-equipe':'');
+function loadPrefs(){prefs=Object.assign({view:'lista',q:'',stage:'abertos',owner:'todos',attn:false,hist:false,scope:'minha',aq:'',astatus:'abertas',aowner:ME||'todos',atype:'todos',cq:'',cowner:'todos'},readJSON(pk(),localStorage)||{})}
+loadPrefs();
 let sim=Object.assign({error:false,offline:false},readJSON(SKEY,sessionStorage)||{});
-const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify(prefs))}catch(e){}};
+const savePrefs=()=>{try{localStorage.setItem(pk(),JSON.stringify(prefs))}catch(e){}};
 const saveSim=()=>{try{sessionStorage.setItem(SKEY,JSON.stringify(sim))}catch(e){}};
 
 function seed(){
@@ -390,6 +394,7 @@ function seed(){
     A('a13','reuniao','Assinatura do contrato de manutenção','d12','c1','u1',-12,'10:00','Alta','Concluída','',12,15),
     A('a14','retorno','Retorno à Luciana sobre a vistoria','','c7','u4',4,'10:00','Baixa','Pendente','',null,2)
   ];
+  if(ME!=='u1')[deals,contacts,activities].forEach(l=>l.forEach(x=>{if(x.owner==='u1')x.owner=ME}));
   return {deals,contacts,activities};
 }
 
@@ -419,7 +424,63 @@ function attention(d){
 
 function persist(){if(sim.offline)throw new Error('offline');if(!storageOK)return;localStorage.setItem(KEY,JSON.stringify(db))}
 function unavailable(){toast('Ação indisponível no momento: não foi possível salvar. Nada foi alterado. Tente novamente em alguns instantes.',{kind:'err'})}
-function commit(fn,msg,opt){const snap=JSON.stringify(db);try{fn();persist()}catch(e){db=JSON.parse(snap);unavailable();return false}render();if(msg)toast(msg,opt);return true}
+function commit(fn,msg,opt){
+  if(readOnly){toast('Seu acesso a esta página é só de leitura. Peça à responsável para mudar seu acesso para Colaborador.',{kind:'err'});return false}
+  const snap=JSON.stringify(db);try{fn();if(mode==='shared'){if(sim.offline)throw new Error('offline')}else persist()}catch(e){db=JSON.parse(snap);unavailable();return false}
+  if(mode==='shared')pushDiff(JSON.parse(snap));render();if(msg)toast(msg,opt);return true}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function pushDiff(before){
+  const ops=[];
+  COLLS.forEach(c=>{const bm=new Map(before[c].map(x=>[x.id,JSON.stringify(x)])),am=new Map(db[c].map(x=>[x.id,JSON.stringify(x)]));am.forEach((v,id)=>{if(bm.get(id)!==v)ops.push([c+'/'+id,JSON.parse(v)])});bm.forEach((v,id)=>{if(!am.has(id))ops.push([c+'/'+id,null])})});
+  queueOps(ops);
+}
+function queueOps(ops){
+  if(!ops.length)return;
+  const run=async(path,data)=>{const ref=sdb.doc(path);return data?ref.set(data):ref.delete()};
+  chain=chain.then(async()=>{for(const [path,data] of ops){try{await run(path,data)}catch(e){if(e&&e.code==='unavailable'){await pause(600+Math.random()*900);await run(path,data)}else throw e}}}).catch(e=>{
+    COLLS.forEach(c=>{db[c]=clone(remote[c])});
+    if(e&&e.code==='invalid_argument'){readOnly=true;toast('Não foi possível salvar: seu acesso a esta página é só de leitura. A tela voltou ao último estado salvo.',{kind:'err'})}
+    else if(e&&e.code==='quota_exceeded')toast('O espaço da base da equipe está cheio. Exclua registros antigos para continuar criando.',{kind:'err'});
+    else toast('Não foi possível salvar na base da equipe. A tela voltou ao último estado salvo. Tente novamente em instantes.',{kind:'err'});
+    render();
+  });
+}
+async function buildUsers(){
+  const team=remote.team,ids=new Set(team.map(t=>t.id));if(ME)ids.add(ME);
+  COLLS.forEach(c=>db[c].forEach(x=>{if(x.owner)ids.add(x.owner)}));
+  const sampleOf=id=>team.find(t=>t.id===id&&t.sample),real=[...ids].filter(id=>!sampleOf(id));
+  const ps=suser&&real.length?await suser.profiles(real):{};
+  USERS=[...ids].map(id=>{const t=sampleOf(id);return {id,name:t?String(t.name||'Pessoa de exemplo'):(ps[id]?.name||(id===ME?'Você':'Pessoa da equipe'))}}).sort((a,b)=>(b.id===ME)-(a.id===ME)||a.name.localeCompare(b.name,'pt-BR'));
+}
+function softRender(){
+  const a=document.activeElement,r=route();
+  if(a&&a.matches('#main input')&&a.id){if(r==='negocios')dealResults();else if(r==='atividades')actResults();else if(r==='contatos')contactResults();else render()}
+  else render();
+}
+async function connect(){
+  if(!window.claude||typeof window.claude.use!=='function')return false;
+  let d=null,u=null;try{[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){return false}
+  if(!d)return false;sdb=d;suser=u;mode='shared';
+  ME=(await u?.id())||'';isOwnerV=(await u?.isOwner())??false;readOnly=(await u?.can('data.write'))===false;
+  loadPrefs();return true;
+}
+function subscribe(){
+  unsubs.forEach(f=>f());unsubs=[];db={deals:[],contacts:[],activities:[]};
+  const got=new Set();const timer=setTimeout(()=>{if(state==='loading'){state='slow';render()}},10000);
+  ['deals','contacts','activities','team'].forEach(c=>{
+    unsubs.push(sdb.collection(c).onSnapshot(snap=>{
+      remote[c]=snap.docs.map(x=>({...clone(x.data()),id:x.id}));if(c!=='team')db[c]=clone(remote[c]);got.add(c);
+      buildUsers().then(()=>{
+        if(got.size===4&&(state==='loading'||state==='slow')){clearTimeout(timer);state='ready';
+          if(ME&&!readOnly&&!remote.team.some(t=>t.id===ME))sdb.doc('team/'+ME).set({joinedAt:Date.now()}).catch(()=>{});
+          render()}
+        else if(state==='ready')softRender();
+      });
+    },err=>{clearTimeout(timer);unsubs.forEach(f=>f());unsubs=[];state='error';render()}));
+  });
+}
+function seedShared(){const before=clone(db);db=seed();pushDiff(before);queueOps(SAMPLE.filter(u=>u.id!=='u1').map(u=>['team/'+u.id,{sample:true,name:u.name}]))}
+function wipeShared(){const before=clone(db);db={deals:[],contacts:[],activities:[]};pushDiff(before);queueOps(remote.team.filter(t=>t.sample).map(t=>['team/'+t.id,null]))}
 
 function toast(msg,o={}){
   const box=$('#toasts'),t=document.createElement('div');t.className='toast '+(o.kind||'');t.setAttribute('role',o.kind==='err'?'alert':'status');
@@ -434,8 +495,9 @@ const isDetail=r=>/^(negocio|contato)-/.test(r);
 let curRoute=route();
 const go=r=>{if(location.hash.slice(1)===r)render();else location.hash=r};
 
-function boot(){
+async function boot(){
   state='loading';render();
+  if(mode==='shared'||await connect()){if(sim.error){state='error';render();return}subscribe();return}
   setTimeout(()=>{
     try{
       if(sim.error)throw new Error('simulado');
@@ -453,12 +515,16 @@ function render(){
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.r===base?'page':'false'));
   $('#simOff').textContent=sim.offline?'Restabelecer salvamento':'Simular salvamento indisponível';
   const lc=$('#lateCount'),n=state==='ready'?db.activities.filter(a=>isLate(a)&&a.owner===ME).length:0;lc.hidden=!n;lc.textContent=n;lc.setAttribute('aria-label',n+' atrasadas');
+  const meN=USERS.find(u=>u.id===ME)?.name||'Visitante';$('#meName').textContent=meN;$('#meAv').textContent=meN.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('#modeNote').textContent=mode==='shared'?'Base compartilhada da equipe: o que cada pessoa cria ou altera aparece para todos com acesso a esta página, em tempo real. Para incluir alguém, compartilhe a página como Colaborador; a pessoa passa a aparecer como responsável ao abri-la pela primeira vez.':'Dados fictícios de uma empresa de climatização corporativa. Tudo o que você cria fica salvo neste navegador.';
+  document.querySelectorAll('[data-act=reset-seed],[data-act=wipe]').forEach(b=>b.hidden=mode==='shared'&&!isOwnerV);
   const m=$('#main');
+  if(state==='slow'){m.innerHTML=`<section class="state" role="status"><h2>A base da equipe está demorando a responder</h2><p>Seus dados continuam guardados. Assim que a conexão responder, a carteira aparece aqui sozinha; não é preciso recarregar.</p><p>Se continuar assim, verifique sua conexão com a internet.</p></section>`;return}
   if(state==='loading'){m.innerHTML=`<div aria-busy="true" role="status"><p class="muted">Carregando ${base==='visao-geral'?'sua visão geral':base==='negocios'?'seus negócios':base}… Isso leva só um instante.</p><div class="sk h"></div><div class="sk"></div><div class="sk b"></div><div class="sk b"></div></div>`;return}
-  if(state==='error'){m.innerHTML=`<section class="state err" role="alert"><h2>Não foi possível carregar seus dados</h2><p>Os dados salvos neste navegador não puderam ser lidos. Nada foi apagado.</p><p>O que fazer: tente carregar de novo. Se o erro continuar, restaure os dados de exemplo (isso substitui o que estava salvo aqui).</p><div class="ops"><button class="btn primary" data-act="retry">Tentar novamente</button><button class="btn" data-act="reset-seed">Restaurar dados de exemplo</button></div></section>`;return}
+  if(state==='error'){m.innerHTML=`<section class="state err" role="alert"><h2>Não foi possível carregar seus dados</h2><p>${mode==='shared'?'A base compartilhada da equipe não respondeu ou seu acesso a esta página mudou.':'Os dados salvos neste navegador não puderam ser lidos.'} Nada foi apagado.</p><p>O que fazer: tente carregar de novo. ${mode==='shared'?'Se o erro continuar, confirme com a responsável pela página se você ainda tem acesso.':'Se o erro continuar, restaure os dados de exemplo (isso substitui o que estava salvo aqui).'}</p><div class="ops"><button class="btn primary" data-act="retry">Tentar novamente</button>${mode==='shared'?'':'<button class="btn" data-act="reset-seed">Restaurar dados de exemplo</button>'}</div></section>`;return}
   let h;
   if(r==='negocios')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='atividades')h=vActs();else h=vOverview();
-  const ban=(sim.offline?`<div class="banner" role="status"><span><b>Salvamento temporariamente indisponível.</b> Você pode consultar tudo, mas criar, alterar ou excluir vai falhar sem mudar nada.</span><button class="btn sm" data-act="sim-offline">Restabelecer</button></div>`:'')+(storageOK?'':`<div class="banner info">Este navegador não permite guardar dados. Suas alterações valem até você recarregar a página.</div>`);
+  const ban=(sim.offline?`<div class="banner" role="status"><span><b>Salvamento temporariamente indisponível.</b> Você pode consultar tudo, mas criar, alterar ou excluir vai falhar sem mudar nada.</span><button class="btn sm" data-act="sim-offline">Restabelecer</button></div>`:'')+(readOnly?`<div class="banner info">Você está com acesso só de leitura: pode consultar tudo, mas não criar nem alterar. Para editar, peça à responsável pela página o acesso de Colaborador.</div>`:'')+(mode==='shared'&&!ME?`<div class="banner info">Entre na sua conta para aparecer como responsável nas atividades e negócios.</div>`:'')+(storageOK||mode==='shared'?'':`<div class="banner info">Este navegador não permite guardar dados. Suas alterações valem até você recarregar a página.</div>`);
   m.innerHTML=ban+h;
   if(r==='negocios')dealResults();if(r==='atividades')actResults();if(r==='contatos')contactResults();
 }
@@ -484,7 +550,7 @@ function vOverview(){
   const steps=buildSteps(mine),open=db.deals.filter(d=>OPEN.includes(d.stage)&&mine(d)),total=sum(open.map(d=>d.value||0)),noVal=open.filter(d=>d.value==null).length;
   const tAll=db.activities.filter(a=>mine(a)&&a.status!=='Cancelada'&&dayDiff(now,parseDue(a.due))===0).sort(byDue),tOpen=tAll.filter(isOpenA),tDone=tAll.filter(a=>a.status==='Concluída');
   const late=db.activities.filter(a=>mine(a)&&isLate(a)).sort(byDue),attn=open.filter(d=>attention(d).length),risk=sum(attn.map(d=>d.value||0));
-  const first=uname(ME).split(' ')[0],urgent=steps.filter(s=>s.k!=='today').length;
+  const first=(USERS.find(u=>u.id===ME)?.name||'Olá').split(' ')[0],urgent=steps.filter(s=>s.k!=='today').length;
   const title=team?(urgent?`A equipe tem ${plural(urgent,'item que pede','itens que pedem')} ação`:'A carteira da equipe está em dia'):(urgent?`${first}, ${plural(urgent,'item pede','itens pedem')} sua ação hoje`:`${first}, sua carteira está em dia`);
   const lead=(late.length?`Comece ${late.length===1?'pela atividade atrasada':'pelas '+late.length+' atividades atrasadas'}; depois, os negócios em risco e a agenda de hoje. `:attn.length?'Comece pelos negócios em risco; depois, a agenda de hoje. ':'Nenhum atraso nem risco. Siga a agenda de hoje. ')+`${team?'A equipe tem':'Você tem'} ${plural(open.length,'negócio','negócios')} em aberto, somando ${moneyShort(total)}.`;
   const shown=allSteps?steps:steps.slice(0,6);
@@ -798,10 +864,10 @@ document.addEventListener('click',e=>{
     case 'clear-afilters':Object.assign(prefs,{aq:'',astatus:'abertas',aowner:'todos',atype:'todos'});savePrefs();render();break;
     case 'clear-cq':prefs.cq='';prefs.cowner='todos';savePrefs();render();break;
     case 'close-dlg':dlg.close();break;
-    case 'retry':sim.error=false;saveSim();boot();break;
-    case 'reset-seed':confirmDlg('Restaurar dados de exemplo?','Tudo o que estiver salvo neste navegador será substituído pelos dados fictícios iniciais.','Restaurar',()=>{const old=db;db=seed();try{persist();state='ready';sim.error=false;saveSim();render();toast('Dados de exemplo restaurados.')}catch(err){db=old;unavailable()}},true);break;
-    case 'wipe':if(state!=='ready')break;confirmDlg('Esvaziar todos os dados?','Negócios, contatos e atividades serão apagados deste navegador. Use para ver as telas vazias. Dá para restaurar os dados de exemplo depois.','Esvaziar',()=>{commit(()=>{db={deals:[],contacts:[],activities:[]}},'Todos os dados foram apagados.')},true);break;
-    case 'sim-error':sim.error=true;saveSim();boot();break;
+    case 'retry':sim.error=false;saveSim();state='loading';if(mode==='shared'){render();subscribe()}else boot();break;
+    case 'reset-seed':if(mode==='shared'&&!isOwnerV){toast('Só a responsável pela página pode carregar os dados de exemplo.',{kind:'err'});break}confirmDlg('Restaurar dados de exemplo?',mode==='shared'?'Tudo o que estiver na base da equipe será substituído pelos dados fictícios iniciais, para todas as pessoas com acesso.':'Tudo o que estiver salvo neste navegador será substituído pelos dados fictícios iniciais.','Restaurar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();seedShared();render();toast('Dados de exemplo carregados na base da equipe.');return}const old=db;db=seed();try{persist();state='ready';sim.error=false;saveSim();render();toast('Dados de exemplo restaurados.')}catch(err){db=old;unavailable()}},true);break;
+    case 'wipe':if(state!=='ready')break;confirmDlg('Esvaziar todos os dados?',(mode==='shared'?'Negócios, contatos e atividades serão apagados da base da equipe, para todos.':'Negócios, contatos e atividades serão apagados deste navegador.')+' Use para ver as telas vazias. Dá para restaurar os dados de exemplo depois.','Esvaziar',()=>{if(mode==='shared'){if(readOnly||sim.offline)return unavailable();wipeShared();render();toast('A base da equipe foi esvaziada.');return}commit(()=>{db={deals:[],contacts:[],activities:[]}},'Todos os dados foram apagados.')},true);break;
+    case 'sim-error':sim.error=true;saveSim();if(mode==='shared'){state='error';render()}else boot();break;
     case 'sim-offline':sim.offline=!sim.offline;saveSim();render();toast(sim.offline?'Simulação ligada: salvar está indisponível.':'Salvamento restabelecido.');break;
   }
 });
