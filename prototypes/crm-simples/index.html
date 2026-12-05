@@ -282,6 +282,84 @@ legend{font-weight:700;font-size:14px;padding:0 6px}
 .picklist button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .radios{display:flex;gap:16px;flex-wrap:wrap}
 @media (max-width:980px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.kstrip{margin-bottom:20px}
+.kpi.ik{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:start}
+.kpi.ik>*:not(.ki){grid-column:2}
+.ki{grid-row:1/span 4;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--rosebg);color:var(--rose);flex:none}
+.kpi.warn .ki{background:var(--latebg);color:var(--late)}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.dcard.wide{grid-column:1/-1}
+.dph{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.dph h2{font-size:18px}
+.dph p{font-size:14px;color:var(--soft);margin-top:2px}
+:root{--f1:light-dark(#ecd6d1,#4a3437);--f2:light-dark(#d9b1aa,#7a5157);--f3:light-dark(#bd8790,#b07f86);--f4:light-dark(#8f4f59,#e0b2ac);--c-done:light-dark(#5c5a5e,#8a8681);--c-pend:light-dark(#b97f86,#d49a93);--c-late:light-dark(#b3261e,#ff5c4d);--c-won:light-dark(#8f4f59,#e0b2ac);--c-lost:light-dark(#ddd5ce,#3a3739);--track:light-dark(#f1ede8,#262528);--ft1:light-dark(#3a2226,#f3e4e1);--ft2:light-dark(#2e1a1d,#fbefed);--ft3:light-dark(#ffffff,#1d1214);--ft4:light-dark(#ffffff,#1d1214)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:center}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;align-items:center;background:none;border:0;padding:0;cursor:pointer;text-align:left;min-height:52px}
+.ftrack{display:flex;justify-content:center;height:46px}
+.ftrack i{font-style:normal;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;white-space:nowrap;height:100%;border-radius:6px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);transition:filter .2s}
+.frow:hover .ftrack i,.frow:focus-visible .ftrack i{filter:brightness(.92)}
+.f1{background:var(--f1);color:var(--ft1)}.f2{background:var(--f2);color:var(--ft2)}.f3{background:var(--f3);color:var(--ft3)}.f4{background:var(--f4);color:var(--ft4)}
+.flab .hbt{margin-top:6px;height:6px}
+.flab{display:flex;flex-direction:column;font-size:14px;line-height:1.3}
+.flab span{color:var(--soft)}
+.fcast{background:var(--chip);border-radius:12px;padding:18px}
+.fcast .k{font-size:14px;color:var(--soft);font-weight:500}
+.fcast .big{font-family:Manrope,sans-serif;font-weight:800;font-size:clamp(30px,3.4vw,40px);line-height:1.1;margin:4px 0}
+.fcast .c{font-size:14px;color:var(--soft)}
+.fcast ul{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.fcast li{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.fcast li span:nth-child(2){color:var(--soft);text-align:right}
+.fcast li b{text-align:right;white-space:nowrap}
+.cols{display:flex;gap:10px;align-items:stretch;height:200px;padding-top:4px}
+.colw{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.cv{font-size:13px;font-weight:600;min-height:18px;white-space:nowrap}
+.cbar{flex:1;width:100%;max-width:46px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line2)}
+.cbar i{display:block;width:100%;background:var(--f2);border-radius:4px 4px 0 0}
+.cbar i.cur{background:var(--f4)}
+.cbar.stack{flex-direction:column;justify-content:flex-end;align-items:stretch}
+.cbar.stack::before{content:"";flex:1 1 calc(100% - var(--h))}
+.cbar.stack i{border-radius:0;flex-basis:0;min-height:4px;box-shadow:0 2px 0 var(--panel)}
+.cbar.stack i:first-of-type{border-radius:4px 4px 0 0}
+.cbar i.s-done{background:var(--c-done)}.cbar i.s-pend{background:var(--c-pend)}.cbar i.s-late{background:var(--c-late)}
+.cl{font-size:13px;color:var(--soft)}
+.cl.b{color:var(--ink);font-weight:700}
+.foot-n{font-size:14px;color:var(--soft);margin-top:10px}
+.conv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center}
+.donut{width:150px;height:150px}
+.donut circle{fill:none;stroke-width:16}
+.d-lost{stroke:var(--c-lost)}.d-won{stroke:var(--c-won);stroke-linecap:butt}
+.d-n{font:800 24px Manrope,sans-serif;fill:var(--ink);text-anchor:middle}
+.d-l{font:500 12px Inter,sans-serif;fill:var(--soft);text-anchor:middle}
+.legend{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.legend.row{flex-direction:row;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lg-won{background:var(--c-won)}.lg-lost{background:var(--c-lost)}.lg-done{background:var(--c-done)}.lg-pend{background:var(--c-pend)}.lg-late{background:var(--c-late)}
+.mini{font-size:13px;color:var(--soft);font-weight:600;margin:4px 0}
+.hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:14px;padding:5px 0;width:100%}
+.hbb{background:none;border:0;border-top:1px solid var(--line);cursor:pointer;text-align:left;min-height:44px}
+.hbb:first-of-type{border-top:0}
+.hbt{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.hbt i{display:block;height:100%;background:var(--f3);border-radius:5px}
+.hbt i.late{background:var(--c-late)}
+.hb b{text-align:right}
+.tb{grid-template-columns:minmax(0,10em) minmax(0,1fr) auto auto;border-top:1px solid var(--line);padding:9px 0}
+.tb:first-of-type{border-top:0}
+.road{position:relative;height:96px;margin:6px 14px 4px}
+.zone{position:absolute;left:0;width:calc(7/30*100%);top:8px;bottom:26px;background:var(--rosebg);border-radius:8px}
+.axis{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--line2)}
+.tick{position:absolute;bottom:0;transform:translateX(-50%);font-size:13px;color:var(--soft);white-space:nowrap}
+.dot{position:absolute;top:45px;transform:translate(-50%,-50%);border-radius:50%;background:var(--f3);border:0;box-shadow:0 0 0 2px var(--panel);cursor:pointer;padding:0}
+.dot.warn{background:var(--c-late)}
+.dot:hover,.dot:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dlist{list-style:none;margin:14px 0 0;padding:0}
+.dlist li{display:grid;grid-template-columns:56px minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.dempty{padding:18px 4px;font-size:15px}
+.dempty .btn{margin-top:10px}
+#tip{position:fixed;z-index:60;background:#1d1d20;color:#f3efea;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:280px;box-shadow:0 6px 20px rgb(0 0 0/.25)}
+@media (max-width:980px){.dgrid2{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.frow{grid-template-columns:minmax(0,1fr) 130px}.ftrack i{font-size:13px}.conv{grid-template-columns:minmax(0,1fr)}.donut{margin:0 auto}.dlist li{grid-template-columns:48px minmax(0,1fr) auto}.dlist li .sub{display:none}.tb{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.tb>span:last-child{grid-column:1/-1}.cols{gap:6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:980px){.ovgrid,.dgrid{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(var(--n,4),minmax(250px,82%));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.col{scroll-snap-align:start}}
 @media (max-width:760px),(pointer:coarse){.mv{display:inline-flex}.card{cursor:pointer}}
@@ -587,23 +665,66 @@ function vOverview(){
   const dstr=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   return `<section class="ovhead"><div><p class="date">${esc(dstr.charAt(0).toUpperCase()+dstr.slice(1))}</p><h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p></div>
   <div class="seg" role="group" aria-label="Mostrar"><button data-act="scope" data-v="minha" aria-pressed="${!team}">Minha carteira</button><button data-act="scope" data-v="equipe" aria-pressed="${team}">Equipe</button></div></section>
+  ${kpiStrip({open,total,noVal,big,tOpen,tAll,tDone,late,attn,risk})}
   <div class="ovgrid"><section class="panel" aria-labelledby="stT"><div class="ph"><h2 id="stT">Próximos passos recomendados</h2><span class="muted" style="font-size:14px">Ordem: atrasos, riscos, agenda de hoje</span></div>
   ${steps.length?`<ol class="steplist">${shown.map(s=>stepHTML(s,team)).join('')}</ol>${steps.length>6?`<button class="link" data-act="more-steps">${allSteps?'Mostrar menos':'Mostrar mais '+(steps.length-6)}</button>`:''}`:`<div class="inline-state"><h3>Nada urgente agora</h3><p>Sem atrasos, riscos ou compromissos pendentes hoje. Bom momento para planejar o próximo passo dos negócios em aberto.</p><div class="ops"><button class="btn sm" data-act="go-deals" data-stage="abertos">Ver negócios em aberto</button></div></div>`}</section>
   <aside class="panel" aria-labelledby="agT"><div class="ph"><h2 id="agT">Agenda de hoje</h2><button class="link" data-act="new-act">+ Nova atividade</button></div>
   ${tAll.length?`<ul class="agenda">${tAll.map(a=>`<li class="${a.status==='Concluída'?'done':''}"><span class="hr ${isLate(a)?'late-t':''}">${hhmm(parseDue(a.due))}</span><div><p class="t">${esc(a.title)}</p><p class="m">${esc(TYPES[a.type])} · ${a.status==='Concluída'?'Concluída':isLate(a)?'<span class="late-t">Atrasada</span>':esc(a.status)}${team?' · '+esc(ushort(a.owner)):''}</p></div></li>`).join('')}</ul>`:`<p class="muted">Nenhuma atividade para hoje. Use “Nova atividade” para agendar o próximo passo de um negócio.</p>`}</aside></div>
-  <section class="pano" aria-labelledby="pnT"><h2 id="pnT">Panorama da carteira</h2><p>Cada número leva à lista correspondente.</p>
-  <div class="kpis">
-   <div class="kpi"><span class="k">Negócios em aberto</span><span class="v">${open.length}</span><span class="c">${noVal?plural(noVal,'ainda sem valor informado','ainda sem valor informado'):'Todos com valor estimado'}</span><button class="link" data-act="go-deals" data-stage="abertos">Ver lista</button></div>
-   <div class="kpi"><span class="k">Valor estimado em aberto</span><span class="v">${moneyShort(total)}</span><span class="c">${big&&big.value?'Maior: '+esc(big.name)+' ('+moneyShort(big.value)+')':'Sem valores informados'}</span><button class="link" data-act="go-board">Ver no quadro</button></div>
-   <div class="kpi"><span class="k">Atividades para hoje</span><span class="v">${tOpen.length}</span><span class="c">${tAll.length?`${plural(tDone.length,'concluída','concluídas')}${tOpen.length?' · próxima às '+hhmm(parseDue(tOpen[0].due)):''}`:'Agenda livre hoje'}</span><button class="link" data-act="go-acts" data-v="abertas">Ver agenda</button></div>
-   <div class="kpi ${late.length?'warn':''}"><span class="k">Atividades atrasadas</span><span class="v">${late.length}</span><span class="c">${late.length?'A mais antiga: '+esc(lateLabel(late[0]).toLowerCase()):'Nenhuma atividade vencida'}</span><button class="link" data-act="go-acts" data-v="atrasadas">${late.length?'Resolver atrasos':'Ver atividades'}</button></div>
-   <div class="kpi ${attn.length?'attn':''}"><span class="k">Negócios que precisam de atenção</span><span class="v">${attn.length}</span><span class="c">${attn.length?moneyShort(risk)+' em jogo':'Nenhum negócio em risco'}</span><button class="link" data-act="go-deals" data-stage="abertos" data-attn="1">Ver quais e por quê</button></div>
-  </div>
-  <div class="panel pipe"><div class="ph"><h2>Funil por estágio</h2><span class="muted" style="font-size:14px">Toque num estágio para filtrar</span></div>
-  ${OPEN.map(st=>{const l=open.filter(d=>d.stage===st),v=sum(l.map(d=>d.value||0));return `<button class="prow" data-act="go-deals" data-stage="${st}"><b>${st}</b><span class="bar"><i style="width:${Math.max(v/maxV*100,l.length?3:0)}%"></i></span><span>${plural(l.length,'negócio','negócios')} · ${moneyShort(v)}</span></button>`}).join('')}
-  <p class="muted" style="font-size:14px;margin-top:10px">Histórico: ${plural(won.length,'ganho','ganhos')} (${moneyShort(sum(won.map(d=>d.value||0)))}) e ${plural(lost.length,'perdido','perdidos')}. <button class="link" data-act="go-deals" data-stage="todos" data-hist="1">Ver histórico</button></p></div></section>`;
+  ${dashboard(mine,team,open)}`;
 }
 
+/* ---------- Painel ilustrado ---------- */
+const ICON={brief:'<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5h6v2.5M3.5 12.5h17"/>',coins:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6M5 12v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14h3v3h-3z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',flag:'<path d="M6 21V4M6 4h11l-2.2 4L17 12H6"/>',funnel:'<path d="M3.5 5h17l-6.5 8v6l-4-2v-4z"/>',bars:'<path d="M5 20V11M10 20V6M15 20v-7M20 20V9M3 20h18"/>',ring:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 7.6 10.5"/>',week:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M7 13v4M10.5 11v6M14 14v3M17.5 9v8"/>',alert:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17v.5"/>',road:'<path d="M3 17h18"/><circle cx="7" cy="17" r="2"/><circle cx="14" cy="17" r="3"/><path d="M7 10v5M14 8v6"/>',people:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.4c2.4-.2 4.4 1.3 5 4.6"/>'};
+const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const ph=(k,t,sub)=>`<div class="dph"><span class="ki">${ic(k)}</span><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div></div>`;
+const PROB={Entrada:.1,'Qualificação':.25,Proposta:.5,'Negociação':.75};
+const mShort=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')};
+function kpiStrip(o){
+  const t=(k,cls,label,v,c,act,btn)=>`<div class="kpi ik ${cls}"><span class="ki">${ic(k)}</span><span class="k">${label}</span><span class="v">${v}</span><span class="c">${c}</span>${btn?`<button class="link" ${act}>${btn}</button>`:''}</div>`;
+  return `<div class="kpis kstrip">${t('brief','','Negócios em aberto',o.open.length,o.noVal?plural(o.noVal,'sem valor informado','sem valor informado'):'Todos com valor estimado','data-act="go-deals" data-stage="abertos"','Ver lista')}
+  ${t('coins','','Valor estimado em aberto',moneyShort(o.total),o.big&&o.big.value?'Maior: '+esc(o.big.name):'Sem valores informados','data-act="go-board"','Ver no quadro')}
+  ${t('cal','','Atividades para hoje',o.tOpen.length,o.tAll.length?`${plural(o.tDone.length,'concluída','concluídas')}${o.tOpen.length?' · próxima às '+hhmm(parseDue(o.tOpen[0].due)):''}`:'Agenda livre hoje','data-act="go-acts" data-v="abertas"','Ver agenda')}
+  ${t('clock',o.late.length?'warn':'','Atividades atrasadas',o.late.length,o.late.length?'Mais antiga: '+esc(lateLabel(o.late[0]).toLowerCase()):'Nenhuma vencida','data-act="go-acts" data-v="atrasadas"',o.late.length?'Resolver atrasos':'Ver atividades')}
+  ${t('flag',o.attn.length?'attn':'','Precisam de atenção',o.attn.length,o.attn.length?moneyShort(o.risk)+' em jogo':'Nenhum negócio em risco','data-act="go-deals" data-stage="abertos" data-attn="1"','Ver quais e por quê')}</div>`;
+}
+function dashboard(mine,team,open){
+  const now=new Date(),scopeDeals=db.deals.filter(mine);
+  /* funil + previsão */
+  const st=OPEN.map((s,i)=>{const l=open.filter(d=>d.stage===s);return {s,i,n:l.length,v:sum(l.map(d=>d.value||0))}}),fc=sum(st.map(x=>x.v*PROB[x.s])),tot=sum(st.map(x=>x.v));
+  const funnel=`<section class="panel dcard wide">${ph('funnel','Funil de vendas','Quantidade e valor em cada etapa, e a participação no total em aberto. Toque numa etapa para filtrar.')}<div class="fgrid"><div class="funnel">${st.map(x=>`<button class="frow" data-act="go-deals" data-stage="${x.s}" data-tip="${esc(`${x.s}: ${plural(x.n,'negócio','negócios')} · ${BRL.format(x.v)}`)}"><span class="ftrack"><i class="f${x.i+1}" style="width:${100-x.i*14}%"><span>${plural(x.n,'negócio','negócios')}</span></i></span><span class="flab"><b>${x.s} · ${moneyShort(x.v)}</b><span>${tot?Math.round(x.v/tot*100):0}% do valor em aberto</span><span class="hbt"><i style="width:${tot?x.v/tot*100:0}%"></i></span></span></button>`).join('')}</div>
+   <div class="fcast"><p class="k">Previsão ponderada</p><p class="big">${moneyShort(fc)}</p><p class="c">de ${moneyShort(tot)} em aberto, considerando a chance típica de fechamento de cada fase.</p><ul>${st.map(x=>`<li><span>${x.s}</span><span>${Math.round(PROB[x.s]*100)}%</span><b>${moneyShort(x.v*PROB[x.s])}</b></li>`).join('')}</ul></div></div></section>`;
+  /* recebimentos 6 meses */
+  const months=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)});
+  const pays=scopeDeals.flatMap(d=>paysOf(d)),mv=months.map(m=>sum(pays.filter(p=>String(p.date).startsWith(m)).map(p=>p.amount))),mMax=Math.max(...mv),cur=months.length-1,top=mv.indexOf(mMax);
+  const rec=`<section class="panel dcard">${ph('bars','Recebimentos','Valores pagos por clientes, últimos 6 meses')}${mMax?`<div class="cols" role="img" aria-label="Recebimentos por mês">${months.map((m,i)=>`<div class="colw" data-tip="${esc(`${monthLabel(m)}: ${BRL.format(mv[i])}`)}"><span class="cv">${i===cur||i===top?moneyShort(mv[i]):''}</span><span class="cbar"><i class="${i===cur?'cur':''}" style="height:${mv[i]?Math.max(mv[i]/mMax*100,3):0}%"></i></span><span class="cl ${i===cur?'b':''}">${mShort(m)}</span></div>`).join('')}</div><p class="foot-n">Mês atual em destaque: ${esc(BRL.format(mv[cur]))}${mv[cur-1]?` · mês anterior ${esc(BRL.format(mv[cur-1]))}`:''}.</p>`:`<div class="dempty"><p>Nenhum recebimento nos últimos 6 meses.</p><p class="muted">Registre os pagamentos dos clientes em cada negócio ganho para ver a evolução aqui.</p></div>`}</section>`;
+  /* conversão 90 dias */
+  const closed=scopeDeals.filter(d=>(d.stage==='Ganho'||d.stage==='Perdido')&&d.closedAt&&daysSince(d.closedAt)<=90),w=closed.filter(d=>d.stage==='Ganho'),l=closed.filter(d=>d.stage==='Perdido');
+  const rate=closed.length?Math.round(w.length/closed.length*100):0,C=2*Math.PI*46,wl=C*(closed.length?w.length/closed.length:0);
+  const reasons={};l.forEach(d=>{const r=String(d.lostReason||'Sem motivo').split(':')[0];reasons[r]=(reasons[r]||0)+1});const rs=Object.entries(reasons).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const conv=`<section class="panel dcard">${ph('ring','Conversão','Negócios encerrados nos últimos 90 dias')}${closed.length?`<div class="conv"><svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Taxa de conversão ${rate}%"><circle cx="60" cy="60" r="46" class="d-lost"/>${w.length?`<circle cx="60" cy="60" r="46" class="d-won" stroke-dasharray="${wl.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>`:''}<text x="60" y="58" class="d-n">${rate}%</text><text x="60" y="76" class="d-l">ganhos</text></svg>
+   <div><ul class="legend"><li data-tip="${esc(`${BRL.format(sum(w.map(d=>d.value||0)))} ganhos`)}"><i class="lg-won"></i>Ganhos <b>${w.length}</b> · ${moneyShort(sum(w.map(d=>d.value||0)))}</li><li data-tip="${esc(`${BRL.format(sum(l.map(d=>d.value||0)))} perdidos`)}"><i class="lg-lost"></i>Perdidos <b>${l.length}</b> · ${moneyShort(sum(l.map(d=>d.value||0)))}</li></ul>
+   ${rs.length?`<p class="mini">Principais motivos de perda</p>${rs.map(([r,n])=>`<div class="hb"><span>${esc(r)}</span><span class="hbt"><i style="width:${n/rs[0][1]*100}%"></i></span><b>${n}</b></div>`).join('')}`:''}</div></div>`:`<div class="dempty"><p>Nenhum negócio ganho ou perdido nos últimos 90 dias.</p><p class="muted">A taxa aparece quando os primeiros negócios forem encerrados.</p></div>`}</section>`;
+  /* semana */
+  const mon=sod(now);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const ds=dayStr(d),acts=db.activities.filter(a=>mine(a)&&a.status!=='Cancelada'&&a.due.startsWith(ds));return {d,done:acts.filter(a=>a.status==='Concluída').length,late:acts.filter(isLate).length,pend:acts.filter(a=>isOpenA(a)&&!isLate(a)).length}});
+  const wMax=Math.max(1,...days.map(x=>x.done+x.late+x.pend)),wTot=sum(days.map(x=>x.done+x.late+x.pend));
+  const week=`<section class="panel dcard">${ph('week','Semana de atividades','Segunda a domingo, por status')}<ul class="legend row"><li><i class="lg-done"></i>Concluídas</li><li><i class="lg-pend"></i>Pendentes</li><li><i class="lg-late"></i>Atrasadas</li></ul>
+   ${wTot?`<div class="cols week">${days.map(x=>{const t=x.done+x.late+x.pend,today=dayDiff(now,x.d)===0;return `<div class="colw" data-tip="${esc(`${x.d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}: ${x.done} concluídas, ${x.pend} pendentes, ${x.late} atrasadas`)}"><span class="cv">${t||''}</span><span class="cbar stack" style="--h:${t/wMax*100}%">${x.late?`<i class="s-late" style="flex:${x.late}"></i>`:''}${x.pend?`<i class="s-pend" style="flex:${x.pend}"></i>`:''}${x.done?`<i class="s-done" style="flex:${x.done}"></i>`:''}</span><span class="cl ${today?'b':''}">${today?'Hoje':x.d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>`}).join('')}</div>`:`<div class="dempty"><p>Nenhuma atividade nesta semana.</p><button class="btn sm" data-act="new-act">+ Nova atividade</button></div>`}</section>`;
+  /* atenção por motivo */
+  const RS=[['late','Atividade atrasada'],['neg','Negociação sem atividade futura'],['prop','Proposta sem retorno'],['prazo','Prazo próximo sem ação'],['idle','Parado há 14 dias ou mais']];
+  const ac=RS.map(([k,lab])=>{const ds=open.filter(d=>attention(d).some(r=>r.k===k));return {k,lab,n:ds.length,v:sum(ds.map(d=>d.value||0))}}),aMax=Math.max(1,...ac.map(x=>x.n)),anyA=ac.some(x=>x.n);
+  const attnC=`<section class="panel dcard">${ph('alert','Por que pedem atenção','Um negócio pode ter mais de um motivo')}${anyA?ac.map(x=>`<button class="hb hbb" data-act="go-deals" data-stage="abertos" data-attn="1" data-tip="${esc(`${x.lab}: ${plural(x.n,'negócio','negócios')} · ${BRL.format(x.v)}`)}"><span>${x.lab}</span><span class="hbt"><i class="${x.k==='late'?'late':''}" style="width:${x.n/aMax*100}%"></i></span><b>${x.n}</b></button>`).join(''):`<div class="dempty"><p>Nenhum negócio em risco agora.</p><p class="muted">Atividades em dia e propostas com retorno agendado.</p></div>`}</section>`;
+  /* prazos 30 dias */
+  const dl=open.filter(d=>d.deadline&&daysUntil(d.deadline)>=0&&daysUntil(d.deadline)<=30).sort((a,b)=>a.deadline<b.deadline?-1:1),over=open.filter(d=>d.deadline&&daysUntil(d.deadline)<0),dMax=Math.max(1,...dl.map(d=>d.value||0));
+  const road=`<section class="panel dcard wide">${ph('road','Prazos dos próximos 30 dias','Cada ponto é um negócio; o tamanho indica o valor. A faixa rosada são os 7 dias de prazo próximo.')}${over.length?`<p class="late-t" style="font-size:14px;margin-bottom:8px">${plural(over.length,'negócio com prazo vencido','negócios com prazo vencido')}: ${over.map(d=>esc(d.name)).join(', ')}</p>`:''}
+   ${dl.length?`<div class="road"><div class="zone"></div><div class="axis"></div>${[0,7,14,21,30].map(n=>`<span class="tick" style="left:${n/30*100}%">${n?n+' d':'Hoje'}</span>`).join('')}${dl.map(d=>{const n=daysUntil(d.deadline),sz=12+16*Math.sqrt((d.value||0)/dMax);return `<button class="dot ${attention(d).length?'warn':''}" data-act="open-deal" data-id="${d.id}" style="left:${n/30*100}%;width:${sz}px;height:${sz}px" data-tip="${esc(`${d.name} · ${fmtDeadline(d.deadline)} · ${money(d.value)}`)}" aria-label="${esc(d.name)}, ${esc(fmtDeadline(d.deadline))}"></button>`}).join('')}</div>
+   <ul class="dlist">${dl.slice(0,5).map(d=>{const nx=nextAct(d);return `<li><span class="nowrap ${daysUntil(d.deadline)<=7?'late-t':''}">${esc(parseDay(d.deadline).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))}</span><a href="#negocio-${d.id}">${esc(d.name)}</a><span class="sub">${nx?'Próximo: '+esc(fmtDue(nx.due)):'<span class="late-t">Sem próxima ação</span>'}</span><b class="nowrap">${esc(money(d.value))}</b></li>`}).join('')}</ul>`:`<div class="dempty"><p>Nenhum prazo de fechamento nos próximos 30 dias.</p><p class="muted">Defina prazos nos negócios para acompanhar a linha do tempo.</p></div>`}</section>`;
+  /* equipe */
+  let teamC='';
+  if(team){const ppl=USERS.filter(u=>db.deals.some(d=>d.owner===u.id&&OPEN.includes(d.stage))).map(u=>{const ds=open.filter(d=>d.owner===u.id);return {u,v:sum(ds.map(d=>d.value||0)),n:ds.length,late:db.activities.filter(a=>a.owner===u.id&&isLate(a)).length}}).sort((a,b)=>b.v-a.v),pMax=Math.max(1,...ppl.map(x=>x.v));
+    teamC=`<section class="panel dcard wide">${ph('people','Carteira por vendedor','Valor em aberto de cada pessoa e atrasos de agora')}${ppl.length?ppl.map(x=>`<div class="hb tb" data-tip="${esc(`${x.u.name}: ${plural(x.n,'negócio','negócios')} · ${BRL.format(x.v)} · ${plural(x.late,'atrasada','atrasadas')}`)}"><span>${esc(x.u.name)}</span><span class="hbt"><i style="width:${Math.max(x.v/pMax*100,2)}%"></i></span><b class="nowrap">${moneyShort(x.v)}</b><span class="nowrap ${x.late?'late-t':'sub'}">${x.late?plural(x.late,'atrasada','atrasadas'):'em dia'}</span></div>`).join(''):'<p class="muted">Nenhum negócio em aberto na equipe.</p>'}</section>`}
+  return `<section class="pano" aria-labelledby="pnT"><h2 id="pnT">Painel da carteira</h2><p>${team?'Toda a equipe':'Sua carteira'}: onde está o valor, o que entrou de caixa e onde agir. Passe o cursor ou toque nos gráficos para ver os números.</p><div class="dgrid2">${funnel}${rec}${conv}${week}${attnC}${road}${teamC}</div></section>`;
+}
 /* ---------- Negócios ---------- */
 function dealMatch(d){
   const q=norm(prefs.q);if(q){const c=contactOf(d.contactId);if(!norm([d.name,c?.name,c?.company,d.notes].join(' ')).includes(q))return false}
@@ -1027,6 +1148,12 @@ document.addEventListener('drop',e=>{const z=e.target.closest?.('[data-drop]');i
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 window.addEventListener('hashchange',()=>{scrollMap[curRoute]=window.scrollY;const r=route();if(isDetail(r)&&!isDetail(curRoute))backTo=curRoute||'negocios';curRoute=r;if(dlg.open)dlg.close();render();window.scrollTo(0,isDetail(r)?0:(scrollMap[r]||0))});
 setInterval(()=>{if(state==='ready'&&!dlg.open&&!document.activeElement?.matches('input'))render()},60000);
+const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
+const tipAt=(x,y)=>{tip.style.left=Math.max(8,Math.min(x+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.min(y+16,innerHeight-tip.offsetHeight-8)+'px'};
+document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;tipAt(e.clientX,e.clientY)});
+document.addEventListener('pointermove',e=>{if(!tip.hidden)tipAt(e.clientX,e.clientY)});
+document.addEventListener('focusin',e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}const r=t.getBoundingClientRect();tip.textContent=t.dataset.tip;tip.hidden=false;tipAt(r.left,r.bottom)});
+window.addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
 boot();
 }
 </script>
