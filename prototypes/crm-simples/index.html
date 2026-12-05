@@ -272,6 +272,13 @@ legend{font-weight:700;font-size:14px;padding:0 6px}
 .mctl input{min-height:44px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;background:var(--panel);font-size:16px;width:190px}
 .tgrid .act{grid-template-columns:70px minmax(0,1fr)}
 .tgrid .act .ops{grid-column:1/-1;justify-content:flex-start}
+dialog.wide{width:min(940px,calc(100vw - 24px))}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.mapgrid select{min-height:44px;width:100%}
+.impsum{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:8px}
+.dropf{border:2px dashed var(--line2);border-radius:12px;padding:22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0}
+.impprev td:first-child{min-width:170px}
+.dropf.over{border-color:var(--rosefill);background:var(--rosebg)}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 .sec{margin-top:24px}
 .sec>h2{margin-bottom:10px}
@@ -370,7 +377,7 @@ legend{font-weight:700;font-size:14px;padding:0 6px}
 <body>
 <header class="top"><div class="topin">
   <a class="brand" href="#visao-geral"><span class="mark" aria-hidden="true"></span><span><b>Carteira</b><small>Vértice Climatização</small></span></a>
-  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a></nav>
+  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos e leads</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a></nav>
   <div class="me"><span class="av" aria-hidden="true" id="meAv">MA</span><span><span id="meName">Marina Alves</span><small>Vendas · você</small></span></div>
 </div></header>
 <main id="main" class="wrap"><p class="muted">Carregando sua carteira…</p></main>
@@ -398,7 +405,7 @@ const PRIO=['Alta','Média','Baixa'];
 const SAMPLE=[{id:'u1',name:'Marina Alves'},{id:'u2',name:'Rafael Costa'},{id:'u3',name:'Juliana Prado'},{id:'u4',name:'Bruno Teixeira'}];
 let USERS=SAMPLE.slice(),ME='u1';
 const COLLS=['deals','contacts','activities','team','comp'];
-let isAdmin=true,psCache={},teamMonth='';
+let isAdmin=true,psCache={},teamMonth='',afterSave=null;
 let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote={deals:[],contacts:[],activities:[],team:[],comp:[]};
 const LOST=['Preço acima do orçamento','Escolheu concorrente','Projeto adiado ou cancelado','Sem retorno do cliente','Fora do escopo técnico','Outro motivo'];
 const $=s=>document.querySelector(s);
@@ -428,7 +435,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function readJSON(k,st){try{const r=st.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 let db=null,state='loading',storageOK=true,allSteps=false,flashId=null,backTo='negocios',scrollMap={};
 let prefs;const pk=()=>PKEY+(mode==='shared'?'-equipe':'');
-function loadPrefs(){prefs=Object.assign({view:'lista',q:'',stage:'abertos',owner:'todos',attn:false,hist:false,scope:'minha',aq:'',astatus:'abertas',aowner:ME||'todos',atype:'todos',cq:'',cowner:'todos'},readJSON(pk(),localStorage)||{})}
+function loadPrefs(){prefs=Object.assign({view:'lista',q:'',stage:'abertos',owner:'todos',attn:false,hist:false,scope:'minha',aq:'',astatus:'abertas',aowner:ME||'todos',atype:'todos',cq:'',cowner:'todos',cf:'todos',cchan:'todos'},readJSON(pk(),localStorage)||{})}
 loadPrefs();
 let sim=Object.assign({error:false,offline:false},readJSON(SKEY,sessionStorage)||{});
 const savePrefs=()=>{try{localStorage.setItem(pk(),JSON.stringify(prefs))}catch(e){}};
@@ -448,7 +455,7 @@ function seed(){
     ['c8','Marcelo Antunes','Frigorífico Serra Azul','(16) 98877-6612','marcelo.antunes@serraazul.ind.br','u2'],
     ['c9','Beatriz Campos','Academia Pulso','(11) 97766-3301','beatriz@academiapulso.com.br','u1'],
     ['c10','Tiago Ramos','Coworking Ponte','(11) 98444-5120','tiago@coworkingponte.com.br','u3']
-  ].map(([id,name,company,phone,email,owner])=>({id,name,company,phone,email,owner,createdAt:ago(90)}));
+  ].map(([id,name,company,phone,email,owner],i)=>({id,name,company,phone,email,owner,createdAt:ago(90),spec:['Gerente de hotelaria','Diretor clínico — Cardiologia','Coordenadora pedagógica','Engenheiro civil','Gerente de operações','Sócio-proprietário','Advogada','Gerente industrial','Personal trainer','Gestor de facilities'][i]||'',channel:['Indicação','Instagram','Site','Ligação','Evento','Indicação','WhatsApp','Ligação','Instagram','WhatsApp'][i]||'',cfm:i===1?'sim':'na',bank:['sim','nao','sim','sim','sim','','sim','sim','nao','sim'][i]||'',notes:i===1?'Prefere contato por WhatsApp após as 18h.':''}));
   const deal=(id,name,contactId,value,stage,owner,dl,cr,up,notes,x={})=>({id,name,contactId,value,stage,owner,deadline:dl==null?'':dd(dl),notes,createdAt:ago(cr),updatedAt:ago(up),stageChangedAt:ago(up),closedAt:null,lostReason:'',prevStage:'',log:[{at:ago(cr),text:'Negócio criado em Entrada'}].concat(stage!=='Entrada'?[{at:ago(up),text:'Estágio atual: '+stage}]:[]),...x});
   const deals=[
     deal('d1','Climatização do lobby e 40 apartamentos','c1',186000,'Negociação','u1',12,48,3,'Diretoria aprovou o escopo técnico. Pendente: condições de pagamento em 3 parcelas.'),
@@ -524,17 +531,17 @@ function unavailable(){toast('Ação indisponível no momento: não foi possíve
 function commit(fn,msg,opt){
   if(readOnly){toast('Seu acesso a esta página é só de leitura. Peça à responsável para mudar seu acesso para Colaborador.',{kind:'err'});return false}
   const snap=JSON.stringify(db);try{fn();if(mode==='shared'){if(sim.offline)throw new Error('offline')}else persist()}catch(e){db=JSON.parse(snap);unavailable();return false}
-  if(mode==='shared')pushDiff(JSON.parse(snap));render();if(msg)toast(msg,opt);return true}
+  if(mode==='shared')pushDiff(JSON.parse(snap),afterSave);render();if(msg)toast(msg,opt);return true}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-function pushDiff(before){
+function pushDiff(before,done){
   const ops=[];
   COLLS.forEach(c=>{const bm=new Map(before[c].map(x=>[x.id,JSON.stringify(x)])),am=new Map(db[c].map(x=>[x.id,JSON.stringify(x)]));am.forEach((v,id)=>{if(bm.get(id)!==v)ops.push([c+'/'+id,JSON.parse(v)])});bm.forEach((v,id)=>{if(!am.has(id))ops.push([c+'/'+id,null])})});
-  queueOps(ops);
+  queueOps(ops,done);
 }
-function queueOps(ops){
+function queueOps(ops,done){
   if(!ops.length)return;
   const run=async(path,data)=>{const ref=sdb.doc(path);return data?ref.set(data):ref.delete()};
-  chain=chain.then(async()=>{for(const [path,data] of ops){try{await run(path,data)}catch(e){if(e&&e.code==='unavailable'){await pause(600+Math.random()*900);await run(path,data)}else throw e}}}).catch(e=>{
+  chain=chain.then(async()=>{for(const [path,data] of ops){try{await run(path,data)}catch(e){if(e&&e.code==='unavailable'){await pause(600+Math.random()*900);await run(path,data)}else throw e}}if(done)done()}).catch(e=>{
     COLLS.forEach(c=>{db[c]=clone(remote[c])});
     if(e&&e.code==='invalid_argument'){readOnly=true;toast('Não foi possível salvar: seu acesso a esta página é só de leitura. A tela voltou ao último estado salvo.',{kind:'err'})}
     else if(e&&e.code==='quota_exceeded')toast('O espaço da base da equipe está cheio. Exclua registros antigos para continuar criando.',{kind:'err'});
@@ -828,31 +835,152 @@ function actResults(){
   box.innerHTML=chips+L.filter(([k])=>g[k].length).map(([k,l])=>{const arr=k==='done'||k==='canc'?g[k].sort((a,b)=>(b.doneAt||parseDue(b.due))-(a.doneAt||parseDue(a.due))):g[k].sort(byDue);return `<section class="group ${k}"><h3>${l} <span class="tag">${arr.length}</span></h3><div class="panel"><ul class="alist">${arr.map(a=>actRow(a)).join('')}</ul></div></section>`}).join('');
 }
 
-/* ---------- Contatos ---------- */
+/* ---------- Contatos e leads ---------- */
+const CHANNELS=['WhatsApp','Instagram','Indicação','Site','Ligação','E-mail','Evento','Outro'];
+const CONF_OPTS=[['','Não informado'],['nao','Pendente'],['sim','Confirmado'],['na','Não se aplica']];
+const confTag=v=>v==='sim'?'<span class="tag">Confirmado</span>':v==='na'?'<span class="sub">Não se aplica</span>':`<span class="seal">${v==='nao'?'Pendente':'Não informado'}</span>`;
+const pendConf=v=>v!=='sim'&&v!=='na';
+function normChannel(s){const n=norm(s);if(!n)return '';if(/whats|wpp|zap/.test(n))return 'WhatsApp';if(/insta|^ig$/.test(n))return 'Instagram';if(/indica/.test(n))return 'Indicação';if(/site|google|web|formulario/.test(n))return 'Site';if(/liga|telefon/.test(n))return 'Ligação';if(/mail/.test(n))return 'E-mail';if(/evento|congresso|feira|palestra/.test(n))return 'Evento';return String(s).trim().slice(0,40)}
+function normConf(s){const n=norm(s);if(!n)return '';if(/(nao se aplica|n\/a|^na$|nao aplica)/.test(n))return 'na';if(/^(nao|n|no|false|0|sem|pendente|aguard)/.test(n))return 'nao';if(/^(sim|s|x|ok|yes|true|1|v|✓)$|^(confirmad|verificad|ativ|feito|realizad|cadastrad)/.test(n))return 'sim';return 'nao'}
+const phoneDigits=s=>{let d=String(s||'').replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);return d};
+const fmtPhone=s=>{const d=phoneDigits(s);if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return String(s||'').trim()};
+function contactMatch(c){
+  if(prefs.cowner!=='todos'&&c.owner!==prefs.cowner)return false;if(prefs.cchan!=='todos'&&(c.channel||'')!==prefs.cchan)return false;
+  const q=norm(prefs.cq),qd=String(prefs.cq||'').replace(/\D/g,'');
+  if(q&&!norm([c.name,c.company,c.email,c.spec,c.channel,c.notes].join(' ')).includes(q)&&!(qd.length>=4&&phoneDigits(c.phone).includes(qd)))return false;return true;
+}
 function vContacts(){
-  return `<div class="pagehead"><div><h1>Contatos</h1><p>Pessoas e empresas da carteira, com seus negócios e histórico.</p></div><button class="btn primary" data-act="new-contact">+ Novo contato</button></div>
-  <div class="toolbar"><label class="search"><span class="sr">Buscar contatos</span><input id="cq" type="search" placeholder="Buscar por nome, empresa, telefone ou e-mail" value="${esc(prefs.cq)}" autocomplete="off"></label><label><span class="sr">Responsável</span><select id="cowner">${ownerOpts(prefs.cowner,'Todos os responsáveis')}</select></label></div><div id="cres"></div>`;
+  return `<div class="pagehead"><div><h1>Contatos e leads</h1><p>Cadastre um lead por vez ou importe uma planilha com vários de uma só vez.</p></div><div class="toolbar" style="margin:0"><button class="btn" data-act="import-leads">Importar planilha</button><button class="btn primary" data-act="new-contact">+ Novo lead</button></div></div>
+  <div class="toolbar"><label class="search"><span class="sr">Buscar contatos</span><input id="cq" type="search" placeholder="Buscar por nome, telefone, especialidade ou empresa" value="${esc(prefs.cq)}" autocomplete="off"></label><label><span class="sr">Responsável</span><select id="cowner">${ownerOpts(prefs.cowner,'Todos os responsáveis')}</select></label>
+  <label><span class="sr">Primeiro contato</span><select id="cchan"><option value="todos">Todos os canais</option>${CHANNELS.map(ch=>`<option ${prefs.cchan===ch?'selected':''}>${ch}</option>`).join('')}</select></label></div><div id="cres"></div>`;
 }
 function contactResults(){
   const box=$('#cres');if(!box)return;
-  if(!db.contacts.length){box.innerHTML=`<section class="state"><h2>Nenhum contato cadastrado</h2><p>Contatos são as pessoas com quem você negocia. Um mesmo contato pode estar em vários negócios.</p><div class="ops"><button class="btn primary" data-act="new-contact">Cadastrar primeiro contato</button></div></section>`;return}
-  const q=norm(prefs.cq),list=db.contacts.filter(c=>(prefs.cowner==='todos'||c.owner===prefs.cowner)&&(!q||norm([c.name,c.company,c.phone,c.email].join(' ')).includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
-  if(!list.length){box.innerHTML=`<div class="panel inline-state" role="status"><h3>${q?`Nenhum contato encontrado para “${esc(prefs.cq)}”`:'Nenhum contato deste responsável'}</h3><p>Confira a grafia ou tente pelo nome da empresa.</p><div class="ops"><button class="btn sm" data-act="clear-cq">Limpar filtros</button><button class="btn sm primary" data-act="new-contact">+ Novo contato</button></div></div>`;return}
-  box.innerHTML=`<div class="summary">${plural(list.length,'contato','contatos')}</div><div class="tablewrap"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Responsável</th><th>Negócios</th><th>Próxima atividade</th></tr></thead><tbody>${list.map(c=>{const ds=db.deals.filter(d=>d.contactId===c.id),op=ds.filter(d=>OPEN.includes(d.stage)),n=db.activities.filter(a=>isOpenA(a)&&(a.contactId===c.id||ds.some(d=>d.id===a.dealId))).sort(byDue)[0];
-    return `<tr data-act="open-contact" data-id="${c.id}" tabindex="0" class="${flashId===c.id?'flash':''}"><td><span class="nm">${esc(c.name)}</span><div class="sub">${esc(c.company||'Pessoa física')}</div></td><td data-l="Telefone" class="nowrap">${esc(c.phone||'—')}</td><td data-l="E-mail">${esc(c.email||'—')}</td><td data-l="Responsável" class="nowrap">${esc(ushort(c.owner))}</td><td data-l="Negócios">${ds.length?`${op.length} em aberto${ds.length>op.length?` · ${ds.length-op.length} no histórico`:''}`:'<span class="sub">Nenhum</span>'}</td><td data-l="Próxima atividade">${n?`${esc(n.title)}<div class="sub ${isLate(n)?'late-t':''}">${esc(fmtDue(n.due))}</div>`:'<span class="sub">Nenhuma</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
-  flashId=null;
+  if(!db.contacts.length){box.innerHTML=`<section class="state"><h2>Nenhum lead ou contato cadastrado</h2><p>Cadastre o primeiro lead manualmente ou importe uma planilha do Excel com nome, telefone, especialidade, canal do primeiro contato e confirmações de CFM e cadastro bancário.</p><div class="ops"><button class="btn primary" data-act="import-leads">Importar planilha</button><button class="btn" data-act="new-contact">+ Novo lead</button></div></section>`;return}
+  const base=db.contacts.filter(contactMatch),hasDeal=c=>db.deals.some(d=>d.contactId===c.id);
+  const F={todos:[' Todos',()=>true],leads:['Leads sem negócio',c=>!hasDeal(c)],cfm:['CFM a confirmar',c=>pendConf(c.cfm)],banco:['Bancário a confirmar',c=>pendConf(c.bank)]};
+  const chips=`<div class="chips" role="group" aria-label="Filtrar">${Object.entries(F).map(([k,[l,f]])=>`<button class="chip" data-act="cfilter" data-v="${k}" aria-pressed="${prefs.cf===k}">${l.trim()}<small>${base.filter(f).length}</small></button>`).join('')}</div>`;
+  const list=base.filter((F[prefs.cf]||F.todos)[1]).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||a.name.localeCompare(b.name));
+  if(!list.length){box.innerHTML=chips+`<div class="panel inline-state" role="status"><h3>${prefs.cq?`Nenhum lead encontrado para “${esc(prefs.cq)}”`:'Nenhum lead com esses filtros'}</h3><p>Confira a grafia, busque pelo telefone ou tente outro filtro.</p><div class="ops"><button class="btn sm" data-act="clear-cq">Limpar filtros</button><button class="btn sm primary" data-act="new-contact">+ Novo lead</button></div></div>`;return}
+  box.innerHTML=chips+`<div class="summary">${plural(list.length,'registro','registros')} · mais recentes primeiro</div><div class="tablewrap"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>Primeiro contato</th><th>CFM</th><th>Bancário</th><th>Responsável</th><th>Negócios</th></tr></thead><tbody>${list.map(c=>{const ds=db.deals.filter(d=>d.contactId===c.id),op=ds.filter(d=>OPEN.includes(d.stage));
+    return `<tr data-act="open-contact" data-id="${c.id}" tabindex="0" class="${flashId===c.id||(window.__flashSet&&window.__flashSet.has(c.id))?'flash':''}"><td><span class="nm">${esc(c.name)}</span><div class="sub">${esc([c.spec,c.company].filter(Boolean).join(' · ')||'—')}</div></td><td data-l="Telefone" class="nowrap">${esc(c.phone||'—')}</td><td data-l="Primeiro contato">${esc(c.channel||'—')}</td><td data-l="CFM">${confTag(c.cfm||'')}</td><td data-l="Bancário">${confTag(c.bank||'')}</td><td data-l="Responsável" class="nowrap">${esc(ushort(c.owner))}</td><td data-l="Negócios">${ds.length?`${op.length} em aberto${ds.length>op.length?` · ${ds.length-op.length} no histórico`:''}`:'<span class="sub">Lead sem negócio</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+  flashId=null;window.__flashSet=null;
 }
 function vContact(id){
   const c=contactOf(id);
-  if(!c)return `<section class="state"><h2>Contato não encontrado</h2><p>Ele pode ter sido excluído.</p><div class="ops"><a class="btn primary" href="#contatos">Voltar para Contatos</a></div></section>`;
+  if(!c)return `<section class="state"><h2>Lead não encontrado</h2><p>Ele pode ter sido excluído.</p><div class="ops"><a class="btn primary" href="#contatos">Voltar para Contatos e leads</a></div></section>`;
   const ds=db.deals.filter(d=>d.contactId===c.id),acts=db.activities.filter(a=>a.contactId===c.id||ds.some(d=>d.id===a.dealId)),open=acts.filter(isOpenA).sort(byDue),closed=acts.filter(a=>!isOpenA(a)).sort((a,b)=>(b.doneAt||parseDue(b.due))-(a.doneAt||parseDue(a.due)));
-  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades',equipe:'Equipe'}[backTo]||'Contatos';
-  return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a><div class="dhead"><div><p class="crumb">Contatos</p><h1>${esc(c.name)}</h1><p class="co">${esc(c.company||'Pessoa física')} · Responsável: ${esc(uname(c.owner))}</p></div><div class="acts"><button class="btn" data-act="edit-contact" data-id="${c.id}">Editar</button><button class="btn" data-act="del-contact" data-id="${c.id}">Excluir</button></div></div>
-  <div class="dgrid"><div><section class="panel" style="margin-bottom:20px"><div class="ph"><h2>Negócios relacionados (${ds.length})</h2><button class="btn sm" data-act="new-deal" data-contact="${c.id}">+ Novo negócio</button></div>${ds.length?`<ul class="alist">${ds.map(d=>{const at=attention(d);return `<li class="act" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="t"><a href="#negocio-${d.id}">${esc(d.name)}</a></p><p class="meta">${OPEN.includes(d.stage)?esc(d.stage):`<span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span>`} · ${esc(money(d.value))} · ${esc(ushort(d.owner))} ${at.map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join(' ')}</p></div><div class="ops"><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir</button></div></li>`}).join('')}</ul>`:'<p class="muted">Nenhum negócio com este contato ainda.</p>'}</section>
-  <section class="panel"><div class="ph"><h2>Histórico de atividades</h2><button class="btn sm primary" data-act="new-act" data-contact="${c.id}">+ Nova atividade</button></div>${open.length||closed.length?`<ul class="alist">${open.concat(closed).map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade registrada com este contato.</p>'}</section></div>
-  <aside class="panel"><h2 style="margin-bottom:14px">Dados de contato</h2><dl><dt>Empresa</dt><dd>${esc(c.company||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Responsável</dt><dd>${esc(uname(c.owner))}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl></aside></div>`;
+  const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos e leads',atividades:'Atividades',equipe:'Equipe'}[backTo]||'Contatos e leads';
+  const confRow=(f,l)=>`<dt>${l}</dt><dd>${confTag(c[f]||'')} ${c[f]==='sim'?`<button class="link" data-act="conf" data-id="${c.id}" data-f="${f}" data-v="nao">Desfazer</button>`:c[f]==='na'?'':`<button class="link" data-act="conf" data-id="${c.id}" data-f="${f}" data-v="sim">Confirmar</button>`}</dd>`;
+  return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a><div class="dhead"><div><p class="crumb">Contatos e leads${ds.length?'':' · lead sem negócio'}</p><h1>${esc(c.name)}</h1><p class="co">${esc([c.spec,c.company].filter(Boolean).join(' · ')||'Sem especialidade informada')} · Responsável: ${esc(uname(c.owner))}</p></div><div class="acts"><button class="btn" data-act="edit-contact" data-id="${c.id}">Editar</button><button class="btn" data-act="del-contact" data-id="${c.id}">Excluir</button></div></div>
+  <div class="dgrid"><div><section class="panel" style="margin-bottom:20px"><div class="ph"><h2>Negócios relacionados (${ds.length})</h2><button class="btn sm ${ds.length?'':'primary'}" data-act="new-deal" data-contact="${c.id}">+ Novo negócio</button></div>${ds.length?`<ul class="alist">${ds.map(d=>{const at=attention(d);return `<li class="act" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="t"><a href="#negocio-${d.id}">${esc(d.name)}</a></p><p class="meta">${OPEN.includes(d.stage)?esc(d.stage):`<span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span>`} · ${esc(money(d.value))} · ${esc(ushort(d.owner))} ${at.map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join(' ')}</p></div><div class="ops"><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir</button></div></li>`}).join('')}</ul>`:'<p class="muted">Este lead ainda não tem negócio. Quando houver interesse concreto, crie um negócio para acompanhar no funil.</p>'}</section>
+  <section class="panel"><div class="ph"><h2>Histórico de atividades</h2><button class="btn sm primary" data-act="new-act" data-contact="${c.id}">+ Nova atividade</button></div>${open.length||closed.length?`<ul class="alist">${open.concat(closed).map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade registrada com este lead.</p>'}</section></div>
+  <aside class="panel"><h2 style="margin-bottom:14px">Dados do lead</h2><dl><dt>Especialidade / profissão</dt><dd>${esc(c.spec||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>Primeiro contato</dt><dd>${esc(c.channel||'—')}</dd>${confRow('cfm','Cadastro no CFM')}${confRow('bank','Cadastro bancário')}<dt>Empresa / clínica</dt><dd>${esc(c.company||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Responsável</dt><dd>${esc(uname(c.owner))}</dd><dt>Cadastrado em</dt><dd>${c.createdAt?fmtDate(c.createdAt):'—'}${c.source?` <span class="sub">· ${esc(c.source)}</span>`:''}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl>
+  <div class="notes"><p class="sub" style="margin-bottom:4px">Observações</p>${c.notes?esc(c.notes):'<span class="muted">Sem observações. Use “Editar” para registrar informações adicionais.</span>'}</div></aside></div>`;
 }
-
+function contactForm(id){
+  const c=id?contactOf(id):null,v=c||{name:'',company:'',phone:'',email:'',owner:ME,spec:'',channel:'',cfm:'',bank:'',notes:''};
+  const confSel=(fid,cur)=>`<select id="${fid}">${CONF_OPTS.map(([k,l])=>`<option value="${k}" ${k===(cur||'')?'selected':''}>${l}</option>`).join('')}</select>`;
+  const chOpts=`<option value="">Não informado</option>${CHANNELS.concat(v.channel&&!CHANNELS.includes(v.channel)?[v.channel]:[]).map(ch=>`<option ${ch===v.channel?'selected':''}>${esc(ch)}</option>`).join('')}`;
+  openDlg(head(c?'Editar lead':'Novo lead')+(c?'':'<p class="note-in">Só o nome é obrigatório. Para cadastrar muitos de uma vez, use <b>Importar planilha</b>.</p>')+
+   `<div class="row2">${fld('c-name','Nome',`<input id="c-name" value="${esc(v.name)}" autocomplete="off">`,null,true)}${fld('c-phone','Telefone',`<input id="c-phone" type="tel" value="${esc(v.phone)}" placeholder="(11) 98765-4321">`,null)}</div>`+
+   `<div class="row2">${fld('c-spec','Especialidade médica / profissão',`<input id="c-spec" value="${esc(v.spec||'')}" placeholder="Ex.: Dermatologia, Enfermeira" autocomplete="off">`,null)}${fld('c-channel','Como foi o primeiro contato',`<select id="c-channel">${chOpts}</select>`,null)}</div>`+
+   `<div class="row2">${fld('c-cfm','Cadastro no CFM',confSel('c-cfm',v.cfm),null)}${fld('c-bank','Cadastro bancário',confSel('c-bank',v.bank),null)}</div>`+
+   `<div class="row2">${fld('c-company','Empresa / clínica',`<input id="c-company" value="${esc(v.company||'')}" autocomplete="off">`,null)}${fld('c-email','E-mail',`<input id="c-email" type="email" value="${esc(v.email||'')}" placeholder="nome@clinica.com.br">`,null)}</div>`+
+   fld('c-owner','Responsável',`<select id="c-owner">${userOpts(v.owner)}</select>`,null)+
+   fld('c-notes','Observações',`<textarea id="c-notes" rows="4" placeholder="Informações adicionais: interesse, melhor horário para contato, indicação de quem…">${esc(v.notes||'')}</textarea>`,null)+foot(c?'Salvar':'Cadastrar lead'),
+  f=>{const e={},name=val(f,'c-name'),email=val(f,'c-email'),pd=phoneDigits(val(f,'c-phone'));if(!name)e['c-name']='Informe o nome do lead.';if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))e['c-email']='E-mail inválido. Ex.: nome@clinica.com.br';
+    const dup=pd.length>=8&&db.contacts.find(x=>x.id!==c?.id&&phoneDigits(x.phone)===pd);if(dup)e['c-phone']=`Este telefone já está cadastrado para ${dup.name}.`;if(!showErrs(f,e))return;
+    const data={name,company:val(f,'c-company'),phone:fmtPhone(val(f,'c-phone')),email,owner:val(f,'c-owner'),spec:val(f,'c-spec'),channel:val(f,'c-channel'),cfm:val(f,'c-cfm'),bank:val(f,'c-bank'),notes:val(f,'c-notes')},nid=c?c.id:uid('c');
+    const ok=commit(()=>{if(c)Object.assign(contactOf(c.id),data);else{db.contacts.push({id:nid,...data,createdAt:Date.now()});flashId=nid;prefs.cq='';prefs.cowner='todos';prefs.cf='todos';prefs.cchan='todos';savePrefs()}},c?'Lead atualizado.':`Lead “${name}” cadastrado.`,c?{}:{label:'Abrir',fn:()=>go('contato-'+nid)});
+    if(ok)dlg.close()});
+}
+/* ---------- Importação de planilha ---------- */
+const IMP_FIELDS=[['name','Nome',true],['phone','Telefone'],['spec','Especialidade / profissão'],['channel','Primeiro contato'],['cfm','Cadastro no CFM'],['bank','Cadastro bancário'],['notes','Observação'],['company','Empresa / clínica'],['email','E-mail']];
+const GUESS=[['cfm',/cfm|crm/],['bank',/bancari|banco|conta banc/],['channel',/primeiro contato|origem|canal|como (foi|chegou|conheceu)|fonte|captacao/],['email',/e-?mail/],['notes',/observ|^obs|nota|comentario|informac|adiciona/],['spec',/especialidade|profiss|area de atuacao|cargo|ocupacao/],['company',/empresa|clinica|hospital|instituicao|consultorio/],['phone',/telefone|celular|whats|fone|^tel|numero/],['name',/nome|^lead|^cliente|^medic/]];
+const TEMPLATE='Nome;Telefone;Especialidade/Profissão;Primeiro contato;CFM confirmado;Cadastro bancário confirmado;Observação';
+let xlsxP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(xlsxP)return xlsxP;xlsxP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>window.XLSX?res(window.XLSX):rej(new Error('xlsx'));sc.onerror=()=>{xlsxP=null;rej(new Error('xlsx'))};document.head.append(sc)});return xlsxP}
+function parseCSV(t){const first=t.split(/\r?\n/)[0]||'',d=first.includes('\t')?'\t':(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':',',rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===d){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}return rows}
+async function readSheet(file){const n=file.name.toLowerCase();if(/\.(csv|txt)$/.test(n)){let t=await file.text();if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(await file.arrayBuffer());return parseCSV(t.replace(/^﻿/,''))}
+  const X=await loadXLSX(),wb=X.read(await file.arrayBuffer(),{type:'array'});return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+function sheetModel(rows){
+  rows=rows.map(r=>r.map(x=>String(x??'').trim())).filter(r=>r.some(Boolean));
+  let hi=-1,best=0;rows.slice(0,5).forEach((r,i)=>{const n=r.filter(h=>GUESS.some(([,re])=>re.test(norm(h)))).length;if(n>best){best=n;hi=i}});
+  const width=Math.max(0,...rows.map(r=>r.length)),headers=hi>=0?rows[hi].map((h,i)=>h||`Coluna ${i+1}`):[...Array(width)].map((_,i)=>`Coluna ${i+1}`);
+  while(headers.length<width)headers.push(`Coluna ${headers.length+1}`);
+  const map={};if(hi>=0)headers.forEach((h,i)=>{const n=norm(h);for(const [k,re] of GUESS){if(map[k]==null&&re.test(n)){map[k]=i;break}}});else ['name','phone','spec','channel','cfm','bank','notes'].forEach((k,i)=>{if(i<width)map[k]=i});
+  return {headers,data:rows.slice(hi+1),map,hasHeader:hi>=0};
+}
+function evalRows(m){
+  const seen=new Set(),byPhone=new Map(db.contacts.map(c=>[phoneDigits(c.phone),c]).filter(([k])=>k.length>=8)),byName=new Map(db.contacts.filter(c=>!phoneDigits(c.phone)).map(c=>[norm(c.name),c]));
+  const get=(r,k)=>m.map[k]!=null?String(r[m.map[k]]||'').trim():'';
+  return m.data.map(r=>{const x={name:get(r,'name'),phoneRaw:get(r,'phone'),spec:get(r,'spec'),channel:normChannel(get(r,'channel')),cfm:normConf(get(r,'cfm')),bank:normConf(get(r,'bank')),notes:get(r,'notes'),company:get(r,'company'),email:get(r,'email')};
+    x.phone=fmtPhone(x.phoneRaw);const pd=phoneDigits(x.phoneRaw),key=pd.length>=8?'p'+pd:'n'+norm(x.name);
+    if(!x.name)x.st='skip';else if(seen.has(key))x.st='dupfile';else{seen.add(key);const ex=pd.length>=8?byPhone.get(pd):byName.get(norm(x.name));if(ex){x.st='exists';x.exId=ex.id;x.exName=ex.name}else x.st='new'}
+    return x});
+}
+const ST_LBL={new:['Novo',''],exists:['Já cadastrado','attn'],dupfile:['Repetido na planilha','attn'],skip:['Sem nome: ignorado','late']};
+function importDialog(){
+  let model=null,fileName='';
+  openDlg(head('Importar leads de planilha')+'<div id="imp"></div>'+`<footer class="df" id="impFoot"><button type="button" class="btn" data-act="close-dlg">Cancelar</button></footer>`,f=>{if(!model)return;doImport(f,model,fileName)},f=>step1(f),true);
+  function step1(f,err){
+    f.querySelector('#imp').innerHTML=`<p>Envie um arquivo <b>Excel (.xlsx, .xls)</b> ou <b>CSV</b>. A primeira linha deve ter os nomes das colunas; o sistema reconhece as colunas sozinho e você confere antes de importar.</p>
+    <div class="tablewrap"><table><thead><tr><th>Coluna esperada</th><th>Exemplos de conteúdo</th></tr></thead><tbody><tr><td>Nome <span class="req">*</span></td><td>Dra. Ana Lima</td></tr><tr><td>Telefone</td><td>(11) 98765-4321 ou 11987654321</td></tr><tr><td>Especialidade / profissão</td><td>Dermatologia, Nutricionista</td></tr><tr><td>Primeiro contato</td><td>WhatsApp, Instagram, Indicação, Site, Ligação, E-mail, Evento</td></tr><tr><td>CFM confirmado</td><td>Sim, Não, Não se aplica</td></tr><tr><td>Cadastro bancário confirmado</td><td>Sim, Não</td></tr><tr><td>Observação</td><td>Texto livre</td></tr></tbody></table></div>
+    <p class="hint" style="margin-top:8px">Empresa/clínica e e-mail também são aceitos, se existirem na planilha. Limite de 1.000 linhas por arquivo.</p>
+    <div class="dropf" id="dropf"><p><b>Arraste o arquivo aqui</b> ou</p><label class="btn primary" for="impFile">Escolher arquivo</label><input id="impFile" type="file" accept=".xlsx,.xls,.csv,.txt" class="sr"></div>
+    ${err?`<p class="errsum" role="alert" style="margin-bottom:8px">${esc(err)}</p>`:''}
+    <p class="hint">Quer um modelo? <button type="button" class="link" id="cpTpl">Copiar cabeçalho modelo</button> e cole na primeira linha do Excel (separado por ponto e vírgula; use Dados → Texto para colunas).</p>`;
+    f.querySelector('#impFoot').innerHTML='<button type="button" class="btn" data-act="close-dlg">Cancelar</button>';
+    const inp=f.querySelector('#impFile'),dz=f.querySelector('#dropf');
+    inp.addEventListener('change',()=>inp.files[0]&&load(f,inp.files[0]));
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+    dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const fl=e.dataTransfer.files[0];if(fl)load(f,fl)});
+    f.querySelector('#cpTpl').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(TEMPLATE);e.target.textContent='Cabeçalho copiado'}catch(er){e.target.replaceWith(Object.assign(document.createElement('code'),{textContent:TEMPLATE}))}});
+  }
+  async function load(f,file){
+    fileName=file.name;f.querySelector('#dropf').innerHTML=`<p role="status">Lendo “${esc(file.name)}”…</p>`;
+    let rows;try{rows=await readSheet(file)}catch(e){return step1(f,/\.(xlsx|xls)$/i.test(file.name)?'Não foi possível ler o arquivo do Excel agora. Verifique a conexão e tente de novo, ou salve a planilha como CSV (Arquivo → Salvar como → CSV UTF-8) e envie esse arquivo.':'Não foi possível ler este arquivo. Confira se é uma planilha .xlsx, .xls ou .csv.')}
+    const m=sheetModel(rows);
+    if(!m.data.length)return step1(f,'A planilha está vazia ou só tem o cabeçalho. Confira se os dados estão na primeira aba.');
+    if(m.data.length>1000)return step1(f,`A planilha tem ${m.data.length} linhas. Importe no máximo 1.000 por vez: divida o arquivo em partes.`);
+    model=m;step2(f);
+  }
+  function step2(f){
+    const rows=evalRows(model),cnt=k=>rows.filter(r=>r.st===k).length;
+    f.querySelector('#imp').innerHTML=`<p class="note-in"><b>${esc(fileName)}</b> · ${plural(rows.length,'linha','linhas')} de dados${model.hasHeader?'':' · nenhum cabeçalho reconhecido: confira as colunas abaixo'}</p>
+    <h3 style="font-size:15px;margin-top:4px">1. Confira as colunas</h3><div class="mapgrid">${IMP_FIELDS.map(([k,l,req])=>`<label class="fld"><span style="font-weight:600;font-size:14px">${l}${req?' <span class="req">*</span>':''}</span><select data-map="${k}"><option value="">— não importar —</option>${model.headers.map((h,i)=>`<option value="${i}" ${model.map[k]===i?'selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}</div>
+    <h3 style="font-size:15px;margin-top:8px">2. Prévia</h3>
+    <div class="impsum"><span><b>${cnt('new')}</b> novos</span><span><b>${cnt('exists')}</b> já cadastrados</span><span><b>${cnt('dupfile')}</b> repetidos na planilha</span><span class="${cnt('skip')?'late-t':''}"><b>${cnt('skip')}</b> sem nome</span></div>
+    <div class="tablewrap impprev"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>Especialidade</th><th>1º contato</th><th>CFM</th><th>Bancário</th><th>Situação</th></tr></thead><tbody>${rows.slice(0,8).map(r=>`<tr style="cursor:default"><td>${esc(r.name||'—')}${r.notes?`<div class="sub">${esc(r.notes.slice(0,60))}</div>`:''}</td><td data-l="Telefone" class="nowrap">${esc(r.phone||'—')}</td><td data-l="Especialidade">${esc(r.spec||'—')}</td><td data-l="1º contato">${esc(r.channel||'—')}</td><td data-l="CFM">${confTag(r.cfm)}</td><td data-l="Bancário">${confTag(r.bank)}</td><td data-l="Situação"><span class="${ST_LBL[r.st][1]?'seal '+ST_LBL[r.st][1]:'tag'}">${ST_LBL[r.st][0]}${r.st==='exists'?': '+esc(r.exName):''}</span></td></tr>`).join('')}</tbody></table></div>${rows.length>8?`<p class="hint">Mostrando 8 de ${rows.length} linhas.</p>`:''}
+    <h3 style="font-size:15px;margin-top:8px">3. Opções</h3>
+    <div class="row2">${fld('imp-owner','Responsável pelos novos leads',`<select id="imp-owner">${userOpts(ME||USERS[0]?.id)}</select>`,null)}<div class="fld" style="justify-content:flex-end;gap:2px"><label class="chk"><input type="checkbox" id="imp-upd"> Completar dados dos já cadastrados</label><label class="chk"><input type="checkbox" id="imp-deal"> Criar um negócio em Entrada para cada lead novo</label></div></div>
+    <p class="hint">“Completar” só preenche campos vazios e marca CFM/bancário como confirmados quando a planilha disser “sim”; nada é apagado.</p>`;
+    f.querySelector('#impFoot').innerHTML=`<button type="button" class="btn" id="impBack">Trocar arquivo</button><button class="btn primary" type="submit" ${cnt('new')?'':'disabled'}>${btnL(false)}</button>`;
+    f.querySelector('#impBack').addEventListener('click',()=>{model=null;step1(f)});
+    f.querySelectorAll('[data-map]').forEach(s=>s.addEventListener('change',()=>{model.map[s.dataset.map]=s.value===''?null:Number(s.value);step2(f)}));
+    f.querySelector('#imp-upd').addEventListener('change',e=>{const b=f.querySelector('#impFoot [type=submit]');b.disabled=!(cnt('new')||(e.target.checked&&cnt('exists')));b.textContent=btnL(e.target.checked)});
+    function btnL(u){return cnt('new')?`Importar ${plural(cnt('new'),'lead novo','leads novos')}`:u&&cnt('exists')?'Completar cadastros':'Nada novo para importar'}
+  }
+}
+function doImport(f,model,fileName){
+  if(model.map.name==null){const s=f.querySelector('.errsum');s.hidden=false;s.textContent='Indique qual coluna tem o nome dos leads.';return}
+  const rows=evalRows(model),owner=val(f,'imp-owner'),upd=f.querySelector('#imp-upd').checked,mkDeal=f.querySelector('#imp-deal').checked;
+  const nw=rows.filter(r=>r.st==='new'),ex=upd?rows.filter(r=>r.st==='exists'):[];
+  if(!nw.length&&!ex.length){const s=f.querySelector('.errsum');s.hidden=false;s.textContent='Nada a importar: todos os leads já estão cadastrados. Marque “Completar dados dos já cadastrados” se quiser atualizá-los.';return}
+  const now=Date.now(),src='Importado de '+fileName+' em '+fmtDate(now),ids=new Set();let changed=0;
+  afterSave=mode==='shared'?()=>toast(`Importação salva na base da equipe: ${plural(nw.length,'lead','leads')} disponíveis para todos.`):null;
+  const ok=commit(()=>{
+    nw.forEach(r=>{const id=uid('c');ids.add(id);db.contacts.push({id,name:r.name,company:r.company,phone:r.phone,email:r.email,owner,spec:r.spec,channel:r.channel,cfm:r.cfm,bank:r.bank,notes:r.notes,source:src,createdAt:now});
+      if(mkDeal)db.deals.push({id:uid('d'),name:'Primeiro atendimento — '+r.name,contactId:id,value:null,owner,deadline:'',notes:r.notes||'',stage:'Entrada',createdAt:now,updatedAt:now,stageChangedAt:now,closedAt:null,lostReason:'',prevStage:'',log:[{at:now,text:'Negócio criado em Entrada (importação de leads)'}]})});
+    ex.forEach(r=>{const c=contactOf(r.exId);if(!c)return;let ch=false;['company','email','spec','channel','notes'].forEach(k=>{if(r[k]&&!c[k]){c[k]=r[k];ch=true}});if(r.phone&&!c.phone){c.phone=r.phone;ch=true}['cfm','bank'].forEach(k=>{if(r[k]==='sim'&&c[k]!=='sim'){c[k]='sim';ch=true}else if(r[k]&&!c[k]){c[k]=r[k];ch=true}});if(ch){changed++;ids.add(c.id)}});
+    Object.assign(prefs,{cq:'',cowner:'todos',cf:'todos',cchan:'todos'});savePrefs();window.__flashSet=ids;
+  },`${nw.length?plural(nw.length,'lead importado','leads importados'):'Nenhum lead novo'}${ex.length?` · ${changed?plural(changed,'cadastro completado','cadastros completados'):'os já cadastrados não tinham dados novos'}`:''}${mkDeal&&nw.length?` · ${plural(nw.length,'negócio criado','negócios criados')} em Entrada`:''}.`+(mode==='shared'&&nw.length>50?' Salvando na base da equipe; pode levar alguns instantes.':''));
+  afterSave=null;
+  if(ok){dlg.close();if(location.hash!=='#contatos')go('contatos')}
+}
 /* ---------- Equipe, comissão e desempenho ---------- */
 const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const monthLabel=m=>{const [y,mo]=m.split('-').map(Number);const t=new Date(y,mo-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
@@ -964,7 +1092,8 @@ function payForm(dealId){
       `Recebimento de ${BRL.format(amt)} registrado.`+(over?' Atenção: o total recebido passou do valor estimado do negócio.':''));if(ok)dlg.close()});
 }
 /* ---------- Formulários ---------- */
-function openDlg(html,onSubmit,onOpen){
+function openDlg(html,onSubmit,onOpen,wide){
+  dlg.classList.toggle('wide',!!wide);
   dlg.innerHTML=`<form id="dform" novalidate>${html}</form>`;const f=$('#dform');
   f.addEventListener('submit',e=>{e.preventDefault();onSubmit(f)});
   if(!dlg.open)dlg.showModal();onOpen&&onOpen(f);
@@ -1049,16 +1178,6 @@ function actForm(id,preset={}){
   f=>{const ds=f.querySelector('#a-deal'),cs=f.querySelector('#a-contact');ds.addEventListener('change',()=>{const d=dealOf(ds.value);if(d&&d.contactId)cs.value=d.contactId})});
 }
 
-function contactForm(id){
-  const c=id?contactOf(id):null,v=c||{name:'',company:'',phone:'',email:'',owner:ME};
-  openDlg(head(c?'Editar contato':'Novo contato')+fld('c-name','Nome',`<input id="c-name" value="${esc(v.name)}" autocomplete="off">`,null,true)+fld('c-company','Empresa',`<input id="c-company" value="${esc(v.company)}" autocomplete="off">`,'Deixe vazio para pessoa física.')+
-   `<div class="row2">${fld('c-phone','Telefone',`<input id="c-phone" type="tel" value="${esc(v.phone)}" placeholder="(11) 98765-4321">`,null)}${fld('c-email','E-mail',`<input id="c-email" type="email" value="${esc(v.email)}" placeholder="nome@empresa.com.br">`,null)}</div>`+fld('c-owner','Responsável',`<select id="c-owner">${userOpts(v.owner)}</select>`,null)+foot(c?'Salvar':'Criar contato'),
-  f=>{const e={},name=val(f,'c-name'),email=val(f,'c-email');if(!name)e['c-name']='Informe o nome do contato.';if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))e['c-email']='E-mail inválido. Ex.: nome@empresa.com.br';if(!showErrs(f,e))return;
-    const data={name,company:val(f,'c-company'),phone:val(f,'c-phone'),email,owner:val(f,'c-owner')},nid=c?c.id:uid('c');
-    const ok=commit(()=>{if(c)Object.assign(contactOf(c.id),data);else{db.contacts.push({id:nid,...data,createdAt:Date.now()});flashId=nid;prefs.cq='';prefs.cowner='todos';savePrefs()}},c?'Contato atualizado.':`Contato “${name}” criado.`,c?{}:{label:'Abrir',fn:()=>go('contato-'+nid)});
-    if(ok)dlg.close()});
-}
-
 function confirmDlg(title,body,ok,onOk,danger,extra=''){
   openDlg(head(esc(title))+`<p>${body}</p>${extra}<footer class="df"><button type="button" class="btn" data-act="close-dlg">Voltar</button><button class="btn ${danger?'danger':'primary'}" type="submit">${esc(ok)}</button></footer>`,f=>{if(onOk(f)!==false&&dlg.open)dlg.close()});
 }
@@ -1121,8 +1240,11 @@ document.addEventListener('click',e=>{
     case 'astatus':prefs.astatus=v;savePrefs();actResults();break;
     case 'clear-aq':prefs.aq='';savePrefs();render();break;
     case 'clear-afilters':Object.assign(prefs,{aq:'',astatus:'abertas',aowner:'todos',atype:'todos'});savePrefs();render();break;
-    case 'clear-cq':prefs.cq='';prefs.cowner='todos';savePrefs();render();break;
+    case 'clear-cq':prefs.cq='';prefs.cowner='todos';prefs.cf='todos';prefs.cchan='todos';savePrefs();render();break;
     case 'close-dlg':dlg.close();break;
+    case 'import-leads':if(state==='ready')importDialog();break;
+    case 'cfilter':prefs.cf=v;savePrefs();contactResults();break;
+    case 'conf':{const f=el.dataset.f;commit(()=>{contactOf(id)[f]=v},v==='sim'?(f==='cfm'?'Cadastro no CFM confirmado.':'Cadastro bancário confirmado.'):'Confirmação desfeita.');break}
     case 'open-seller':go('vendedor-'+enc(id));break;
     case 'add-seller':if(!isAdmin)break;addSellerForm();break;
     case 'edit-seller':sellerForm(id);break;
@@ -1140,7 +1262,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][tabindex]')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='dq'){prefs.q=t.value;savePrefs();dealResults()}else if(t.id==='aq'){prefs.aq=t.value;savePrefs();actResults()}else if(t.id==='cq'){prefs.cq=t.value;savePrefs();contactResults()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='tmonth'){if(t.value){teamMonth=t.value;render()}}else if(t.id==='downer'){prefs.owner=t.value;savePrefs();dealResults()}else if(t.id==='dattn'){prefs.attn=t.checked;savePrefs();dealResults()}else if(t.id==='aowner'){prefs.aowner=t.value;savePrefs();actResults()}else if(t.id==='atype'){prefs.atype=t.value;savePrefs();actResults()}else if(t.id==='cowner'){prefs.cowner=t.value;savePrefs();contactResults()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='tmonth'){if(t.value){teamMonth=t.value;render()}}else if(t.id==='downer'){prefs.owner=t.value;savePrefs();dealResults()}else if(t.id==='dattn'){prefs.attn=t.checked;savePrefs();dealResults()}else if(t.id==='aowner'){prefs.aowner=t.value;savePrefs();actResults()}else if(t.id==='atype'){prefs.atype=t.value;savePrefs();actResults()}else if(t.id==='cchan'){prefs.cchan=t.value;savePrefs();contactResults()}else if(t.id==='cowner'){prefs.cowner=t.value;savePrefs();contactResults()}});
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.card[draggable]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move';document.body.classList.add('dragging');c.classList.add('ghost')});
 document.addEventListener('dragend',()=>{document.body.classList.remove('dragging');document.querySelectorAll('.ghost,.over').forEach(x=>x.classList.remove('ghost','over'))});
 document.addEventListener('dragover',e=>{const z=e.target.closest?.('[data-drop]');if(!z)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
