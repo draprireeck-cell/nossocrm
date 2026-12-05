@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand small,.me small{display:block;font-size:13px;color:#b9b2ab}
 .mark{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f1d3cc,#b98479 60%,#7d4f49);box-shadow:inset 0 0 0 5px #18181a,0 0 0 1px #b98479}
 nav{display:flex;gap:4px;overflow-x:auto;flex:1}
-nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#d8d2cb;font-weight:500;min-height:44px;display:flex;align-items:center;gap:8px}
+nav a{flex:none;padding:10px 12px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#d8d2cb;font-weight:500;min-height:44px;display:flex;align-items:center;gap:8px}
 nav a:hover{background:#2a2a2d;color:#fff}
 nav a[aria-current=page]{background:#f3efea;color:#18181a}
 .cnt{background:#e9a59c;color:#18181a;font-size:12px;font-weight:700;border-radius:999px;padding:1px 7px}
@@ -284,6 +284,17 @@ dialog.wide{width:min(940px,calc(100vw - 24px))}
 .distlist .chk:last-child{border-bottom:0}
 .journey{list-style:none;margin:0;padding:0}
 .fwdtd select{min-height:38px;font-size:14px;padding:0 8px;max-width:190px}
+.subnav{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.subnav a{padding:10px 14px;text-decoration:none;color:var(--soft);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;display:inline-flex;align-items:center}
+.subnav a[aria-current=page]{color:var(--ink);border-color:var(--rose)}
+.rolespick{border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;margin:4px 0 12px;display:flex;flex-wrap:wrap;gap:4px 18px}.rolespick legend{font-weight:600;font-size:14px;padding:0 4px}
+.matrix{width:100%;border-collapse:collapse}.matrix td,.matrix th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}.matrix .c{text-align:center;width:110px}.matrix input{width:20px;height:20px}
+.stlist{list-style:none;margin:0;padding:0}.stlist li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.stlist li>div{flex:1 1 auto;min-width:0}.stlist .n{width:30px;height:30px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:700;flex:none}.stlist li.off{opacity:.6}.stlist .t{font-weight:600}.stlist .meta{color:var(--soft);font-size:14px}.stlist .ops{display:flex;gap:6px;flex-wrap:wrap}
+.msctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.msctl input[type=date]{min-height:38px;font-size:15px}.msctl .inst{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}.msctl .inst input{width:76px;min-height:38px;border:1px solid var(--line2);border-radius:10px;padding:0 8px;font-size:15px;background:var(--panel)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}.mcard h3{font-size:16px;margin-bottom:2px}.mcard .btn{align-self:flex-start}
+.mthumb{width:100%;height:120px;object-fit:cover;border-radius:8px;background:var(--chip)}.ph-doc{display:grid;place-items:center;font-weight:700;letter-spacing:.04em;color:var(--rose);font-size:20px;background:var(--rosebg)}
+body[data-role=vendedor] label:has(#downer),body[data-role=vendedor] label:has(#aowner),body[data-role=vendedor] label:has(#cowner),body[data-role=vendedor] .scopes{display:none}
 .journey li{display:flex;gap:12px;position:relative;padding-bottom:14px}.journey li>div{flex:1 1 auto;min-width:0}.journey .jdot{flex:none}
 .journey li:not(:last-child)::before{content:"";position:absolute;left:8px;top:18px;bottom:-2px;width:2px;background:var(--line)}
 .journey .jdot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);margin-top:2px}
@@ -385,6 +396,7 @@ dialog.wide{width:min(940px,calc(100vw - 24px))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:980px){.ovgrid,.dgrid{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(var(--n,4),minmax(250px,82%));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.col{scroll-snap-align:start}}
 @media (max-width:760px),(pointer:coarse){.mv{display:inline-flex}.card{cursor:pointer}}
+@media (max-width:1320px){.topin{flex-wrap:wrap;row-gap:0}.me{margin-left:auto}nav{order:3;flex-basis:100%;padding-bottom:6px}}
 @media (max-width:700px){.topin{gap:8px}.me span:last-child{display:none}.brand{flex:1}nav{order:3;flex-basis:100%}.step{grid-template-columns:minmax(0,1fr)}.step .sops{grid-column:1}.act{grid-template-columns:70px minmax(0,1fr)}.act .ops{grid-column:1/-1;justify-content:flex-start}.histbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.histtoggle{grid-column:1/-1}.histbody{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:96px minmax(0,1fr)}.prow span:last-child{grid-column:1/-1}}
 @media (max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 4px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 10px;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;text-align:left;flex:none}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{display:none}.stack td.num{white-space:normal}}
 </style>
@@ -392,8 +404,8 @@ dialog.wide{width:min(940px,calc(100vw - 24px))}
 <body>
 <header class="top"><div class="topin">
   <a class="brand" href="#visao-geral"><span class="mark" aria-hidden="true"></span><span><b>Carteira</b><small>Vértice Climatização</small></span></a>
-  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos e leads</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a></nav>
-  <div class="me"><span class="av" aria-hidden="true" id="meAv">MA</span><span><span id="meName">Marina Alves</span><small>Vendas · você</small></span></div>
+  <nav aria-label="Áreas"><a href="#visao-geral" data-r="visao-geral">Visão geral</a><a href="#negocios" data-r="negocios">Negócios</a><a href="#contatos" data-r="contatos">Contatos e leads</a><a href="#atividades" data-r="atividades">Atividades <span id="lateCount" class="cnt" hidden></span></a><a href="#equipe" data-r="equipe" id="navTeam">Equipe</a><a href="#materiais" data-r="materiais">Materiais</a><a href="#configuracao" data-r="configuracao">Configuração</a></nav>
+  <div class="me"><span class="av" aria-hidden="true" id="meAv">MA</span><span><span id="meName">Marina Alves</span><small id="meRole">Gestor · você</small></span></div>
 </div></header>
 <main id="main" class="wrap"><p class="muted">Carregando sua carteira…</p></main>
 <footer class="foot wrap">
@@ -405,6 +417,7 @@ dialog.wide{width:min(940px,calc(100vw - 24px))}
       <button class="btn sm" data-act="sim-error">Simular erro ao carregar</button>
       <button class="btn sm" data-act="sim-offline" id="simOff">Simular salvamento indisponível</button>
     </div>
+    <div class="ops" id="viewAsBox" style="margin-top:8px"><span class="muted" style="align-self:center">Visualizar como:</span><button class="btn sm" data-act="view-as" data-v="gestor">Gestor</button><button class="btn sm" data-act="view-as" data-v="vendedor">Vendedor</button><button class="btn sm" data-act="view-as" data-v="secretaria">Secretária</button></div>
   </details>
 </footer>
 <div id="toasts" aria-live="polite"></div>
@@ -419,9 +432,9 @@ const STATUS=['Pendente','Em andamento','Concluída','Cancelada'];
 const PRIO=['Alta','Média','Baixa'];
 const SAMPLE=[{id:'u1',name:'Marina Alves'},{id:'u2',name:'Rafael Costa'},{id:'u3',name:'Juliana Prado'},{id:'u4',name:'Bruno Teixeira'}];
 let USERS=SAMPLE.slice(),ME='u1';
-const COLLS=['deals','contacts','activities','team','comp'];
+const COLLS=['deals','contacts','activities','team','comp','products','materials','roles','cfg'];
 let isAdmin=true,psCache={},teamMonth='',afterSave=null;
-let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote={deals:[],contacts:[],activities:[],team:[],comp:[]};
+let mode='local',sdb=null,suser=null,readOnly=false,isOwnerV=true,unsubs=[],chain=Promise.resolve(),remote=Object.fromEntries(COLLS.map(c=>[c,[]]));
 const LOST=['Preço acima do orçamento','Escolheu concorrente','Projeto adiado ou cancelado','Sem retorno do cliente','Fora do escopo técnico','Outro motivo'];
 const $=s=>document.querySelector(s);
 const dlg=$('#dlg');
@@ -514,7 +527,8 @@ function seed(){
   const team=SAMPLE.map((u,i)=>({id:u.id,name:u.name,sample:true,cargo:cargos[i],phone:'',active:true,joinedAt:ago(200)}));
   const comp=SAMPLE.map((u,i)=>({id:u.id,rates:[{from:dd(-200),pct:pcts[i]}],paid:{}}));
   if(ME!=='u1'){[deals,contacts,activities].forEach(l=>l.forEach(x=>{if(x.owner==='u1')x.owner=ME}));if(ME){team[0]={id:ME,cargo:cargos[0],phone:'',active:true,joinedAt:now};comp[0].id=ME}else{team.shift();comp.shift()}}
-  return {deals,contacts,activities,team,comp};
+  const products=[{id:'pr1',name:'Contrato de manutenção anual',price:18000,desc:'Visitas preventivas mensais, atendimento corretivo em até 24 h e relatório técnico.',active:true,roles:RK,createdAt:ago(60)},{id:'pr2',name:'Projeto de climatização',price:45000,desc:'Levantamento técnico, projeto executivo e instalação.',active:true,roles:RK,createdAt:ago(60)},{id:'pr3',name:'Diagnóstico técnico',price:2500,desc:'Visita, medições e laudo com recomendações.',active:true,roles:['gestor','vendedor'],createdAt:ago(30)}];
+  return {deals,contacts,activities,team,comp,products,materials:[],roles:[],cfg:[]};
 }
 
 const dealOf=id=>db.deals.find(d=>d.id===id);
@@ -583,11 +597,11 @@ async function connect(){
   if(!window.claude||typeof window.claude.use!=='function')return false;
   let d=null,u=null;try{[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){return false}
   if(!d)return false;sdb=d;suser=u;mode='shared';
-  const q=async f=>{try{return await f()}catch(e){return null}};ME=(await q(()=>u.id()))||'';isOwnerV=(await q(()=>u.isOwner()))??false;isAdmin=(await q(()=>u.canEdit()))??false;readOnly=(await q(()=>u.can('data.write')))===false;
-  loadPrefs();return true;
+  const q=async f=>{try{return await f()}catch(e){return null}};ME=(await q(()=>u.id()))||'';isOwnerV=(await q(()=>u.isOwner()))??false;canEditArt=(await q(()=>u.canEdit()))??false;isAdmin=canEditArt;readOnly=(await q(()=>u.can('data.write')))===false;
+  loadPrefs();window.claude.use('assets').then(a=>{assetsNS=a||null;if(state==='ready')softRender()}).catch(()=>{});return true;
 }
 function subscribe(){
-  unsubs.forEach(f=>f());unsubs=[];db={deals:[],contacts:[],activities:[],team:[],comp:[]};
+  unsubs.forEach(f=>f());unsubs=[];db=Object.fromEntries(COLLS.map(c=>[c,[]]));
   const got=new Set();const timer=setTimeout(()=>{if(state==='loading'){state='slow';render()}},10000);
   COLLS.forEach(c=>{
     unsubs.push(sdb.collection(c).onSnapshot(snap=>{
@@ -601,8 +615,8 @@ function subscribe(){
     },err=>{clearTimeout(timer);unsubs.forEach(f=>f());unsubs=[];state='error';render()}));
   });
 }
-function seedShared(){const before=clone(db),x=seed();db={deals:x.deals,contacts:x.contacts,activities:x.activities,team:before.team.filter(t=>!x.team.some(y=>y.id===t.id)&&!t.sample).concat(x.team),comp:before.comp.filter(c=>!x.comp.some(y=>y.id===c.id)).concat(x.comp)};pushDiff(before)}
-function wipeData(){db.deals=[];db.contacts=[];db.activities=[];db.team=db.team.filter(t=>!t.sample);db.comp=db.comp.filter(c=>db.team.some(t=>t.id===c.id))}
+function seedShared(){const before=clone(db),x=seed();db={deals:x.deals,contacts:x.contacts,activities:x.activities,team:before.team.filter(t=>!x.team.some(y=>y.id===t.id)&&!t.sample).concat(x.team),comp:before.comp.filter(c=>!x.comp.some(y=>y.id===c.id)).concat(x.comp),products:x.products,materials:before.materials,roles:before.roles,cfg:before.cfg};pushDiff(before)}
+function wipeData(){db.products=[];db.deals=[];db.contacts=[];db.activities=[];db.team=db.team.filter(t=>!t.sample);db.comp=db.comp.filter(c=>db.team.some(t=>t.id===c.id))}
 function wipeShared(){const before=clone(db);wipeData();pushDiff(before)}
 
 function toast(msg,o={}){
@@ -622,12 +636,13 @@ const go=r=>{if(location.hash.slice(1)===r)render();else location.hash=r};
 
 async function boot(){
   state='loading';render();
+  if(window.claude&&typeof window.claude.use==='function'&&!dlNS)window.claude.use('downloads').then(x=>{dlNS=x||null}).catch(()=>{});
   if(mode==='shared'||await connect()){if(sim.error){state='error';render();return}subscribe();return}
   setTimeout(()=>{
     try{
       if(sim.error)throw new Error('simulado');
       let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false}
-      if(raw){const p=JSON.parse(raw);if(!p||!Array.isArray(p.deals)||!Array.isArray(p.contacts)||!Array.isArray(p.activities))throw new Error('formato');if(!Array.isArray(p.team)||!Array.isArray(p.comp)){const x=seed();p.team=p.team||x.team;p.comp=p.comp||x.comp}db=p}
+      if(raw){const p=JSON.parse(raw);if(!p||!Array.isArray(p.deals)||!Array.isArray(p.contacts)||!Array.isArray(p.activities))throw new Error('formato');if(!Array.isArray(p.team)||!Array.isArray(p.comp)){const x=seed();p.team=p.team||x.team;p.comp=p.comp||x.comp}['products','materials','roles','cfg'].forEach(c=>{if(!Array.isArray(p[c]))p[c]=c==='products'?seed().products:[]});db=p}
       else{db=seed();try{if(storageOK)localStorage.setItem(KEY,JSON.stringify(db))}catch(e){storageOK=false}}
       state='ready';
     }catch(e){state='error'}
@@ -636,24 +651,26 @@ async function boot(){
 }
 
 function render(){
-  if(db)buildUsersSync();
-  const r=route(),base=r.startsWith('negocio-')?'negocios':r.startsWith('contato-')?'contatos':r.startsWith('vendedor-')?'equipe':r;
-  $('#navTeam').textContent=isAdmin?'Equipe':'Minha área';
+  if(db){applyRole();buildUsersSync()}
+  const r=route(),base=r.startsWith('config-')?'configuracao':r.startsWith('negocio-')?'negocios':r.startsWith('contato-')?'contatos':r.startsWith('vendedor-')?'equipe':r;
+  if(db)navAccess();
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.r===base?'page':'false'));
   $('#simOff').textContent=sim.offline?'Restabelecer salvamento':'Simular salvamento indisponível';
   const lc=$('#lateCount'),n=state==='ready'?db.activities.filter(a=>isLate(a)&&a.owner===ME).length:0;lc.hidden=!n;lc.textContent=n;lc.setAttribute('aria-label',n+' atrasadas');
   const meN=USERS.find(u=>u.id===ME)?.name||'Visitante';$('#meName').textContent=meN;$('#meAv').textContent=meN.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
   $('#modeNote').textContent=mode==='shared'?'Base compartilhada da equipe: o que cada pessoa cria ou altera aparece para todos com acesso a esta página, em tempo real. Para incluir alguém, compartilhe a página como Colaborador; a pessoa passa a aparecer como responsável ao abri-la pela primeira vez.':'Dados fictícios de uma empresa de climatização corporativa. Tudo o que você cria fica salvo neste navegador.';
-  document.querySelectorAll('[data-act=reset-seed],[data-act=wipe]').forEach(b=>b.hidden=mode==='shared'&&!isOwnerV);
+  document.querySelectorAll('[data-act=reset-seed],[data-act=wipe]').forEach(b=>b.hidden=mode==='shared'&&!isOwnerV);$('#viewAsBox').hidden=mode==='shared';
   const m=$('#main');
   if(state==='slow'){m.innerHTML=`<section class="state" role="status"><h2>A base da equipe está demorando a responder</h2><p>Seus dados continuam guardados. Assim que a conexão responder, a carteira aparece aqui sozinha; não é preciso recarregar.</p><p>Se continuar assim, verifique sua conexão com a internet.</p></section>`;return}
   if(state==='loading'){m.innerHTML=`<div aria-busy="true" role="status"><p class="muted">Carregando ${base==='visao-geral'?'sua visão geral':base==='negocios'?'seus negócios':base}… Isso leva só um instante.</p><div class="sk h"></div><div class="sk"></div><div class="sk b"></div><div class="sk b"></div></div>`;return}
   if(state==='error'){m.innerHTML=`<section class="state err" role="alert"><h2>Não foi possível carregar seus dados</h2><p>${mode==='shared'?'A base compartilhada da equipe não respondeu ou seu acesso a esta página mudou.':'Os dados salvos neste navegador não puderam ser lidos.'} Nada foi apagado.</p><p>O que fazer: tente carregar de novo. ${mode==='shared'?'Se o erro continuar, confirme com a responsável pela página se você ainda tem acesso.':'Se o erro continuar, restaure os dados de exemplo (isso substitui o que estava salvo aqui).'}</p><div class="ops"><button class="btn primary" data-act="retry">Tentar novamente</button>${mode==='shared'?'':'<button class="btn" data-act="reset-seed">Restaurar dados de exemplo</button>'}</div></section>`;return}
   let h;
-  if(r==='negocios')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='atividades')h=vActs();else if(r==='equipe')h=vTeam();else if(r.startsWith('vendedor-'))h=vSeller(dec(r.slice(9)));else h=vOverview();
+  if(!routeOK(r)){const f=firstRoute();if(r==='visao-geral'&&f&&f!=='visao-geral'){history.replaceState(null,'','#'+f);curRoute=f;return render()}h=noAccess()}
+  else if(r==='materiais')h=vMaterials();else if(r==='configuracao'||r.startsWith('config-'))h=vConfig(r.slice(7));
+  else if(r==='negocios')h=vDeals();else if(r.startsWith('negocio-'))h=vDeal(r.slice(8));else if(r==='contatos')h=vContacts();else if(r.startsWith('contato-'))h=vContact(r.slice(8));else if(r==='atividades')h=vActs();else if(r==='equipe')h=vTeam();else if(r.startsWith('vendedor-'))h=vSeller(dec(r.slice(9)));else h=vOverview();
   const ban=(sim.offline?`<div class="banner" role="status"><span><b>Salvamento temporariamente indisponível.</b> Você pode consultar tudo, mas criar, alterar ou excluir vai falhar sem mudar nada.</span><button class="btn sm" data-act="sim-offline">Restabelecer</button></div>`:'')+(readOnly?`<div class="banner info">Você está com acesso só de leitura: pode consultar tudo, mas não criar nem alterar. Para editar, peça à responsável pela página o acesso de Colaborador.</div>`:'')+(mode==='shared'&&!ME?`<div class="banner info">Entre na sua conta para aparecer como responsável nas atividades e negócios.</div>`:'')+(storageOK||mode==='shared'?'':`<div class="banner info">Este navegador não permite guardar dados. Suas alterações valem até você recarregar a página.</div>`);
-  m.innerHTML=ban+h;
-  if(r==='negocios')dealResults();if(r==='atividades')actResults();if(r==='contatos')contactResults();
+  m.innerHTML=previewBanner()+ban+h;
+  if(routeOK(r)){if(r==='negocios')dealResults();if(r==='atividades')actResults();if(r==='contatos')contactResults();}
 }
 
 /* ---------- Visão geral ---------- */
@@ -800,11 +817,11 @@ function vDeal(id){
   const n=open[0],at=attention(d),i=OPEN.indexOf(d.stage),closed=i<0,prev=OPEN[i-1],next=OPEN[i+1];
   const backL={'visao-geral':'Visão geral',negocios:'Negócios',contatos:'Contatos',atividades:'Atividades',equipe:'Equipe'}[backTo]||'Negócios';
   return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a>
-  <div class="dhead"><div><p class="crumb">Negócios / ${esc(d.stage)}</p><h1>${esc(d.name)}</h1><p class="co">${c?`<a href="#contato-${c.id}">${esc(c.company||c.name)}</a> · ${esc(c.name)}`:'Sem contato vinculado'} · ${esc(money(d.value))}</p></div><div class="acts"><button class="btn" data-act="edit-deal" data-id="${d.id}">Editar dados</button><button class="btn" data-act="del-deal" data-id="${d.id}">Excluir</button></div></div>
+  <div class="dhead"><div><p class="crumb">Negócios / ${esc(d.stage)}</p><h1>${esc(d.name)}</h1><p class="co">${c?`<a href="#contato-${c.id}">${esc(c.company||c.name)}</a> · ${esc(c.name)}`:'Sem contato vinculado'} · ${esc(money(d.value))}${prodOf(d.productId)?' · '+esc(prodOf(d.productId).name):''}</p></div><div class="acts"><button class="btn" data-act="edit-deal" data-id="${d.id}">Editar dados</button><button class="btn" data-act="del-deal" data-id="${d.id}">Excluir</button></div></div>
   ${closed?`<div class="closed"><span><span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span> em ${fmtDate(d.closedAt)}${d.lostReason?' · Motivo: '+esc(d.lostReason):''}. O negócio continua disponível no histórico.</span><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${esc(d.prevStage||'Negociação')}">Reabrir em ${esc(d.prevStage||'Negociação')}</button></div>`:
   `<ol class="stepper" aria-label="Estágio">${OPEN.map((s,k)=>`<li class="${k<i?'past':k===i?'cur':''}"><button data-act="set-stage" data-id="${d.id}" data-v="${s}" ${k===i?'aria-current="step"':''}>${s}</button></li>`).join('')}</ol>
   <div class="stagebtns">${prev?`<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="${prev}">← Voltar para ${prev}</button>`:''}${next?`<button class="btn sm primary" data-act="set-stage" data-id="${d.id}" data-v="${next}">Avançar para ${next} →</button>`:''}<button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Ganho">Marcar como ganho</button><button class="btn sm" data-act="set-stage" data-id="${d.id}" data-v="Perdido">Marcar como perdido</button><span class="muted" style="font-size:14px;align-self:center">No estágio há ${plural(daysSince(d.stageChangedAt),'dia','dias')}</span></div>`}
-  ${d.stage==='Ganho'?paysPanel(d):''}
+  ${statusPanel(d)}${d.stage==='Ganho'||paysOf(d).length?paysPanel(d):''}
   ${at.length?`<section class="attnbox" aria-labelledby="atT"><h2 id="atT">Por que este negócio precisa de atenção</h2><ul>${at.map(r=>`<li><span class="r"><b>${esc(r.label)}.</b> ${esc(r.detail)}</span>${r.k==='late'?`<span class="sops"><button class="btn sm primary" data-act="done-act" data-id="${r.actId}">Concluir</button><button class="btn sm" data-act="edit-act" data-id="${r.actId}">Reagendar</button></span>`:`<button class="btn sm primary" data-act="new-act" data-deal="${d.id}" data-type="${r.type}" data-title="${esc(r.title)}">${esc(r.action)}</button>`}</li>`).join('')}</ul></section>`:''}
   <div class="dgrid"><section class="panel" aria-labelledby="acT"><div class="ph"><h2 id="acT">Atividades</h2><button class="btn sm primary" data-act="new-act" data-deal="${d.id}">+ Nova atividade</button></div>
    <div class="nextbox"><p class="lbl">Próxima atividade</p>${n?`<p><b>${esc(TYPES[n.type])}: ${esc(n.title)}</b></p><p class="${isLate(n)?'late-t':'muted'}" style="font-size:14px">${esc(fmtDue(n.due))}${isLate(n)?' · '+esc(lateLabel(n).toLowerCase()):''} · ${esc(uname(n.owner))}</p>`:`<p class="muted">${closed?'Negócio encerrado.':'Nenhuma atividade agendada. Defina o próximo passo para o negócio não esfriar.'}</p>`}</div>
@@ -890,7 +907,7 @@ function vContact(id){
   return `<a class="back" href="#${esc(backTo)}">← Voltar para ${backL}</a><div class="dhead"><div><p class="crumb">Contatos e leads${ds.length?'':' · lead sem negócio'}</p><h1>${esc(c.name)}</h1><p class="co">${esc([c.spec,c.company].filter(Boolean).join(' · ')||'Sem especialidade informada')} · Responsável: ${esc(uname(c.owner))}</p></div><div class="acts"><button class="btn" data-act="edit-contact" data-id="${c.id}">Editar</button><button class="btn" data-act="del-contact" data-id="${c.id}">Excluir</button></div></div>
   <div class="dgrid"><div>${journeyPanel(c)}<section class="panel" style="margin-bottom:20px"><div class="ph"><h2>Negócios relacionados (${ds.length})</h2><button class="btn sm ${ds.length?'':'primary'}" data-act="new-deal" data-contact="${c.id}">+ Novo negócio</button></div>${ds.length?`<ul class="alist">${ds.map(d=>{const at=attention(d);return `<li class="act" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="t"><a href="#negocio-${d.id}">${esc(d.name)}</a></p><p class="meta">${OPEN.includes(d.stage)?esc(d.stage):`<span class="tag ${d.stage==='Ganho'?'won':'lost'}">${d.stage}</span>`} · ${esc(money(d.value))} · ${esc(ushort(d.owner))} ${at.map(r=>`<span class="seal ${r.k==='late'?'late':''}">${esc(r.short)}</span>`).join(' ')}</p></div><div class="ops"><button class="btn sm" data-act="open-deal" data-id="${d.id}">Abrir</button></div></li>`}).join('')}</ul>`:'<p class="muted">Este lead ainda não tem negócio. Quando houver interesse concreto, crie um negócio para acompanhar no funil.</p>'}</section>
   <section class="panel"><div class="ph"><h2>Histórico de atividades</h2><button class="btn sm primary" data-act="new-act" data-contact="${c.id}">+ Nova atividade</button></div>${open.length||closed.length?`<ul class="alist">${open.concat(closed).map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade registrada com este lead.</p>'}</section></div>
-  <aside class="panel"><h2 style="margin-bottom:14px">Dados do lead</h2><dl><dt>Especialidade / profissão</dt><dd>${esc(c.spec||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>Primeiro contato</dt><dd>${esc(c.channel||'—')}</dd>${confRow('cfm','Cadastro no CFM')}${confRow('bank','Cadastro bancário')}<dt>Empresa / clínica</dt><dd>${esc(c.company||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Vendedor</dt><dd>${isAssigned(c)?`${esc(uname(c.owner))} <span class="sub">· encaminhado em ${dBR(assignedDate(c))}, definitivo</span>`:isAdmin?`<button class="btn sm primary" data-act="fwd" data-id="${c.id}">Escolher vendedor</button>`:'<span class="seal">Aguardando gestão</span>'}</dd><dt>Cadastrado em</dt><dd>${c.createdAt?fmtDate(c.createdAt):'—'}${c.source?` <span class="sub">· ${esc(c.source)}</span>`:''}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl>
+  <aside class="panel"><h2 style="margin-bottom:14px">Dados do lead</h2><dl><dt>Especialidade / profissão</dt><dd>${esc(c.spec||'—')}</dd><dt>Telefone</dt><dd>${esc(c.phone||'—')}</dd><dt>Primeiro contato</dt><dd>${esc(c.channel||'—')}</dd>${confRow('cfm','Cadastro no CFM')}${confRow('bank','Cadastro bancário')}<dt>Empresa / clínica</dt><dd>${esc(c.company||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Vendedor</dt><dd>${isAssigned(c)?`${esc(uname(c.owner))} <span class="sub">· encaminhado em ${dBR(assignedDate(c))}, definitivo</span>`:canFwd()?`<button class="btn sm primary" data-act="fwd" data-id="${c.id}">Escolher vendedor</button>`:'<span class="seal">Aguardando gestão</span>'}</dd><dt>Cadastrado em</dt><dd>${c.createdAt?fmtDate(c.createdAt):'—'}${c.source?` <span class="sub">· ${esc(c.source)}</span>`:''}</dd><dt>Em aberto</dt><dd>${esc(moneyShort(sum(ds.filter(d=>OPEN.includes(d.stage)).map(d=>d.value||0))))}</dd></dl>
   <div class="notes"><p class="sub" style="margin-bottom:4px">Observações</p>${c.notes?esc(c.notes):'<span class="muted">Sem observações. Use “Editar” para registrar informações adicionais.</span>'}</div></aside></div>`;
 }
 function contactForm(id){
@@ -902,7 +919,7 @@ function contactForm(id){
    `<div class="row2">${fld('c-spec','Especialidade médica / profissão',`<input id="c-spec" value="${esc(v.spec||'')}" placeholder="Ex.: Dermatologia, Enfermeira" autocomplete="off">`,null)}${fld('c-channel','Como foi o primeiro contato',`<select id="c-channel">${chOpts}</select>`,null)}</div>`+
    `<div class="row2">${fld('c-cfm','Cadastro no CFM',confSel('c-cfm',v.cfm),null)}${fld('c-bank','Cadastro bancário',confSel('c-bank',v.bank),null)}</div>`+
    `<div class="row2">${fld('c-company','Empresa / clínica',`<input id="c-company" value="${esc(v.company||'')}" autocomplete="off">`,null)}${fld('c-email','E-mail',`<input id="c-email" type="email" value="${esc(v.email||'')}" placeholder="nome@clinica.com.br">`,null)}</div>`+
-   (c&&isAssigned(c)?`<input type="hidden" id="c-owner" value=""><p class="note-in" style="margin-bottom:12px">Vendedor: <b>${esc(uname(c.owner))}</b> · encaminhado em ${dBR(assignedDate(c))}. O encaminhamento é definitivo.</p>`:isAdmin?fld('c-owner','Encaminhar para vendedor',`<select id="c-owner"><option value="">Decidir depois (fica aguardando vendedor)</option>${sellerOptsHTML('')}</select>`,'Depois de encaminhado, o lead não pode ser enviado para outro vendedor.'):`<input type="hidden" id="c-owner" value="${esc(ME||'')}"><p class="note-in" style="margin-bottom:12px">Este lead fica com você.</p>`)+
+   (c&&isAssigned(c)?`<input type="hidden" id="c-owner" value=""><p class="note-in" style="margin-bottom:12px">Vendedor: <b>${esc(uname(c.owner))}</b> · encaminhado em ${dBR(assignedDate(c))}. O encaminhamento é definitivo.</p>`:canFwd()?fld('c-owner','Encaminhar para vendedor',`<select id="c-owner"><option value="">Decidir depois (fica aguardando vendedor)</option>${sellerOptsHTML('')}</select>`,'Depois de encaminhado, o lead não pode ser enviado para outro vendedor.'):`<input type="hidden" id="c-owner" value="${esc(ME||'')}"><p class="note-in" style="margin-bottom:12px">Este lead fica com você.</p>`)+
    fld('c-notes','Observações',`<textarea id="c-notes" rows="4" placeholder="Informações adicionais: interesse, melhor horário para contato, indicação de quem…">${esc(v.notes||'')}</textarea>`,null)+foot(c?'Salvar':'Cadastrar lead'),
   f=>{const e={},name=val(f,'c-name'),email=val(f,'c-email'),pd=phoneDigits(val(f,'c-phone'));if(!name)e['c-name']='Informe o nome do lead.';if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))e['c-email']='E-mail inválido. Ex.: nome@clinica.com.br';
     const dup=pd.length>=8&&db.contacts.find(x=>x.id!==c?.id&&phoneDigits(x.phone)===pd);if(dup)e['c-phone']=`Este telefone já está cadastrado para ${dup.name}.`;if(!showErrs(f,e))return;
@@ -972,7 +989,7 @@ function importDialog(){
     <div class="impsum"><span><b>${cnt('new')}</b> novos</span><span><b>${cnt('exists')}</b> já cadastrados</span><span><b>${cnt('dupfile')}</b> repetidos na planilha</span><span class="${cnt('skip')?'late-t':''}"><b>${cnt('skip')}</b> sem nome</span></div>
     <div class="tablewrap impprev"><table class="stack"><thead><tr><th>Nome</th><th>Telefone</th><th>Especialidade</th><th>1º contato</th><th>CFM</th><th>Bancário</th><th>Situação</th></tr></thead><tbody>${rows.slice(0,8).map(r=>`<tr style="cursor:default"><td>${esc(r.name||'—')}${r.notes?`<div class="sub">${esc(r.notes.slice(0,60))}</div>`:''}</td><td data-l="Telefone" class="nowrap">${esc(r.phone||'—')}</td><td data-l="Especialidade">${esc(r.spec||'—')}</td><td data-l="1º contato">${esc(r.channel||'—')}</td><td data-l="CFM">${confTag(r.cfm)}</td><td data-l="Bancário">${confTag(r.bank)}</td><td data-l="Situação"><span class="${ST_LBL[r.st][1]?'seal '+ST_LBL[r.st][1]:'tag'}">${ST_LBL[r.st][0]}${r.st==='exists'?': '+esc(r.exName):''}</span></td></tr>`).join('')}</tbody></table></div>${rows.length>8?`<p class="hint">Mostrando 8 de ${rows.length} linhas.</p>`:''}
     <h3 style="font-size:15px;margin-top:8px">3. Opções</h3>
-    <div class="row2">${isAdmin?fld('imp-owner','Encaminhar os novos leads para',`<select id="imp-owner"><option value="">Ninguém agora: escolher lead a lead</option>${sellerOptsHTML('')}</select>`,'Se escolher um vendedor, todos os novos vão para ele de forma definitiva.'):`<input type="hidden" id="imp-owner" value="${esc(ME||'')}"><p class="note-in">Os novos leads ficam com você.</p>`}<div class="fld" style="justify-content:flex-end;gap:2px"><label class="chk"><input type="checkbox" id="imp-upd"> Completar dados dos já cadastrados</label><label class="chk"><input type="checkbox" id="imp-deal"> Criar um negócio em Entrada para cada lead novo</label></div></div>
+    <div class="row2">${canFwd()?fld('imp-owner','Encaminhar os novos leads para',`<select id="imp-owner"><option value="">Ninguém agora: escolher lead a lead</option>${sellerOptsHTML('')}</select>`,'Se escolher um vendedor, todos os novos vão para ele de forma definitiva.'):`<input type="hidden" id="imp-owner" value="${esc(ME||'')}"><p class="note-in">Os novos leads ficam com você.</p>`}<div class="fld" style="justify-content:flex-end;gap:2px"><label class="chk"><input type="checkbox" id="imp-upd"> Completar dados dos já cadastrados</label><label class="chk"><input type="checkbox" id="imp-deal"> Criar um negócio em Entrada para cada lead novo</label></div></div>
     <p class="hint">“Completar” só preenche campos vazios e marca CFM/bancário como confirmados quando a planilha disser “sim”; nada é apagado.</p>`;
     f.querySelector('#impFoot').innerHTML=`<button type="button" class="btn" id="impBack">Trocar arquivo</button><button class="btn primary" type="submit" ${cnt('new')?'':'disabled'}>${btnL(false)}</button>`;
     f.querySelector('#impBack').addEventListener('click',()=>{model=null;step1(f)});
@@ -1011,7 +1028,8 @@ function leadInfo(c){
   else if(doneA.length)st={k:'cont',l:'Em contato',at:doneA[doneA.length-1].doneAt};
   else st={k:'novo',l:'A contatar',at:recv};
   const waiting=st.k==='novo'&&recv?Math.floor((Date.now()-recv)/864e5):0;
-  return {ds,won,open,lost,acts,doneA,next,recv,wonVal,paid,lastPay,st,first:doneA[0]?.doneAt||null,waiting,stale:st.k==='novo'&&waiting>=2};
+  let msc=null;for(const d of won.concat(open)){msc=msCurrent(d);if(msc)break}
+  return {ms:msc,ds,won,open,lost,acts,doneA,next,recv,wonVal,paid,lastPay,st,first:doneA[0]?.doneAt||null,waiting,stale:st.k==='novo'&&waiting>=2};
 }
 const stTag=i=>{const k=i.st.k,c=k==='pago'?'tag won':k==='perd'?'tag lost':k==='neg'||k==='cont'?'tag prog':k==='novo'&&!i.stale?'tag':i.stale?'seal late':'seal';return `<span class="${c}">${esc(i.st.l)}</span>`};
 const dBR=ts=>ts?new Date(ts).toLocaleDateString('pt-BR'):'';
@@ -1020,13 +1038,13 @@ function sellerLeads(id){return db.contacts.filter(c=>c.owner===id&&isAssigned(c
 function leadsPanel(id){
   const all=sellerLeads(id),self=id===ME,f=LF[prefs.sl]?prefs.sl:'todos',list=all.filter(x=>LF[f][1](x.i));
   const stale=all.filter(x=>x.i.stale).length,toRecv=sum(all.map(x=>Math.max(0,x.i.wonVal-x.i.paid)));
-  const headP=`<div class="ph"><h2>${self?'Meus leads':'Leads do vendedor'} (${all.length})</h2><div class="toolbar" style="margin:0">${all.length?`<button class="btn sm" data-act="copy-leads" data-id="${esc(id)}">Copiar planilha para o Excel</button>`:''}${isAdmin?'<button class="btn sm primary" data-act="pick-leads">Encaminhar leads</button>':''}</div></div>`;
+  const headP=`<div class="ph"><h2>${self?'Meus leads':'Leads do vendedor'} (${all.length})</h2><div class="toolbar" style="margin:0">${all.length?`<button class="btn sm" data-act="dl-leads" data-id="${esc(id)}">Baixar planilha</button><button class="btn sm" data-act="copy-leads" data-id="${esc(id)}">Copiar para o Excel</button>`:''}${canFwd()?'<button class="btn sm primary" data-act="pick-leads">Encaminhar leads</button>':''}</div></div>`;
   if(!all.length)return `<section class="panel sec">${headP}<p class="muted">${self?'Nenhum lead foi enviado para você ainda. Quando a gestão distribuir leads, eles aparecem aqui com todos os dados do cadastro.':'Nenhum lead encaminhado para este vendedor. Em Contatos e leads, escolha o vendedor em cada lead.'}</p></section>`;
   const sumL=`<p class="muted" style="margin:-2px 0 12px">${plural(all.filter(x=>x.i.st.k==='novo').length,'a contatar','a contatar')}${stale?` · <span class="late-t">${plural(stale,'há 2 dias ou mais sem contato','há 2 dias ou mais sem contato')}</span>`:''} · ${all.filter(x=>x.i.open.length).length} em negociação · ${all.filter(x=>x.i.won.length).length} fechados${toRecv?` · ${esc(BRL.format(toRecv))} a receber`:''}</p>`;
   const chips=`<div class="chips" role="group" aria-label="Filtrar leads">${Object.entries(LF).map(([k,[l,fn]])=>`<button class="chip" data-act="slfilter" data-v="${k}" aria-pressed="${f===k}">${l}<small>${all.filter(x=>fn(x.i)).length}</small></button>`).join('')}</div>`;
   const rows=list.map(({c,i})=>{const n=i.next,close=i.won.length?`${esc(moneyShort(i.wonVal))}<div class="sub">em ${dBR(Math.max(...i.won.map(d=>d.closedAt||0)))}</div>`:i.st.k==='perd'?`<span class="sub">Perdido em ${dBR(i.st.at)}</span>`:'<span class="sub">—</span>';
     const pay=i.won.length?(i.wonVal?`${esc(BRL.format(i.paid))} <span class="sub">de ${esc(moneyShort(i.wonVal))}</span><div class="bar" style="margin-top:4px;height:6px"><i style="width:${Math.min(100,Math.round(i.paid/i.wonVal*100))}%"></i></div>`:esc(BRL.format(i.paid))):'<span class="sub">—</span>';
-    return `<tr data-act="open-contact" data-id="${c.id}" tabindex="0"><td><span class="nm">${esc(c.name)}</span><div class="sub">${esc([c.spec,c.phone].filter(Boolean).join(' · ')||'—')}</div></td><td data-l="Recebido em" class="nowrap">${dBR(i.recv)||'—'}${i.stale?`<div class="sub late-t">${i.waiting} dias sem contato</div>`:''}</td><td data-l="Status">${stTag(i)}<div class="sub">${i.st.at&&i.st.k!=='novo'?'desde '+dBR(i.st.at):''}</div></td><td data-l="Próxima atividade">${n?`${esc(n.title)}<div class="sub ${isLate(n)?'late-t':''}">${esc(fmtDue(n.due))}${isLate(n)?' · atrasada':''}</div>`:`<button class="btn sm" data-act="new-act" data-contact="${c.id}" data-type="ligacao" data-title="${esc('Contato com '+c.name)}">Agendar contato</button>`}</td><td data-l="Fechamento">${close}</td><td data-l="Pagamento">${pay}</td></tr>`}).join('');
+    return `<tr data-act="open-contact" data-id="${c.id}" tabindex="0"><td><span class="nm">${esc(c.name)}</span><div class="sub">${esc([c.spec,c.phone].filter(Boolean).join(' · ')||'—')}</div></td><td data-l="Recebido em" class="nowrap">${dBR(i.recv)||'—'}${i.stale?`<div class="sub late-t">${i.waiting} dias sem contato</div>`:''}</td><td data-l="Status">${stTag(i)}<div class="sub">${i.ms?esc(i.ms.label)+' · '+esc(i.ms.when):i.st.at&&i.st.k!=='novo'?'desde '+dBR(i.st.at):''}</div></td><td data-l="Próxima atividade">${n?`${esc(n.title)}<div class="sub ${isLate(n)?'late-t':''}">${esc(fmtDue(n.due))}${isLate(n)?' · atrasada':''}</div>`:`<button class="btn sm" data-act="new-act" data-contact="${c.id}" data-type="ligacao" data-title="${esc('Contato com '+c.name)}">Agendar contato</button>`}</td><td data-l="Fechamento">${close}</td><td data-l="Pagamento">${pay}</td></tr>`}).join('');
   return `<section class="panel sec">${headP}${sumL}${chips}${list.length?`<div class="tablewrap"><table class="stack"><thead><tr><th>Lead</th><th>Recebido em</th><th>Status</th><th>Próxima atividade</th><th>Fechamento</th><th>Pagamento</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="muted">Nenhum lead neste filtro.</p>'}</section>`;
 }
 function journeyPanel(c){
@@ -1034,7 +1052,7 @@ function journeyPanel(c){
   const by=c.assignedBy?uname(c.assignedBy):'';
   const S=[
     ['Cadastrado',c.createdAt,c.source||'',null],
-    ['Encaminhado ao vendedor',isAssigned(c)?assignedDate(c):null,isAssigned(c)?`Para ${uname(c.owner)}${by&&c.assignedBy!==c.owner?' por '+by:''} · definitivo`:isAdmin?'':'Aguardando a gestão escolher o vendedor',isAssigned(c)||!isAdmin?null:`<button class="btn sm primary" data-act="fwd" data-id="${c.id}">Escolher vendedor</button>`],
+    ['Encaminhado ao vendedor',isAssigned(c)?assignedDate(c):null,isAssigned(c)?`Para ${uname(c.owner)}${by&&c.assignedBy!==c.owner?' por '+by:''} · definitivo`:canFwd()?'':'Aguardando a gestão escolher o vendedor',isAssigned(c)||!canFwd()?null:`<button class="btn sm primary" data-act="fwd" data-id="${c.id}">Escolher vendedor</button>`],
     ['Primeiro contato',i.first,i.first?'':i.next?`Agendado: ${fmtDue(i.next.due)}`:'',i.first||i.next?null:`<button class="btn sm primary" data-act="new-act" data-contact="${c.id}" data-type="ligacao" data-title="${esc('Primeiro contato com '+c.name)}">Agendar contato</button>`],
     ['Negócio aberto',d0?.createdAt,d0?esc(d0.name):'',d0?null:`<button class="btn sm ${i.first?'primary':''}" data-act="new-deal" data-contact="${c.id}">+ Criar negócio</button>`],
     ['Fechamento',wonD?wonD.closedAt:(!openD&&i.lost.length?i.st.at:null),wonD?`Ganho · ${money(i.wonVal)}`:!openD&&i.lost.length?'Perdido'+(i.lost[0].lostReason?' · '+i.lost[0].lostReason:''):openD?`Em andamento: ${openD.stage}`:'',openD&&!wonD?`<button class="btn sm" data-act="open-deal" data-id="${openD.id}">Abrir negócio</button>`:null],
@@ -1043,16 +1061,17 @@ function journeyPanel(c){
   return `<section class="panel" style="margin-bottom:20px"><div class="ph"><h2>Jornada do lead</h2>${stTag(i)}</div><ol class="journey">${S.map(([t,at,sub,btn],k)=>{const part=k===5&&!!at&&i.st.k!=='pago',done=!!at&&!part,skip=lost&&k===5;return `<li class="${done?'ok':part?'part':''}${skip?' skip':''}"><span class="jdot" aria-hidden="true"></span><div><p class="t">${t}${done?` <time>${dBR(at)}</time>`:part?` <span class="sub">parcial · último em ${dBR(at)}</span>`:skip?' <span class="sub">não se aplica</span>':' <span class="sub">pendente</span>'}</p>${sub?`<p class="meta">${esc(sub)}</p>`:''}${btn&&!skip?`<div class="ops" style="margin-top:6px">${btn}</div>`:''}</div></li>`}).join('')}</ol></section>`;
 }
 const tsvCell=v=>{v=v==null?'':String(v);return /[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function leadsTSV(cs){
+function leadsAOA(cs){
   const conf=v=>v==='sim'?'Sim':v==='nao'?'Não':v==='na'?'Não se aplica':'';
   const H=['Nome','Telefone','Especialidade/Profissão','Primeiro contato','CFM confirmado','Cadastro bancário confirmado','Observação','Empresa/clínica','E-mail','Vendedor','Recebido em','Status','Data do status','Próxima atividade','Valor fechado','Recebido','Falta receber'];
-  return [H].concat(cs.map(c=>{const i=leadInfo(c);return [c.name,c.phone,c.spec,c.channel,conf(c.cfm),conf(c.bank),c.notes,c.company,c.email,isAssigned(c)?uname(c.owner):'Aguardando vendedor',dBR(i.recv),i.st.l,dBR(i.st.at),i.next?i.next.title+' ('+new Date(parseDue(i.next.due)).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')':'',i.won.length?String(i.wonVal).replace('.',','):'',i.won.length?String(i.paid).replace('.',','):'',i.won.length&&i.wonVal?String(Math.max(0,i.wonVal-i.paid)).replace('.',','):'']})).map(r=>r.map(tsvCell).join('\t')).join('\n');
+  return [H].concat(cs.map(c=>{const i=leadInfo(c);return [c.name,c.phone,c.spec,c.channel,conf(c.cfm),conf(c.bank),c.notes,c.company,c.email,isAssigned(c)?uname(c.owner):'Aguardando vendedor',dBR(i.recv),i.st.l,dBR(i.st.at),i.next?i.next.title+' ('+new Date(parseDue(i.next.due)).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')':'',i.won.length?String(i.wonVal).replace('.',','):'',i.won.length?String(i.paid).replace('.',','):'',i.won.length&&i.wonVal?String(Math.max(0,i.wonVal-i.paid)).replace('.',','):'']}));
 }
+const leadsTSV=cs=>leadsAOA(cs).map(r=>r.map(tsvCell).join('\t')).join('\n');
 async function copyLeads(cs,btn){try{await navigator.clipboard.writeText(leadsTSV(cs));if(btn)btn.textContent='Planilha copiada';toast(`${plural(cs.length,'lead copiado','leads copiados')}. Abra o Excel, clique na célula A1 e cole (Ctrl+V).`)}catch(e){openDlg(head('Copiar planilha')+`<p class="muted">Seu navegador não permitiu copiar automaticamente. Selecione o texto abaixo (Ctrl+A), copie e cole no Excel.</p><textarea id="tsvBox" rows="10" readonly style="width:100%;font-size:13px">${esc(leadsTSV(cs))}</textarea><footer class="df"><button type="button" class="btn primary" data-act="close-dlg">Fechar</button></footer>`,()=>{},f=>{const t=f.querySelector('#tsvBox');t.focus();t.select()})}}
 /* ---------- Encaminhamento lead a lead (definitivo) ---------- */
 const isAssigned=c=>!!c.assignedAt||(!('assignedAt' in c)&&db.deals.some(d=>d.contactId===c.id));
 const assignedDate=c=>c.assignedAt||db.deals.filter(d=>d.contactId===c.id).map(d=>d.createdAt||0).sort((a,b)=>a-b)[0]||c.createdAt||null;
-const sellerOptsHTML=pre=>USERS.filter(u=>u.active).map(u=>`<option value="${esc(u.id)}" ${u.id===pre?'selected':''}>${esc(u.name)}</option>`).join('');
+const sellerOptsHTML=pre=>USERS.filter(u=>u.active&&roleOf(u.id)!=='secretaria').map(u=>`<option value="${esc(u.id)}" ${u.id===pre?'selected':''}>${esc(u.name)}</option>`).join('');
 function applyForward(c,sid,now){
   const u=USERS.find(x=>x.id===sid),prev={owner:c.owner,assignedAt:c.assignedAt,assignedBy:c.assignedBy,deals:[],acts:[]};
   c.owner=sid;c.assignedAt=now;c.assignedBy=ME||'';
@@ -1066,7 +1085,7 @@ function undoForward(id,prev){commit(()=>{const c=contactOf(id);if(!c)return;c.o
 function fwdDlg(id,pre){
   const c=contactOf(id);if(!c)return;
   if(isAssigned(c)){toast(`${c.name} já está com ${uname(c.owner)} e não pode ser encaminhado para outro vendedor.`,{kind:'err'});return}
-  if(!isAdmin){toast('Só a gestão escolhe o vendedor de cada lead.',{kind:'err'});return}
+  if(!canFwd()){toast('Só a gestão escolhe o vendedor de cada lead.',{kind:'err'});return}
   openDlg(head('Encaminhar lead para vendedor')+`<p style="margin-bottom:12px"><b>${esc(c.name)}</b>${c.spec?' · '+esc(c.spec):''}${c.phone?' · '+esc(c.phone):''}</p>`+
    fld('fw-seller','Vendedor',`<select id="fw-seller"><option value="">Escolha o vendedor</option>${sellerOptsHTML(pre)}</select>`,null,true)+
    `<p class="note-in"><b>Encaminhamento definitivo.</b> Depois de confirmado, o lead fica com este vendedor e não poderá ser enviado para outro. Negócios e atividades em aberto do lead vão junto.</p>`+foot('Encaminhar'),
@@ -1075,19 +1094,250 @@ function fwdDlg(id,pre){
 }
 function fwdCell(c){
   if(isAssigned(c))return `<span>${esc(ushort(c.owner))}</span><div class="sub">desde ${dBR(assignedDate(c))}</div>`;
-  if(!isAdmin)return '<span class="seal">Aguardando gestão</span>';
+  if(!canFwd())return '<span class="seal">Aguardando gestão</span>';
   return `<select class="fwd-sel" data-id="${c.id}" aria-label="${esc('Encaminhar '+c.name+' para vendedor')}"><option value="">Escolher vendedor…</option>${sellerOptsHTML('')}</select>`;
+}
+/* ---------- Perfis, acesso e configuração ---------- */
+const ROLES={gestor:'Gestor',vendedor:'Vendedor',secretaria:'Secretária'};
+const RK=['gestor','vendedor','secretaria'];
+const AREAS=[['visao','Visão geral'],['negocios','Negócios'],['contatos','Contatos e leads (todos)'],['agenda','Atividades e agenda dos vendedores'],['minha','Minha área (painel do vendedor)'],['equipe_cad','Equipe: cadastro de vendedores'],['equipe_comm','Equipe: comissões e desempenho'],['materiais','Materiais para baixar'],['cfg_vendedores','Configuração: Vendedores (cadastro, até 10)'],['cfg_produtos','Configuração: Produtos'],['cfg_comissao','Configuração: Comissionamento'],['cfg_status','Configuração: Status da venda'],['cfg_materiais','Configuração: Materiais (enviar arquivos)'],['cfg_perfis','Configuração: Perfis de usuário']];
+const DEF_STATUS=[{id:'contato',label:'Contato',kind:'date',roles:RK},{id:'agendamento',label:'Agendamento',kind:'date',roles:RK},{id:'reuniao',label:'Reunião',kind:'date',roles:RK},{id:'proposta',label:'Proposta enviada',kind:'date',roles:RK},{id:'intencao',label:'Assinatura do contrato de intenção',kind:'date',roles:RK},{id:'pagamento',label:'Pagamento (total ou parcial)',kind:'payment',roles:RK},{id:'contrato',label:'Assinatura do contrato de efetivação',kind:'contract',roles:RK},{id:'comissao',label:'Comissionamento',kind:'commission',roles:['gestor','vendedor']}];
+const KIND={date:'Data informada pela equipe',payment:'Automático pelos recebimentos: total ou parcial e parcelas pagas',contract:'Data liberada só após o pagamento integral',commission:'Data marcada pela gestão quando a comissão é paga'};
+const DEF_CFG={id:'main',access:{vendedor:['negocios','agenda','minha','materiais'],secretaria:['contatos','agenda','equipe_cad','materiais','cfg_produtos','cfg_vendedores']},statuses:DEF_STATUS,commMode:'parcela',sellerSeesComm:true};
+const MAT_CATS=['Contrato de intenção','Contrato de efetivação','Material de marketing','Script de venda','Planilha modelo de cadastro de lead','Outro'];
+const FILE_T={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'},FILE_B64=['docx','xlsx'];
+let ROLE='gestor',canEditArt=true,assetsNS=null,dlNS=null;
+function cfgMain(){const c=(db&&db.cfg||[]).find(x=>x.id==='main')||{};return {...clone(DEF_CFG),...clone(c),access:{...clone(DEF_CFG.access),...clone(c.access||{})},statuses:Array.isArray(c.statuses)&&c.statuses.length?clone(c.statuses):clone(DEF_STATUS)}}
+function cfgEdit(fn){let c=db.cfg.find(x=>x.id==='main');if(!c){c=clone(DEF_CFG);db.cfg.push(c)}if(!Array.isArray(c.statuses)||!c.statuses.length)c.statuses=clone(DEF_STATUS);c.access={...clone(DEF_CFG.access),...(c.access||{})};fn(c);c.updatedAt=Date.now()}
+const roleOf=id=>{const r=(db&&db.roles||[]).find(x=>x.id===id)?.role;if(RK.includes(r))return r;if(mode==='local')return id==='u1'?'gestor':'vendedor';return id===ME&&ROLE==='gestor'?'gestor':'vendedor'};
+function applyRole(){
+  if(mode==='local'){const r=(db.roles||[]).find(x=>x.id==='u1')?.role;ROLE=sim.viewAs||'gestor';ME=ROLE==='vendedor'?'u4':'u1';void r}
+  else{const r=(db.roles||[]).find(x=>x.id===ME)?.role;ROLE=isOwnerV?'gestor':RK.includes(r)?r:(canEditArt?'gestor':'vendedor')}
+  isAdmin=ROLE==='gestor';
+  if(ROLE==='vendedor'){prefs.owner=ME;prefs.aowner=ME;prefs.scope='minha'}
+  document.body.dataset.role=ROLE;
+}
+const can=a=>ROLE==='gestor'||(a!=='cfg_perfis'&&(cfgMain().access[ROLE]||[]).includes(a));
+const canFwd=()=>ROLE!=='vendedor';
+const itemVisible=x=>ROLE==='gestor'||(Array.isArray(x.roles)?x.roles:RK).includes(ROLE);
+const rolesPick=(name,sel)=>{sel=Array.isArray(sel)?sel:RK;return `<fieldset class="rolespick"><legend>Quem tem acesso</legend>${RK.map(r=>`<label class="chk"><input type="checkbox" name="${name}" value="${r}" ${r==='gestor'||sel.includes(r)?'checked':''} ${r==='gestor'?'disabled':''}> ${ROLES[r]}${r==='gestor'?' (sempre)':''}</label>`).join('')}</fieldset>`};
+const rolesVal=(f,name)=>['gestor',...[...f.querySelectorAll(`[name=${name}]:checked`)].map(x=>x.value).filter(v=>v!=='gestor')];
+const rolesBadges=rs=>RK.filter(r=>(Array.isArray(rs)?rs:RK).includes(r)).map(r=>`<span class="tag">${ROLES[r]}</span>`).join(' ');
+function routeOK(r){
+  if(r==='visao-geral')return can('visao');if(r==='negocios')return can('negocios');
+  if(r.startsWith('negocio-')){const d=dealOf(r.slice(8));return ROLE==='vendedor'?!d||d.owner===ME:can('negocios')||can('contatos')||can('agenda')}
+  if(r==='contatos')return can('contatos');
+  if(r.startsWith('contato-')){const c=contactOf(r.slice(8));return ROLE==='vendedor'?!c||c.owner===ME:can('contatos')}
+  if(r==='atividades')return can('agenda');
+  if(r==='equipe')return can('equipe_cad')||can('equipe_comm')||can('minha');
+  if(r.startsWith('vendedor-'))return can('equipe_cad')||can('equipe_comm')||dec(r.slice(9))===ME;
+  if(r==='materiais')return can('materiais');
+  if(r==='configuracao')return cfgTabs().length>0;
+  if(r.startsWith('config-'))return cfgTabs().some(t=>t[0]===r.slice(7));
+  return true;
+}
+const firstRoute=()=>['visao-geral','negocios','equipe','contatos','atividades','materiais','configuracao'].find(routeOK)||'';
+function noAccess(){const f=firstRoute();return `<section class="state"><h2>Sem acesso a esta área</h2><p>O perfil ${esc(ROLES[ROLE])} não tem acesso a esta parte do sistema. Se precisar, peça à gestão para liberar em Configuração → Perfis de usuário.</p>${f?`<div class="ops"><a class="btn primary" href="#${f}">Ir para a minha página inicial</a></div>`:''}</section>`}
+function navAccess(){
+  const show={'visao-geral':can('visao'),negocios:can('negocios'),contatos:can('contatos'),atividades:can('agenda'),equipe:can('equipe_cad')||can('equipe_comm')||can('minha'),materiais:can('materiais'),configuracao:cfgTabs().length>0};
+  document.querySelectorAll('nav a[data-r]').forEach(a=>{a.hidden=!show[a.dataset.r]});
+  $('#navTeam').textContent=ROLE==='vendedor'||!(can('equipe_cad')||can('equipe_comm'))?'Minha área':'Equipe';
+  $('#meRole').textContent=ROLES[ROLE]+' · você';
+}
+function previewBanner(){return mode==='local'&&sim.viewAs&&sim.viewAs!=='gestor'?`<div class="banner info"><span>Você está visualizando o sistema como <b>${esc(ROLES[ROLE])}</b>${ROLE==='vendedor'?' (Bruno Teixeira)':''}. É assim que esse perfil enxerga as áreas e os dados.</span><button class="btn sm" data-act="view-as" data-v="gestor">Voltar para Gestor</button></div>`:''}
+
+/* ---------- Downloads ---------- */
+async function saveFile(filename,data){
+  if(dlNS){try{await dlNS.save({filename,data});return true}catch(e){const c=e&&e.code;if(c==='declined')return false;toast(c==='rejected_extension'||c==='extension_not_enabled'?'Este formato de arquivo não pode ser baixado aqui.':c==='host_unavailable'?'Este aplicativo não salva arquivos. Abra a página no navegador ou no computador para baixar.':'Não foi possível baixar agora. Tente novamente em instantes.',{kind:'err'});return false}}
+  if(mode==='shared'){toast('Baixar arquivos não está disponível nesta visualização. Abra a página no navegador.',{kind:'err'});return false}
+  const blob=data instanceof Blob?data:new Blob([data]),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true;
+}
+const b64ToBytes=s=>{const bin=atob(s.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const readDataURL=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(file)});
+async function downloadTemplate(){
+  const H=TEMPLATE.split(';'),ex=['Dra. Ana Lima','(11) 98765-4321','Dermatologia','Instagram','Sim','Não','Prefere contato à tarde'];
+  try{const X=await loadXLSX(),ws=X.utils.aoa_to_sheet([H,ex]);ws['!cols']=H.map(()=>({wch:28}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Leads');return await saveFile('modelo-cadastro-leads.xlsx',new Uint8Array(X.write(wb,{type:'array',bookType:'xlsx'})))}
+  catch(e){return await saveFile('modelo-cadastro-leads.csv','﻿'+[H,ex].map(r=>r.join(';')).join('\r\n'))}
+}
+async function dlLeads(cs,name){
+  const rows=leadsAOA(cs);
+  try{const X=await loadXLSX(),ws=X.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(()=>({wch:22}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Leads');return await saveFile(name+'.xlsx',new Uint8Array(X.write(wb,{type:'array',bookType:'xlsx'})))}
+  catch(e){return await saveFile(name+'.csv','﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[;\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n'))}
+}
+async function downloadMaterial(m){
+  try{let data;
+    if(m.assetId){const r=await fetch('/_blob/'+m.assetId);if(!r.ok)throw new Error('http');data=m.enc==='b64'?b64ToBytes(await r.text()):await r.blob()}
+    else if(m.data){data=await (await fetch(m.data)).blob()}else throw new Error('vazio');
+    await saveFile(m.fileName||'material',data);
+  }catch(e){toast('Não foi possível baixar este material agora. Tente novamente; se continuar, peça à gestão para reenviar o arquivo.',{kind:'err'})}
+}
+async function storeFile(file){
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(ext==='doc')throw new Error('Arquivos .doc (Word antigo) não podem ser baixados aqui. No Word, use Arquivo → Salvar como → .docx ou PDF e envie de novo.');
+  if(!FILE_T[ext]&&!FILE_B64.includes(ext))throw new Error('Formato não aceito. Envie PDF, Word (.docx), Excel (.xlsx), JPG ou PNG.');
+  if(mode==='shared'){
+    if(!assetsNS)throw new Error('Seu acesso não permite enviar arquivos. Só quem edita a página envia materiais.');
+    if(FILE_T[ext]){if(file.size>20*1048576)throw new Error('Arquivo acima de 20 MB. Reduza o tamanho e tente de novo.');const r=await assetsNS.upload(file,{type:FILE_T[ext]});return {assetId:r.id,enc:''}}
+    if(file.size>14*1048576)throw new Error('Arquivos Word e Excel podem ter até 14 MB. Reduza o tamanho ou envie em PDF.');
+    const b64=(await readDataURL(file)).split(',')[1]||'';const r=await assetsNS.upload(new Blob([b64],{type:'text/plain'}),{type:'text/plain'});return {assetId:r.id,enc:'b64'};
+  }
+  if(file.size>1.5*1048576)throw new Error('Neste modo de demonstração, arquivos de até 1,5 MB. Na base da equipe o limite é 14 a 20 MB.');
+  return {data:await readDataURL(file),enc:''};
+}
+const extOf=n=>(String(n||'').split('.').pop()||'').toUpperCase();
+const kb=n=>n>=1048576?(n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+/* ---------- Status da venda (por negócio) ---------- */
+const prodOf=id=>(db.products||[]).find(p=>p.id===id);
+const prodOpts=sel=>(db.products||[]).filter(p=>(p.active!==false&&itemVisible(p))||p.id===sel).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(p=>`<option value="${esc(p.id)}" data-price="${p.price==null?'':p.price}" ${p.id===sel?'selected':''}>${esc(p.name)}${p.price!=null?' · '+esc(BRL.format(p.price)):''}</option>`).join('');
+function payInfo(d){const ps=paysOf(d),rec=sum(ps.map(p=>p.amount)),tot=d.value||0;return {ps,rec,n:ps.length,tot,full:tot>0&&rec>=tot,last:ps.map(p=>p.date).sort().pop()||'',inst:d.installments||0}}
+function msCurrent(d){const C=cfgMain(),ms=d.ms||{},pi=payInfo(d);let cur=null;C.statuses.filter(s=>s.active!==false&&itemVisible(s)).forEach(s=>{const dt=s.kind==='payment'?(pi.n?pi.last:''):ms[s.id];if(dt)cur={label:s.kind==='payment'?(pi.full?'Pagamento total':'Pagamento parcial'):s.label,when:parseDay(dt).toLocaleDateString('pt-BR')}});return cur}
+function dateCtl(d,s,date,dis){return `<input type="date" class="ms-date" data-deal="${d.id}" data-ms="${esc(s.id)}" value="${esc(date)}" ${dis||readOnly?'disabled':''} aria-label="${esc('Data: '+s.label)}">${date||dis?'':`<button class="btn sm" data-act="ms-today" data-id="${d.id}" data-v="${esc(s.id)}">Hoje</button>`}`}
+function statusPanel(d){
+  const sts=cfgMain().statuses.filter(s=>s.active!==false&&itemVisible(s)),ms=d.ms||{},pi=payInfo(d);if(!sts.length)return '';
+  const rows=sts.map(s=>{let date='',body='',ctl='';
+    if(s.kind==='payment'){date=pi.n?pi.last:'';body=pi.n?`${pi.full?'<span class="tag won">Pagamento total</span>':'<span class="seal">Pagamento parcial</span>'} ${esc(BRL.format(pi.rec))} de ${esc(money(d.value))} · ${pi.inst?`${Math.min(pi.n,pi.inst)} de ${pi.inst} parcelas pagas`:plural(pi.n,'parcela paga','parcelas pagas')}`:'Nenhum pagamento registrado';
+      ctl=`<label class="inst">Nº de parcelas <input type="number" min="1" max="120" class="ms-inst" data-deal="${d.id}" value="${pi.inst||''}" placeholder="—" ${readOnly?'disabled':''}></label><button class="btn sm" data-act="add-pay" data-id="${d.id}">+ Registrar pagamento</button>`}
+    else if(s.kind==='contract'){date=ms[s.id]||'';const ok=pi.full||!!date;if(!ok)body='Liberado após o pagamento integral';ctl=dateCtl(d,s,date,!ok)}
+    else if(s.kind==='commission'){date=ms[s.id]||'';const r=rateAt(d.owner,pi.last||dayStr(new Date()));if(canSeeComp(d.owner))body=r==null?'Percentual do vendedor não definido':`${fmtPct(r)} sobre o recebido = ${BRL.format(Math.round(pi.rec*r)/100)}${cfgMain().commMode==='integral'&&!pi.full?' · liberada após pagamento integral':''}`;ctl=dateCtl(d,s,date,!isAdmin)}
+    else{date=ms[s.id]||'';ctl=dateCtl(d,s,date,false)}
+    return `<li class="${date?'ok':''}"><span class="jdot" aria-hidden="true"></span><div><p class="t">${esc(s.label)}${date?` <time>${esc(parseDay(date).toLocaleDateString('pt-BR'))}</time>`:' <span class="sub">pendente</span>'}</p>${body?`<p class="meta">${s.kind==='payment'?body:esc(body)}</p>`:''}<div class="msctl">${ctl}</div></div></li>`}).join('');
+  const cur=msCurrent(d);
+  return `<section class="panel" style="margin-bottom:20px" aria-labelledby="msT"><div class="ph"><h2 id="msT">Status da venda</h2>${cur?`<span class="tag prog">${esc(cur.label)} · ${esc(cur.when)}</span>`:'<span class="sub">Nenhuma etapa registrada</span>'}</div><ol class="journey">${rows}</ol></section>`;
+}
+function setMs(dealId,key,date){
+  const d=dealOf(dealId),s=cfgMain().statuses.find(x=>x.id===key);if(!d||!s)return;
+  if(s.kind==='contract'&&date&&!payInfo(d).full){toast('O contrato de efetivação só pode ser datado depois do pagamento integral.',{kind:'err'});render();return}
+  if(s.kind==='commission'&&!isAdmin){toast('Só a gestão marca o comissionamento.',{kind:'err'});render();return}
+  commit(()=>{const x=dealOf(dealId);x.ms={...(x.ms||{})};if(date)x.ms[key]=date;else delete x.ms[key];x.updatedAt=Date.now();x.log.push({at:Date.now(),text:date?`${s.label}: ${parseDay(date).toLocaleDateString('pt-BR')}`:`${s.label}: data removida`})},date?`${s.label} registrado em ${parseDay(date).toLocaleDateString('pt-BR')}.`:`Data de “${s.label}” removida.`);
+}
+
+/* ---------- Área Materiais ---------- */
+function matCard(m){const img=['JPG','JPEG','PNG'].includes(extOf(m.fileName)),src=m.assetId?'/_blob/'+m.assetId:m.data||'';
+  return `<article class="mcard">${img&&src&&!m.enc?`<img class="mthumb" src="${esc(src)}" alt="">`:`<div class="mthumb ph-doc" aria-hidden="true">${esc(m.builtin?'XLSX':extOf(m.fileName))}</div>`}<div><h3>${esc(m.name)}</h3>${m.desc?`<p class="muted" style="font-size:14px">${esc(m.desc)}</p>`:''}<p class="sub">${m.builtin?'Gerada pelo sistema · Excel':esc(extOf(m.fileName))+(m.size?' · '+kb(m.size):'')}</p></div><button class="btn sm primary" data-act="${m.builtin?'dl-template':'dl-mat'}" data-id="${esc(m.id)}">Baixar</button></article>`}
+function vMaterials(){
+  const ms=(db.materials||[]).filter(itemVisible),built={id:'tpl',builtin:true,name:'Planilha modelo de cadastro de leads',cat:'Planilha modelo de cadastro de lead',desc:'Com as colunas que a importação reconhece. Preencha no Excel e importe em Contatos e leads.'};
+  const all=ms.concat([built]),cats=MAT_CATS.filter(c=>all.some(m=>(MAT_CATS.includes(m.cat)?m.cat:'Outro')===c));
+  return `<div class="pagehead"><div><h1>Materiais</h1><p>Contratos, scripts e materiais de apoio para baixar, completar e imprimir.</p></div>${can('cfg_materiais')?'<a class="btn" href="#config-materiais">Gerenciar materiais</a>':''}</div>
+  ${ms.length?'':`<div class="banner info"><span>${can('cfg_materiais')?'Nenhum material enviado ainda. Envie contratos, scripts e materiais de marketing em Configuração → Materiais.':'A gestão ainda não disponibilizou materiais para o seu perfil.'}</span></div>`}
+  ${cats.map(c=>`<section class="sec"><h2>${esc(c)}</h2><div class="mgrid">${all.filter(m=>(MAT_CATS.includes(m.cat)?m.cat:'Outro')===c).map(matCard).join('')}</div></section>`).join('')}`;
+}
+
+/* ---------- Configuração ---------- */
+function cfgTabs(){return [['produtos','Produtos','cfg_produtos'],['vendedores','Vendedores','cfg_vendedores'],['comissao','Comissionamento','cfg_comissao'],['status','Status da venda','cfg_status'],['materiais','Materiais','cfg_materiais'],['perfis','Perfis de usuário','cfg_perfis']].filter(t=>can(t[2]))}
+function vConfig(tab){
+  const tabs=cfgTabs();if(!tabs.length)return noAccess();if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
+  const body={vendedores:cfgSellers,produtos:cfgProducts,comissao:cfgComm,status:cfgStatus,materiais:cfgMaterials,perfis:cfgProfiles}[tab]();
+  return `<div class="pagehead"><div><h1>Configuração</h1><p>Produtos, comissão, etapas da venda, materiais e o que cada perfil de usuário acessa.</p></div></div><nav class="subnav" aria-label="Seções da configuração">${tabs.map(([k,l])=>`<a href="#config-${k}" ${k===tab?'aria-current="page"':''}>${l}</a>`).join('')}</nav>${body}`;
+}
+function cfgProducts(){
+  const ps=(db.products||[]).filter(itemVisible).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  const h=`<div class="ph"><h2>Produtos (${ps.length})</h2><button class="btn primary" data-act="new-product">+ Novo produto</button></div>`;
+  if(!ps.length)return h+`<section class="state"><h2>Nenhum produto cadastrado</h2><p>Cadastre os produtos e serviços que a equipe vende. Eles aparecem para escolha ao criar um negócio e já preenchem o valor.</p><div class="ops"><button class="btn primary" data-act="new-product">Cadastrar produto</button></div></section>`;
+  return h+`<div class="tablewrap"><table class="stack"><thead><tr><th>Produto</th><th class="num">Valor</th><th>Quem tem acesso</th><th>Situação</th><th class="num">Negócios</th></tr></thead><tbody>${ps.map(p=>`<tr data-act="edit-product" data-id="${esc(p.id)}" tabindex="0"><td><span class="nm">${esc(p.name)}</span><div class="sub">${esc(p.desc||'Sem descrição')}</div></td><td class="num nowrap" data-l="Valor">${p.price==null?'<span class="sub">Sob consulta</span>':esc(BRL.format(p.price))}</td><td data-l="Quem tem acesso">${rolesBadges(p.roles)}</td><td data-l="Situação">${p.active===false?'<span class="sub">Inativo</span>':'<span class="tag won">Ativo</span>'}</td><td class="num" data-l="Negócios">${db.deals.filter(d=>d.productId===p.id).length}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function productForm(id){
+  const p=id?db.products.find(x=>x.id===id):null,v=p||{name:'',price:null,desc:'',active:true,roles:RK},used=p?db.deals.filter(d=>d.productId===p.id).length:0;
+  openDlg(head(p?'Editar produto':'Novo produto')+fld('pr-name','Nome',`<input id="pr-name" value="${esc(v.name)}" autocomplete="off" placeholder="Ex.: Programa de emagrecimento 6 meses">`,null,true)+
+   fld('pr-price','Valor (R$)',`<input id="pr-price" inputmode="decimal" value="${v.price==null?'':esc(String(v.price).replace('.',','))}" placeholder="Vazio = sob consulta">`,null)+
+   fld('pr-desc','Descrição',`<textarea id="pr-desc" rows="3" placeholder="O que está incluído, condições, público">${esc(v.desc||'')}</textarea>`,null)+
+   rolesPick('pr-roles',v.roles)+`<label class="chk"><input type="checkbox" id="pr-active" ${v.active!==false?'checked':''}> Ativo (aparece para escolha nos negócios)</label>`+
+   (p?`<p class="hint">${used?`Usado em ${plural(used,'negócio','negócios')}: para tirar de uso, desmarque “Ativo”.`:'<button type="button" class="link" data-act="del-product" data-id="'+esc(p.id)+'">Excluir produto</button>'}</p>`:'')+foot(p?'Salvar':'Cadastrar produto'),
+  f=>{const e={},name=val(f,'pr-name'),price=parseMoney(val(f,'pr-price'));if(!name)e['pr-name']='Informe o nome do produto.';if(Number.isNaN(price))e['pr-price']='Valor inválido. Ex.: 4500 ou 4.500,00.';if(!showErrs(f,e))return;
+    const data={name,price,desc:val(f,'pr-desc'),active:f.querySelector('#pr-active').checked,roles:rolesVal(f,'pr-roles')};
+    const ok=commit(()=>{if(p)Object.assign(db.products.find(x=>x.id===p.id),data,{updatedAt:Date.now()});else db.products.push({id:uid('pr'),...data,createdAt:Date.now()})},p?'Produto atualizado.':`Produto “${name}” cadastrado.`);if(ok)dlg.close()});
+}
+const MAX_SELLERS=10;
+const activeSellers=()=>(db.team||[]).filter(t=>t.active!==false&&roleOf(t.id)==='vendedor');
+const canCadSeller=()=>isAdmin||can('equipe_cad')||can('cfg_vendedores');
+function sellerLimitHit(){if(activeSellers().length<MAX_SELLERS)return false;toast(`Limite de ${MAX_SELLERS} vendedores ativos atingido. Inative um vendedor para cadastrar outro.`,{kind:'err'});return true}
+function cfgSellers(){
+  const list=USERS.filter(u=>u.inTeam&&roleOf(u.id)!=='secretaria').sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name,'pt-BR')),n=activeSellers().length,full=n>=MAX_SELLERS;
+  const h=`<section class="panel sec"><div class="ph"><h2>Vendedores ativos: ${n} de ${MAX_SELLERS}</h2>${canCadSeller()?`<button class="btn primary" data-act="add-seller" ${full?'disabled':''}>+ Adicionar vendedor</button>`:''}</div><div class="bar" style="margin:6px 0 8px"><i style="width:${Math.min(100,n/MAX_SELLERS*100)}%"></i></div><p class="muted" style="font-size:14px">${full?'Limite atingido. Para cadastrar outro vendedor, inative um dos atuais: o histórico de leads, negócios e comissões é mantido.':`Ainda é possível cadastrar ${plural(MAX_SELLERS-n,'vendedor','vendedores')}. Vendedores inativos não contam no limite.`}</p></section>`;
+  if(!list.length)return h+`<section class="state"><h2>Nenhum vendedor cadastrado</h2><p>Cadastre até ${MAX_SELLERS} vendedores. Cada um recebe leads, tem sua agenda e, se você quiser, um percentual de comissão.</p></section>`;
+  return h+`<div class="tablewrap"><table class="stack"><thead><tr><th>Vendedor</th><th>Telefone</th><th>Perfil</th>${isAdmin?'<th class="num">Comissão</th>':''}<th class="num">Leads</th><th>Situação</th></tr></thead><tbody>${list.map(u=>{const r=isAdmin?curRate(u.id):null,leads=db.contacts.filter(c=>c.owner===u.id&&isAssigned(c)).length;
+    return `<tr data-act="edit-seller" data-id="${esc(u.id)}" tabindex="0"><td><span class="nm">${esc(u.name)}</span><div class="sub">${esc(u.cargo||'Vendedor')}</div></td><td data-l="Telefone" class="nowrap">${esc(u.phone||'—')}</td><td data-l="Perfil">${esc(ROLES[roleOf(u.id)])}</td>${isAdmin?`<td class="num" data-l="Comissão">${r?fmtPct(r.pct):'<span class="late-t">Definir</span>'}</td>`:''}<td class="num" data-l="Leads">${leads}</td><td data-l="Situação">${u.active?'<span class="tag won">Ativo</span>':'<span class="sub">Inativo · fora do limite</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function cfgComm(){
+  const C=cfgMain(),sellers=USERS.filter(u=>(u.active||curRate(u.id))&&roleOf(u.id)!=='secretaria');
+  return `<section class="panel sec"><h2>Quando a comissão é devida</h2><div class="radios" role="radiogroup" aria-label="Regra da comissão" style="margin-top:8px">
+   <label class="chk"><input type="radio" name="cmode" value="parcela" ${C.commMode!=='integral'?'checked':''} ${isAdmin?'':'disabled'}> A cada pagamento recebido do cliente, proporcional ao valor recebido no mês</label>
+   <label class="chk"><input type="radio" name="cmode" value="integral" ${C.commMode==='integral'?'checked':''} ${isAdmin?'':'disabled'}> Somente após o pagamento integral do negócio, no mês em que o cliente quita</label></div>
+   <h3 style="font-size:15px;margin-top:16px">Quem vê as comissões</h3><label class="chk"><input type="checkbox" checked disabled> Gestor: todas</label><br><label class="chk"><input type="checkbox" id="cseller" ${C.sellerSeesComm?'checked':''} ${isAdmin?'':'disabled'}> Vendedor: somente a própria</label><br><label class="chk"><input type="checkbox" disabled> Secretária: sem acesso</label></section>
+  <section class="panel sec"><div class="ph"><h2>Percentual por vendedor</h2></div>${sellers.length?`<div class="tablewrap"><table class="stack"><thead><tr><th>Vendedor</th><th class="num">% vigente</th><th>Desde</th><th>Alterações</th><th></th></tr></thead><tbody>${sellers.map(u=>{const r=curRate(u.id),n=(commOf(u.id)?.rates||[]).length;return `<tr style="cursor:default"><td><span class="nm">${esc(u.name)}</span><div class="sub">${esc(u.cargo||ROLES[roleOf(u.id)])}${u.active?'':' · inativo'}</div></td><td class="num" data-l="% vigente">${r?fmtPct(r.pct):'<span class="late-t">Definir</span>'}</td><td data-l="Desde">${r?esc(parseDay(r.from).toLocaleDateString('pt-BR')):'—'}</td><td data-l="Alterações">${n>1?plural(n,'percentual','percentuais')+' no histórico':'—'}</td><td data-l="">${isAdmin?`<button class="btn sm" data-act="set-rate" data-id="${esc(u.id)}">Alterar percentual</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Nenhum vendedor cadastrado ainda.</p>'}
+  <p class="hint" style="margin-top:10px">Cada novo percentual vale a partir da data escolhida; pagamentos anteriores mantêm o percentual da época.</p></section>`;
+}
+function cfgStatus(){
+  const sts=cfgMain().statuses;
+  return `<p class="muted" style="margin-bottom:12px">Etapas registradas com data em cada negócio, na ordem abaixo. Aparecem no quadro “Status da venda” da página do negócio e na área de cada vendedor.</p>
+  <div class="ph"><h2>Etapas (${sts.length})</h2><button class="btn primary" data-act="new-status">+ Nova etapa</button></div>
+  <ol class="stlist">${sts.map((s,i)=>`<li class="${s.active===false?'off':''}"><span class="n">${i+1}</span><div><p class="t">${esc(s.label)}${s.active===false?' <span class="sub">· desativada</span>':''}</p><p class="meta">${esc(KIND[s.kind]||KIND.date)}</p><p style="margin-top:4px">${rolesBadges(s.roles)}</p></div><div class="ops"><button class="btn sm" data-act="st-move" data-v="${i}" data-dir="-1" ${i?'':'disabled'} aria-label="Mover para cima">↑</button><button class="btn sm" data-act="st-move" data-v="${i}" data-dir="1" ${i<sts.length-1?'':'disabled'} aria-label="Mover para baixo">↓</button><button class="btn sm" data-act="edit-status" data-v="${i}">Editar</button></div></li>`).join('')}</ol>`;
+}
+function statusForm(i){
+  const sts=cfgMain().statuses,s=i==null?null:sts[i],v=s||{label:'',kind:'date',roles:RK,active:true},custom=!s||String(s.id).startsWith('st');
+  openDlg(head(s?'Editar etapa':'Nova etapa')+fld('st-label','Nome da etapa',`<input id="st-label" value="${esc(v.label)}" autocomplete="off" placeholder="Ex.: Visita técnica">`,null,true)+
+   `<p class="note-in" style="margin-bottom:12px">${esc(KIND[v.kind]||KIND.date)}.</p>`+rolesPick('st-roles',v.roles)+
+   `<label class="chk"><input type="checkbox" id="st-active" ${v.active!==false?'checked':''}> Ativa (aparece nos negócios)</label>`+
+   (s&&custom?`<p class="hint"><button type="button" class="link" data-act="del-status" data-v="${i}">Excluir etapa</button></p>`:s?'<p class="hint">Etapas padrão não podem ser excluídas; desmarque “Ativa” para escondê-las.</p>':'')+foot(s?'Salvar':'Criar etapa'),
+  f=>{const label=val(f,'st-label');if(!showErrs(f,label?{}:{'st-label':'Informe o nome da etapa.'}))return;const data={label,roles:rolesVal(f,'st-roles'),active:f.querySelector('#st-active').checked};
+    const ok=commit(()=>cfgEdit(c=>{if(s)Object.assign(c.statuses[i],data);else c.statuses.push({id:uid('st'),kind:'date',...data})}),s?'Etapa atualizada.':`Etapa “${label}” criada.`);if(ok)dlg.close()});
+}
+function cfgMaterials(){
+  const ms=(db.materials||[]).slice().sort((a,b)=>MAT_CATS.indexOf(a.cat)-MAT_CATS.indexOf(b.cat)||a.name.localeCompare(b.name,'pt-BR')),up=mode==='local'||!!assetsNS;
+  const h=`<div class="ph"><h2>Materiais (${ms.length})</h2>${up?'<button class="btn primary" data-act="new-material">+ Enviar material</button>':''}</div>${up?'':'<div class="banner info"><span>Enviar arquivos é permitido só para quem edita a página (perfil Gestor compartilhado como Editor).</span></div>'}
+  <p class="muted" style="margin-bottom:12px">Aceita PDF, Word (.docx), Excel (.xlsx), JPG e PNG. Cada material tem um controle de quem pode baixá-lo. A planilha modelo de cadastro de leads já é gerada pelo sistema na área Materiais.</p>`;
+  if(!ms.length)return h+`<section class="state"><h2>Nenhum material enviado</h2><p>Envie o contrato de intenção, o contrato de efetivação, materiais de marketing e o script de venda. A equipe baixa, completa e imprime.</p>${up?'<div class="ops"><button class="btn primary" data-act="new-material">Enviar o primeiro material</button></div>':''}</section>`;
+  return h+`<div class="tablewrap"><table class="stack"><thead><tr><th>Material</th><th>Arquivo</th><th>Quem tem acesso</th><th>Enviado em</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr style="cursor:default"><td><span class="nm">${esc(m.name)}</span><div class="sub">${esc(m.cat||'Outro')}</div></td><td data-l="Arquivo">${esc(m.fileName||'—')}<div class="sub">${esc(extOf(m.fileName))}${m.size?' · '+kb(m.size):''}</div></td><td data-l="Quem tem acesso">${rolesBadges(m.roles)}</td><td data-l="Enviado em" class="nowrap">${m.at?fmtDate(m.at):'—'}</td><td data-l=""><div class="ops" style="justify-content:flex-end"><button class="btn sm" data-act="dl-mat" data-id="${esc(m.id)}">Baixar</button><button class="btn sm" data-act="edit-material" data-id="${esc(m.id)}">Editar</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function materialForm(id){
+  const m=id?db.materials.find(x=>x.id===id):null,v=m||{name:'',cat:MAT_CATS[0],desc:'',roles:RK};
+  openDlg(head(m?'Editar material':'Enviar material')+fld('mt-name','Nome',`<input id="mt-name" value="${esc(v.name)}" autocomplete="off" placeholder="Ex.: Contrato de intenção — modelo 2026">`,null,true)+
+   fld('mt-cat','Tipo de material',`<select id="mt-cat">${MAT_CATS.map(c=>`<option ${c===v.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>`,null)+
+   fld('mt-desc','Descrição',`<textarea id="mt-desc" rows="2" placeholder="Quando usar, o que preencher">${esc(v.desc||'')}</textarea>`,null)+
+   fld('mt-file',m?'Substituir arquivo (opcional)':'Arquivo',`<input id="mt-file" type="file" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.doc">`,m?`Atual: ${esc(m.fileName)}`:'PDF, Word (.docx), Excel (.xlsx), JPG ou PNG.',!m)+
+   rolesPick('mt-roles',v.roles)+(m?`<p class="hint"><button type="button" class="link" data-act="del-material" data-id="${esc(m.id)}">Excluir material</button></p>`:'')+foot(m?'Salvar':'Enviar material'),
+  async f=>{const e={},name=val(f,'mt-name'),file=f.querySelector('#mt-file').files[0];if(!name)e['mt-name']='Informe o nome do material.';if(!m&&!file)e['mt-file']='Escolha o arquivo.';if(!showErrs(f,e))return;
+    const btn=f.querySelector('[type=submit]');let stored=null;
+    if(file){btn.disabled=true;btn.textContent='Enviando…';try{stored=await storeFile(file)}catch(er){btn.disabled=false;btn.textContent=m?'Salvar':'Enviar material';showErrs(f,{'mt-file':er&&er.message?er.message:'Não foi possível enviar o arquivo. Tente novamente.'});return}}
+    const data={name,cat:val(f,'mt-cat'),desc:val(f,'mt-desc'),roles:rolesVal(f,'mt-roles')};
+    if(stored)Object.assign(data,{fileName:file.name,size:file.size,assetId:stored.assetId||null,enc:stored.enc||'',data:stored.data||null,at:Date.now()});
+    const old=m&&stored?m.assetId:null;
+    const ok=commit(()=>{if(m)Object.assign(db.materials.find(x=>x.id===m.id),data);else db.materials.push({id:uid('mt'),...data})},m?'Material atualizado.':`Material “${name}” enviado.`);
+    if(ok){dlg.close();if(old&&assetsNS)assetsNS.delete(old).catch(()=>{})}else if(stored&&stored.assetId&&assetsNS)assetsNS.delete(stored.assetId).catch(()=>{})});
+}
+function cfgProfiles(){
+  const C=cfgMain(),us=USERS.filter(u=>u.inTeam||u.id===ME||(db.roles||[]).some(r=>r.id===u.id));
+  return `<section class="panel sec"><h2>Pessoas e perfis</h2><p class="muted" style="margin:4px 0 12px">Para alguém entrar no sistema, compartilhe esta página com a pessoa: <b>Gestor</b> e <b>Secretária</b> como Editor; <b>Vendedor</b> como Colaborador. Depois escolha o perfil aqui. Novos vendedores são cadastrados em Equipe.</p>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Pessoa</th><th>Perfil</th><th>Situação</th></tr></thead><tbody>${us.map(u=>`<tr style="cursor:default"><td><span class="nm">${esc(u.name)}</span><div class="sub">${esc(u.cargo||'')}${u.id===ME?' · você':''}</div></td><td data-l="Perfil"><select class="role-sel" data-id="${esc(u.id)}" aria-label="${esc('Perfil de '+u.name)}" ${u.id===ME||readOnly?'disabled':''}>${RK.map(r=>`<option value="${r}" ${roleOf(u.id)===r?'selected':''}>${ROLES[r]}</option>`).join('')}</select>${u.id===ME?'<div class="sub">Seu próprio perfil não pode ser alterado por você.</div>':''}</td><td data-l="Situação">${u.active?'Ativo':'<span class="sub">Inativo</span>'}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="panel sec"><h2>O que cada perfil acessa</h2><p class="muted" style="margin:4px 0 12px">Marque as áreas liberadas. O vendedor vê apenas os próprios leads, negócios e atividades; a secretária vê os de todos.</p>
+   <div class="tablewrap"><table class="matrix"><thead><tr><th>Área</th>${RK.map(r=>`<th class="c">${ROLES[r]}</th>`).join('')}</tr></thead><tbody>${AREAS.map(([a,l])=>`<tr><td>${esc(l)}</td>${RK.map(r=>{const fixed=r==='gestor'||a==='cfg_perfis';const on=r==='gestor'||(a!=='cfg_perfis'&&(C.access[r]||[]).includes(a));return `<td class="c"><input type="checkbox" class="acc-chk" data-r="${r}" data-a="${a}" ${on?'checked':''} ${fixed||readOnly?'disabled':''} aria-label="${esc(ROLES[r]+': '+l)}"></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+   <p class="hint" style="margin-top:8px">Gestor tem acesso a tudo. Perfis de usuário é exclusivo da gestão.</p></section>
+  ${mode==='local'?`<section class="panel sec"><h2>Visualizar como outro perfil</h2><p class="muted" style="margin:4px 0 10px">Veja o sistema exatamente como cada perfil enxerga, sem sair da sua conta.</p><div class="ops">${RK.map(r=>`<button class="btn ${ROLE===r?'primary':''}" data-act="view-as" data-v="${r}">${ROLES[r]}</button>`).join('')}</div></section>`:''}`;
+}
+/* Equipe — visão da secretária (cadastro e agenda, sem comissão) */
+function vTeamCad(){
+  const list=USERS.filter(u=>u.inTeam&&roleOf(u.id)!=='secretaria'),now=new Date();
+  const head=`<div class="pagehead"><div><h1>Equipe</h1><p>Cadastro dos vendedores, leads de cada um e agenda.</p></div>${can('equipe_cad')?'<button class="btn primary" data-act="add-seller">+ Adicionar vendedor</button>':''}</div>`;
+  if(!list.length)return head+`<section class="state"><h2>Nenhum vendedor cadastrado</h2><p>Cadastre os vendedores para encaminhar leads e acompanhar a agenda.</p></section>`;
+  return head+`<div class="tablewrap"><table class="stack"><thead><tr><th>Vendedor</th><th>Telefone</th><th>Situação</th><th class="num">Leads</th><th>Próximo compromisso</th><th class="num">Atrasadas</th></tr></thead><tbody>${list.map(u=>{const acts=db.activities.filter(a=>a.owner===u.id&&isOpenA(a)).sort(byDue),nx=acts.find(a=>parseDue(a.due)>=now),late=acts.filter(isLate).length,leads=db.contacts.filter(c=>c.owner===u.id&&isAssigned(c)).length;
+    return `<tr data-act="open-seller" data-id="${esc(u.id)}" tabindex="0"><td><span class="nm">${esc(u.name)}</span><div class="sub">${esc(u.cargo||'Vendedor')}</div></td><td data-l="Telefone" class="nowrap">${esc(u.phone||'—')}</td><td data-l="Situação">${u.active?'<span class="tag">Ativo</span>':'<span class="sub">Inativo</span>'}</td><td class="num" data-l="Leads">${leads}</td><td data-l="Próximo compromisso">${nx?`${esc(nx.title)}<div class="sub">${esc(fmtDue(nx.due))}</div>`:'<span class="sub">Nada agendado</span>'}</td><td class="num ${late?'late-t':''}" data-l="Atrasadas">${late}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function vSellerCad(id){
+  const u=USERS.find(x=>x.id===id);if(!u)return noAccess();
+  const acts=db.activities.filter(a=>a.owner===id&&isOpenA(a)).sort(byDue);
+  return `<a class="back" href="#equipe">← Voltar para Equipe</a><div class="dhead"><div><p class="crumb">Equipe</p><h1>${esc(u.name)}</h1><p class="co">${esc(u.cargo||'Vendedor')}${u.phone?' · '+esc(u.phone):''} · ${u.active?'Ativo':'Inativo'}</p></div><div class="acts">${can('equipe_cad')?`<button class="btn" data-act="edit-seller" data-id="${esc(id)}">Editar cadastro</button>`:''}</div></div>
+  ${leadsPanel(id)}<section class="panel sec"><div class="ph"><h2>Agenda (${acts.length})</h2><button class="btn sm primary" data-act="new-act" data-owner="${esc(id)}">+ Agendar</button></div>${acts.length?`<ul class="alist">${acts.map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade em aberto.</p>'}</section>`;
 }
 /* ---------- Equipe, comissão e desempenho ---------- */
 const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const monthLabel=m=>{const [y,mo]=m.split('-').map(Number);const t=new Date(y,mo-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
 const fmtPct=n=>n==null?'—':String(n).replace('.',',')+'%';
 const commOf=id=>(db.comp||[]).find(c=>c.id===id);
-const canSeeComp=id=>isAdmin||id===ME;
+const canSeeComp=id=>isAdmin||(id===ME&&ROLE!=='secretaria'&&cfgMain().sellerSeesComm);
 function rateAt(id,date){const c=commOf(id);if(!c||!Array.isArray(c.rates))return null;const r=c.rates.filter(x=>x.from<=date).sort((a,b)=>a.from<b.from?1:-1)[0];return r?Number(r.pct):null}
 const curRate=id=>{const c=commOf(id);if(!c||!Array.isArray(c.rates)||!c.rates.length)return null;return c.rates.filter(x=>x.from<=dayStr(new Date())).sort((a,b)=>a.from<b.from?1:-1)[0]||null};
 const paysOf=d=>Array.isArray(d.payments)?d.payments:[];
-function commissionRows(id,month){const rows=[];db.deals.filter(d=>d.owner===id).forEach(d=>paysOf(d).filter(p=>String(p.date).startsWith(month)).forEach(p=>{const pct=rateAt(id,p.date);rows.push({d,p,pct,value:pct==null?null:Math.round(p.amount*pct)/100})}));return rows.sort((a,b)=>a.p.date<b.p.date?-1:1)}
+function commissionRows(id,month){const rows=[],integral=cfgMain().commMode==='integral';db.deals.filter(d=>d.owner===id).forEach(d=>{const ps=paysOf(d);if(integral){const tot=sum(ps.map(p=>p.amount));if(!d.value||tot<d.value)return;const last=ps.map(p=>p.date).sort().pop();if(!String(last).startsWith(month))return;const pct=rateAt(id,last);rows.push({d,p:{id:'int',date:last,amount:tot,note:'Pagamento integral'},pct,value:pct==null?null:Math.round(tot*pct)/100});return}ps.filter(p=>String(p.date).startsWith(month)).forEach(p=>{const pct=rateAt(id,p.date);rows.push({d,p,pct,value:pct==null?null:Math.round(p.amount*pct)/100})})});return rows.sort((a,b)=>a.p.date<b.p.date?-1:1)}
 function sellerStats(id,month){
   const acts=db.activities.filter(a=>a.owner===id),doneM=acts.filter(a=>a.status==='Concluída'&&a.doneAt&&dayStr(new Date(a.doneAt)).startsWith(month));
   const onTime=doneM.filter(a=>dayDiff(parseDue(a.due),new Date(a.doneAt))<=0).length,open=db.deals.filter(d=>d.owner===id&&OPEN.includes(d.stage));
@@ -1097,7 +1347,7 @@ function sellerStats(id,month){
 const discipline=st=>st.late.length?{t:'late',l:'Com atrasos'}:st.punct!=null&&st.punct<80?{t:'attn',l:'Pontualidade baixa'}:st.attn.length?{t:'attn',l:'Negócios em atenção'}:{t:'',l:'Em dia'};
 function paysPanel(d){
   const ps=paysOf(d).slice().sort((a,b)=>a.date<b.date?1:-1),rec=sum(ps.map(p=>p.amount)),tot=d.value||0,pc=tot?Math.min(100,Math.round(rec/tot*100)):0;
-  let comm='';if(canSeeComp(d.owner)){const rs=ps.map(p=>rateAt(d.owner,p.date));comm=rs.some(r=>r==null)?`<p class="sub">Comissão: percentual de ${esc(uname(d.owner))} não definido.${isAdmin?' Defina na área Equipe.':''}</p>`:`<p class="sub">Comissão de ${esc(uname(d.owner))} sobre o recebido: <b>${esc(BRL.format(sum(ps.map((p,i)=>Math.round(p.amount*rs[i])/100))))}</b>${isAdmin?'':' (visível só para você e a gestão)'}</p>`}
+  let comm='';if(canSeeComp(d.owner)&&cfgMain().commMode==='integral'&&(!d.value||rec<d.value))comm='<p class="sub">Comissão liberada só após o pagamento integral (regra em Configuração → Comissionamento).</p>';else if(canSeeComp(d.owner)){const rs=ps.map(p=>rateAt(d.owner,p.date));comm=rs.some(r=>r==null)?`<p class="sub">Comissão: percentual de ${esc(uname(d.owner))} não definido.${isAdmin?' Defina na área Equipe.':''}</p>`:`<p class="sub">Comissão de ${esc(uname(d.owner))} sobre o recebido: <b>${esc(BRL.format(sum(ps.map((p,i)=>Math.round(p.amount*rs[i])/100))))}</b>${isAdmin?'':' (visível só para você e a gestão)'}</p>`}
   return `<section class="panel" style="margin-bottom:20px" aria-labelledby="pyT"><div class="ph"><h2 id="pyT">Recebimentos</h2><button class="btn sm primary" data-act="add-pay" data-id="${d.id}">+ Registrar recebimento</button></div>
   <div class="payline"><span>Recebido <b>${esc(BRL.format(rec))}</b> de ${esc(money(d.value))}${tot?` · ${pc}%`:''}</span>${tot&&rec<tot?`<span class="muted">Falta receber ${esc(BRL.format(tot-rec))}</span>`:''}</div>${tot?`<div class="bar" style="margin-bottom:12px"><i style="width:${pc}%"></i></div>`:''}
   ${ps.length?`<ul class="log">${ps.map(p=>`<li style="grid-template-columns:96px minmax(0,1fr) auto"><time>${esc(parseDay(p.date).toLocaleDateString('pt-BR'))}</time><span><b>${esc(BRL.format(p.amount))}</b>${p.note?' · '+esc(p.note):''}</span><button class="link" data-act="del-pay" data-id="${d.id}" data-p="${esc(p.id)}">Excluir</button></li>`).join('')}</ul>`:'<p class="muted">Nenhum recebimento registrado. A comissão só é devida quando o cliente paga: registre cada valor recebido aqui.</p>'}${comm}</section>`;
@@ -1105,6 +1355,7 @@ function paysPanel(d){
 function teamList(){return USERS.filter(u=>u.inTeam||db.deals.some(d=>d.owner===u.id&&(OPEN.includes(d.stage)||paysOf(d).length)))}
 function monthCtl(){return `<label class="mctl">Mês <input type="month" id="tmonth" value="${esc(teamMonth)}"></label>`}
 function vTeam(){
+  if(ROLE==='secretaria'||(!isAdmin&&can('equipe_cad')&&ROLE!=='vendedor'))return vTeamCad();
   if(!teamMonth)teamMonth=monthNow();
   if(!isAdmin)return ME?vSeller(ME):`<section class="state"><h2>Entre na sua conta</h2><p>Seu desempenho e sua comissão aparecem aqui quando você abre a página com a sua conta.</p></section>`;
   const list=teamList(),act=list.filter(u=>u.active),stats=Object.fromEntries(list.map(u=>[u.id,sellerStats(u.id,teamMonth)]));
@@ -1124,22 +1375,23 @@ function vTeam(){
   <p class="muted" style="margin-top:16px;font-size:14px">Percentuais e comissões ficam protegidos: só você e quem edita a página veem os de todos; cada vendedor vê apenas os próprios, na aba Meu desempenho.</p>`;
 }
 function vSeller(id){
+  if(ROLE==='secretaria')return vSellerCad(id);
   if(!teamMonth)teamMonth=monthNow();
   const u=USERS.find(x=>x.id===id);
   if(!u||(!isAdmin&&id!==ME))return `<section class="state"><h2>Vendedor não encontrado</h2><p>O cadastro pode ter sido removido ou você não tem acesso a ele.</p><div class="ops"><a class="btn primary" href="#equipe">Voltar</a></div></section>`;
-  const self=id===ME&&!isAdmin,st=sellerStats(id,teamMonth),c=commOf(id),r=curRate(id),pd=c?.paid?.[teamMonth],ds=discipline(st);
+  const self=id===ME&&!isAdmin,showC=canSeeComp(id),st=sellerStats(id,teamMonth),c=commOf(id),r=curRate(id),pd=c?.paid?.[teamMonth],ds=discipline(st);
   const rates=c&&Array.isArray(c.rates)?c.rates.slice().sort((a,b)=>a.from<b.from?1:-1):[];
   return `${self?'':`<a class="back" href="#equipe">← Voltar para Equipe</a>`}<div class="dhead"><div><p class="crumb">${self?'Minha área':'Equipe'}</p><h1>${esc(u.name)}</h1><p class="co">${esc(u.cargo||'Vendedor')}${u.phone?' · '+esc(u.phone):''} · ${u.active?'Ativo':'Inativo'}</p></div><div class="acts">${monthCtl()}${isAdmin?`<button class="btn" data-act="edit-seller" data-id="${esc(id)}">Editar cadastro</button>`:''}</div></div>
-  <div class="kpis"><div class="kpi"><span class="k">Comissão de ${esc(monthLabel(teamMonth).toLowerCase())}</span><span class="v">${st.comm==null?'—':moneyShort(st.comm)}</span><span class="c">${st.comm==null?'Percentual não definido':pd?'Paga em '+fmtDate(pd.at):st.comm>0?'A pagar':'Nenhum recebimento no mês'}</span></div>
+  <div class="kpis">${showC?`<div class="kpi"><span class="k">Comissão de ${esc(monthLabel(teamMonth).toLowerCase())}</span><span class="v">${st.comm==null?'—':moneyShort(st.comm)}</span><span class="c">${st.comm==null?'Percentual não definido':pd?'Paga em '+fmtDate(pd.at):st.comm>0?'A pagar':'Nenhum recebimento no mês'}</span></div>`:''}
   <div class="kpi"><span class="k">Recebido no mês</span><span class="v">${moneyShort(st.base)}</span><span class="c">${plural(st.rows.length,'recebimento','recebimentos')} de clientes</span></div>
   <div class="kpi ${st.punct!=null&&st.punct<80?'warn':''}"><span class="k">Pontualidade no follow-up</span><span class="v">${st.punct==null?'—':st.punct+'%'}</span><span class="c">${st.done?`${st.onTime} de ${st.done} no prazo`:'Nenhuma atividade concluída no mês'}</span></div>
   <div class="kpi ${st.attn.length?'attn':''}"><span class="k">Carteira em aberto</span><span class="v">${moneyShort(st.pipeline)}</span><span class="c">${plural(st.open.length,'negócio','negócios')} · ${plural(st.attn.length,'em atenção','em atenção')}</span></div></div>
   ${leadsPanel(id)}
-  <div class="tgrid sec"><section class="panel"><div class="ph"><h2>Comissão</h2>${isAdmin?`<button class="btn sm" data-act="set-rate" data-id="${esc(id)}">Alterar percentual</button>`:''}</div>
+  <div class="tgrid sec">${showC?`<section class="panel"><div class="ph"><h2>Comissão</h2>${isAdmin?`<button class="btn sm" data-act="set-rate" data-id="${esc(id)}">Alterar percentual</button>`:''}</div>
    <p>${r?`Percentual vigente: <b>${fmtPct(r.pct)}</b> desde ${esc(parseDay(r.from).toLocaleDateString('pt-BR'))}, aplicado sobre cada valor recebido.`:`<span class="late-t">Percentual não definido.</span> ${isAdmin?'Defina para calcular a comissão.':'Fale com a gestão.'}`}</p>
    ${st.rows.length?`<div class="tablewrap" style="margin-top:12px"><table class="stack"><thead><tr><th>Negócio</th><th>Recebido em</th><th class="num">Valor</th><th class="num">%</th><th class="num">Comissão</th></tr></thead><tbody>${st.rows.map(x=>`<tr data-act="open-deal" data-id="${x.d.id}" tabindex="0"><td><span class="nm">${esc(x.d.name)}</span><div class="sub">${esc(x.p.note||compOf(x.d))}</div></td><td data-l="Recebido em" class="nowrap">${esc(parseDay(x.p.date).toLocaleDateString('pt-BR'))}</td><td class="num" data-l="Valor">${esc(BRL.format(x.p.amount))}</td><td class="num" data-l="%">${fmtPct(x.pct)}</td><td class="num" data-l="Comissão">${x.value==null?'—':esc(BRL.format(x.value))}</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin-top:10px">Nenhum recebimento de cliente em ${esc(monthLabel(teamMonth).toLowerCase())}. A comissão aparece quando um pagamento é registrado num negócio ganho.</p>`}
    ${isAdmin&&(st.comm||0)>0?`<div class="stagebtns" style="margin:14px 0 0">${pd?`<span class="tag done">Paga em ${fmtDate(pd.at)} · ${esc(BRL.format(pd.amount))}</span><button class="link" data-act="unmark-paid" data-id="${esc(id)}">Desfazer pagamento</button>`:`<button class="btn sm primary" data-act="mark-paid" data-id="${esc(id)}">Marcar ${esc(BRL.format(st.comm))} como paga</button>`}</div>`:''}
-   ${rates.length>1?`<details class="more"><summary>Histórico de percentuais (${rates.length})</summary><ul class="log">${rates.map(x=>`<li><time>${esc(parseDay(x.from).toLocaleDateString('pt-BR'))}</time><span>${fmtPct(x.pct)}</span></li>`).join('')}</ul></details>`:''}</section>
+   ${rates.length>1?`<details class="more"><summary>Histórico de percentuais (${rates.length})</summary><ul class="log">${rates.map(x=>`<li><time>${esc(parseDay(x.from).toLocaleDateString('pt-BR'))}</time><span>${fmtPct(x.pct)}</span></li>`).join('')}</ul></details>`:''}</section>`:''}
   <section class="panel"><div class="ph"><h2>Disciplina de follow-up</h2>${ds.t?`<span class="seal ${ds.t==='late'?'late':''}">${ds.l}</span>`:`<span class="tag">${ds.l}</span>`}</div>
    ${st.late.length?`<h3 style="font-size:15px;color:var(--late)">Atrasadas agora (${st.late.length})</h3><ul class="alist">${st.late.map(a=>actRow(a)).join('')}</ul>`:'<p class="muted">Nenhuma atividade atrasada.</p>'}
    ${st.noNext.length?`<h3 style="font-size:15px;margin-top:14px">Negócios sem próxima ação (${st.noNext.length})</h3><ul class="log">${st.noNext.map(d=>`<li style="grid-template-columns:minmax(0,1fr) auto"><a href="#negocio-${d.id}">${esc(d.name)}</a><span class="muted">${esc(d.stage)}</span></li>`).join('')}</ul>`:''}
@@ -1151,6 +1403,7 @@ function sellerForm(id){
    `<div class="row2">${fld('s-cargo','Cargo',`<input id="s-cargo" value="${esc(u.cargo)}" placeholder="Ex.: Executiva de contas">`,null)}${fld('s-phone','Telefone',`<input id="s-phone" type="tel" value="${esc(u.phone)}">`,null)}</div>`+
    `<label class="chk"><input type="checkbox" id="s-active" ${u.active?'checked':''}> Ativo (aparece como opção de responsável)</label><p class="hint">Inativar mantém o histórico de negócios e comissões.</p>`+foot('Salvar'),
   f=>{const e={};if(u.named&&!val(f,'s-name'))e['s-name']='Informe o nome.';if(!showErrs(f,e))return;
+    if(f.querySelector('#s-active').checked&&t.active===false&&roleOf(id)==='vendedor'&&activeSellers().length>=MAX_SELLERS){showErrs(f,{'s-active':''});toast(`Limite de ${MAX_SELLERS} vendedores ativos atingido. Inative outro vendedor antes de reativar este.`,{kind:'err'});return}
     const ok=commit(()=>{const ix=db.team.findIndex(x=>x.id===id),nt={...t,cargo:val(f,'s-cargo'),phone:val(f,'s-phone'),active:f.querySelector('#s-active').checked};if(u.named)nt.name=val(f,'s-name');if(ix>-1)db.team[ix]=nt;else db.team.push(nt)},'Cadastro atualizado.');if(ok)dlg.close()});
 }
 function parsePct(s){s=String(s).trim().replace('%','').replace(',','.');if(!s)return NaN;const n=Number(s);return isFinite(n)&&n>=0&&n<=100?n:NaN}
@@ -1166,10 +1419,11 @@ function addSellerForm(){
   openDlg(head('Adicionar vendedor')+(shared?`<div class="radios" role="radiogroup"><label class="chk"><input type="radio" name="s-kind" value="org" checked> Pessoa da organização</label><label class="chk"><input type="radio" name="s-kind" value="manual"> Sem conta (só o nome)</label></div>
    <div id="k-org">${fld('s-search','Buscar por nome ou e-mail','<input id="s-search" type="search" autocomplete="off" placeholder="Digite para buscar">','Para a pessoa usar o CRM, compartilhe também a página com ela como Colaboradora.',true)}<ul class="picklist" id="s-res"></ul></div>`:'')+
    `<div id="k-man" ${shared?'hidden':''}>${fld('s-mname','Nome',`<input id="s-mname" autocomplete="off">`,shared?'Use para quem não acessa o sistema; a gestão registra os negócios no nome dela.':null,true)}</div>`+
-   `<div class="row2">${fld('s-cargo','Cargo','<input id="s-cargo" value="Executivo(a) de vendas">',null)}${fld('s-pct','Comissão (%)','<input id="s-pct" inputmode="decimal" placeholder="Ex.: 5">','Pode definir depois.')}</div>`+foot('Adicionar'),
+   `<div class="row2">${fld('s-cargo','Cargo','<input id="s-cargo" value="Executivo(a) de vendas">',null)}${isAdmin?fld('s-pct','Comissão (%)','<input id="s-pct" inputmode="decimal" placeholder="Ex.: 5">','Pode definir depois.'):''}</div>`+foot('Adicionar'),
   f=>{const kind=shared?f.querySelector('[name=s-kind]:checked').value:'manual',e={},pctS=val(f,'s-pct'),pct=pctS?parsePct(pctS):null;
     if(kind==='org'&&!picked)e['s-search']='Escolha uma pessoa na lista de resultados.';if(kind==='manual'&&!val(f,'s-mname'))e['s-mname']='Informe o nome do vendedor.';if(Number.isNaN(pct))e['s-pct']='Percentual entre 0 e 100, ex.: 5.';
     if(kind==='org'&&picked&&db.team.some(t=>t.id===picked.id))e['s-search']='Essa pessoa já está na equipe.';
+    if(activeSellers().length>=MAX_SELLERS){toast(`Limite de ${MAX_SELLERS} vendedores ativos atingido.`,{kind:'err'});return}
     if(!showErrs(f,e))return;
     const id=kind==='org'?picked.id:uid('s'),name=kind==='org'?picked.name:val(f,'s-mname'),now=Date.now();
     const ok=commit(()=>{const t={id,cargo:val(f,'s-cargo'),phone:'',active:true,joinedAt:now};if(kind==='manual')t.name=name;db.team.push(t);if(pct!=null)db.comp.push({id,rates:[{from:dayStr(new Date()),pct}],paid:{}})},`${name} adicionado à equipe.`,{label:'Abrir',fn:()=>go('vendedor-'+enc(id))});if(ok)dlg.close()},
@@ -1219,6 +1473,7 @@ function dealForm(id,preset={}){
   openDlg(head(d?'Editar negócio':'Novo negócio')+(d?'':'<p class="note-in">O negócio começa no estágio <b>Entrada</b> e aparece na lista e no quadro assim que for criado. Só o nome é obrigatório.</p>')+
    fld('f-name','Nome do negócio',`<input id="f-name" value="${esc(v.name)}" placeholder="Ex.: Climatização da nova sede" autocomplete="off">`,null,true)+
    fld('f-contact','Empresa ou pessoa relacionada',`<select id="f-contact"><option value="">Sem contato vinculado</option><option value="__new">+ Cadastrar novo contato</option>${contactOptsHTML(v.contactId)}</select>`,null)+
+   `<div class="row2">${fld('f-product','Produto',`<select id="f-product"><option value="">Sem produto</option>${prodOpts(v.productId||'')}</select>`,null)}${fld('f-inst','Nº de parcelas',`<input id="f-inst" type="number" min="1" max="120" value="${v.installments||''}" placeholder="À vista">`,null)}</div>`+
    `<div class="row2" id="newc" hidden>${fld('f-ncname','Nome do novo contato','<input id="f-ncname" autocomplete="off">',null,true)}${fld('f-nccomp','Empresa','<input id="f-nccomp" autocomplete="off">',null)}</div>`+
    `<div class="row2">${fld('f-value','Valor estimado (R$)',`<input id="f-value" inputmode="decimal" value="${v.value==null?'':esc(String(v.value).replace('.',','))}" placeholder="Vazio se ainda não souber">`,valueHint(v.value==null?'':String(v.value)))}${fld('f-deadline','Prazo',`<input id="f-deadline" type="date" value="${esc(v.deadline||'')}">`,'Data esperada de fechamento.')}</div>`+
    fld('f-owner','Responsável',`<select id="f-owner">${userOpts(v.owner)}</select>`,null)+
@@ -1236,7 +1491,7 @@ function dealForm(id,preset={}){
     const now=Date.now();let newId=d?d.id:uid('d');
     const ok=commit(()=>{
       let cid=cSel;if(cSel==='__new'){cid=uid('c');db.contacts.push({id:cid,name:val(f,'f-ncname'),company:val(f,'f-nccomp'),phone:'',email:'',owner:val(f,'f-owner'),createdAt:now})}
-      const data={name,contactId:cid,value,owner:val(f,'f-owner'),deadline:val(f,'f-deadline'),notes:val(f,'f-notes')};
+      const data={name,contactId:cid,value,owner:val(f,'f-owner'),deadline:val(f,'f-deadline'),notes:val(f,'f-notes'),productId:val(f,'f-product'),installments:parseInt(val(f,'f-inst'),10)||null};
       if(d){const x=dealOf(d.id);const ch=[];if(x.value!==value)ch.push('valor');if(x.owner!==data.owner)ch.push('responsável');if(x.deadline!==data.deadline)ch.push('prazo');if(x.name!==name)ch.push('nome');Object.assign(x,data,{updatedAt:now});x.log.push({at:now,text:'Dados alterados'+(ch.length?': '+ch.join(', '):'')})}
       else{db.deals.push({id:newId,...data,stage:'Entrada',createdAt:now,updatedAt:now,stageChangedAt:now,closedAt:null,lostReason:'',prevStage:'',log:[{at:now,text:'Negócio criado em Entrada'}]});
         if(na.title)db.activities.push({id:uid('a'),type:na.type,title:na.title,dealId:newId,contactId:cid||'',owner:data.owner,due:na.date+'T'+na.time,priority:'Média',status:'Pendente',notes:'',createdAt:now,doneAt:null});
@@ -1244,12 +1499,12 @@ function dealForm(id,preset={}){
     },d?'Alterações salvas.':`Negócio “${name}” criado em Entrada.`,d?{}:{label:'Abrir',fn:()=>go('negocio-'+newId)});
     if(ok)dlg.close();
   },
-  f=>{const vi=f.querySelector('#f-value'),h=f.querySelector('#f-value-h');vi.addEventListener('input',()=>h.textContent=valueHint(vi.value));const cs=f.querySelector('#f-contact');cs.addEventListener('change',()=>{f.querySelector('#newc').hidden=cs.value!=='__new'})});
+  f=>{const vi=f.querySelector('#f-value'),h=f.querySelector('#f-value-h');vi.addEventListener('input',()=>h.textContent=valueHint(vi.value));const cs=f.querySelector('#f-contact');cs.addEventListener('change',()=>{f.querySelector('#newc').hidden=cs.value!=='__new'});const ps=f.querySelector('#f-product');ps.addEventListener('change',()=>{const pr=ps.selectedOptions[0]?.dataset.price;if(pr&&!vi.value.trim()){vi.value=String(pr).replace('.',',');h.textContent=valueHint(vi.value)}})});
 }
 
 function actForm(id,preset={}){
   const a=id?db.activities.find(x=>x.id===id):null,nh=nextHour();
-  const v=a?{...a,date:a.due.split('T')[0],time:a.due.split('T')[1]}:{type:preset.type||'ligacao',title:preset.title||'',dealId:preset.dealId||'',contactId:preset.contactId||(preset.dealId?dealOf(preset.dealId)?.contactId:'')||'',owner:preset.dealId?(dealOf(preset.dealId)?.owner||ME):ME,date:nh.date,time:nh.time,priority:'Média',status:'Pendente',notes:''};
+  const v=a?{...a,date:a.due.split('T')[0],time:a.due.split('T')[1]}:{type:preset.type||'ligacao',title:preset.title||'',dealId:preset.dealId||'',contactId:preset.contactId||(preset.dealId?dealOf(preset.dealId)?.contactId:'')||'',owner:preset.owner||(preset.dealId?(dealOf(preset.dealId)?.owner||ME):ME),date:nh.date,time:nh.time,priority:'Média',status:'Pendente',notes:''};
   const late=a&&isLate(a);
   const dOpts=`<option value="">Nenhum negócio</option><optgroup label="Em aberto">${db.deals.filter(d=>OPEN.includes(d.stage)).map(d=>`<option value="${d.id}" ${d.id===v.dealId?'selected':''}>${esc(d.name)} — ${esc(compOf(d))}</option>`).join('')}</optgroup><optgroup label="Histórico">${db.deals.filter(d=>!OPEN.includes(d.stage)).map(d=>`<option value="${d.id}" ${d.id===v.dealId?'selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`;
   openDlg(head(a?(late?'Reagendar atividade':'Editar atividade'):'Nova atividade')+(late?`<p class="note-in">Esta atividade está <b>${esc(lateLabel(a).toLowerCase())}</b>. Escolha uma nova data ou conclua-a pela lista.</p>`:'')+
@@ -1312,7 +1567,7 @@ document.addEventListener('click',e=>{
     case 'new-deal':if(state==='ready')dealForm(null,{contactId:el.dataset.contact});break;
     case 'edit-deal':dealForm(id);break;
     case 'del-deal':{const d=dealOf(id),acts=actsOf(id);confirmDlg('Excluir este negócio?',`“${esc(d.name)}” e ${plural(acts.length,'atividade','atividades')} serão removidos. Se o negócio só não foi fechado, prefira “Marcar como perdido”: ele continua no histórico.`,'Excluir negócio',()=>{const sd=clone(d),sa=clone(acts);if(commit(()=>{db.deals=db.deals.filter(x=>x.id!==id);db.activities=db.activities.filter(a=>a.dealId!==id)},'Negócio excluído.',{label:'Desfazer',fn:()=>commit(()=>{db.deals.push(sd);db.activities.push(...sa)},'Negócio restaurado.')}))go(backTo&&!isDetail(backTo)?backTo:'negocios')},true);break}
-    case 'new-act':actForm(null,{dealId:el.dataset.deal,contactId:el.dataset.contact,type:el.dataset.type,title:el.dataset.title});break;
+    case 'new-act':actForm(null,{dealId:el.dataset.deal,contactId:el.dataset.contact,type:el.dataset.type,title:el.dataset.title,owner:el.dataset.owner});break;
     case 'edit-act':actForm(id);break;
     case 'done-act':{const a=db.activities.find(x=>x.id===id);setAct(id,x=>{x.status='Concluída';x.doneAt=Date.now()},'Atividade concluída. Ela saiu das pendências e ficou no histórico.',{label:'Agendar próximo passo',fn:()=>actForm(null,{dealId:a.dealId,contactId:a.contactId})});break}
     case 'start-act':setAct(id,x=>{x.status='Em andamento'},'Atividade marcada como em andamento.');break;
@@ -1342,6 +1597,21 @@ document.addEventListener('click',e=>{
     case 'close-dlg':dlg.close();break;
     case 'import-leads':if(state==='ready')importDialog();break;
     case 'fwd':if(state==='ready')fwdDlg(id);break;
+    case 'view-as':sim.viewAs=v==='gestor'?'':v;saveSim();loadPrefs();go(firstRoute()||'visao-geral');render();break;
+    case 'new-product':productForm(null);break;
+    case 'edit-product':productForm(id);break;
+    case 'del-product':{const pr=db.products.find(x=>x.id===id);if(pr)confirmDlg('Excluir produto?',`“${esc(pr.name)}” será removido da lista de produtos.`,'Excluir',()=>{commit(()=>{db.products=db.products.filter(x=>x.id!==id)},'Produto excluído.')},true);break}
+    case 'new-status':statusForm(null);break;
+    case 'edit-status':statusForm(Number(v));break;
+    case 'st-move':{const i=Number(v),dir=Number(el.dataset.dir);commit(()=>cfgEdit(c=>{const j=i+dir;if(j<0||j>=c.statuses.length)return;[c.statuses[i],c.statuses[j]]=[c.statuses[j],c.statuses[i]]}),'Ordem das etapas atualizada.');break}
+    case 'del-status':{const i=Number(v),s0=cfgMain().statuses[i];confirmDlg('Excluir etapa?',`“${esc(s0.label)}” deixa de aparecer nos negócios. As datas já registradas ficam guardadas no histórico.`,'Excluir',()=>{commit(()=>cfgEdit(c=>{c.statuses.splice(i,1)}),'Etapa excluída.')},true);break}
+    case 'new-material':materialForm(null);break;
+    case 'edit-material':materialForm(id);break;
+    case 'del-material':{const m=db.materials.find(x=>x.id===id);if(m)confirmDlg('Excluir material?',`“${esc(m.name)}” deixa de estar disponível para download. O arquivo é apagado.`,'Excluir',()=>{const aid=m.assetId;const ok=commit(()=>{db.materials=db.materials.filter(x=>x.id!==id)},'Material excluído.');if(ok&&aid&&assetsNS)assetsNS.delete(aid).catch(()=>{})},true);break}
+    case 'dl-mat':{const m=db.materials.find(x=>x.id===id);if(m)downloadMaterial(m);break}
+    case 'dl-template':downloadTemplate();break;
+    case 'dl-leads':dlLeads(db.contacts.filter(c=>c.owner===id&&isAssigned(c)),'leads-'+norm(uname(id)).replace(/[^a-z0-9]+/g,'-'));break;
+    case 'ms-today':setMs(id,v,dayStr(new Date()));break;
     case 'noop':break;
     case 'pick-leads':prefs.cf='semv';prefs.cq='';prefs.cowner='todos';prefs.cchan='todos';savePrefs();go('contatos');break;
     case 'slfilter':prefs.sl=v;savePrefs();render();break;
@@ -1349,7 +1619,7 @@ document.addEventListener('click',e=>{
     case 'cfilter':prefs.cf=v;savePrefs();contactResults();break;
     case 'conf':{const f=el.dataset.f;commit(()=>{contactOf(id)[f]=v},v==='sim'?(f==='cfm'?'Cadastro no CFM confirmado.':'Cadastro bancário confirmado.'):'Confirmação desfeita.');break}
     case 'open-seller':if(dlg.open)dlg.close();go('vendedor-'+enc(id));break;
-    case 'add-seller':if(!isAdmin)break;addSellerForm();break;
+    case 'add-seller':if(!canCadSeller()||sellerLimitHit())break;addSellerForm();break;
     case 'edit-seller':sellerForm(id);break;
     case 'set-rate':rateForm(id);break;
     case 'mark-paid':{const st=sellerStats(id,teamMonth),m=teamMonth,n=uname(id);if(st.comm==null)break;commit(()=>{let c=db.comp.find(x=>x.id===id);if(!c){c={id,rates:[],paid:{}};db.comp.push(c)}c.paid={...(c.paid||{}),[m]:{at:Date.now(),amount:st.comm}}},`Comissão de ${n} (${monthLabel(m).toLowerCase()}) marcada como paga.`,{label:'Desfazer',fn:()=>commit(()=>{const c=db.comp.find(x=>x.id===id);if(c&&c.paid){const p={...c.paid};delete p[m];c.paid=p}},'Pagamento desfeito.')});break}
@@ -1371,6 +1641,14 @@ document.addEventListener('dragend',()=>{document.body.classList.remove('draggin
 document.addEventListener('dragover',e=>{const z=e.target.closest?.('[data-drop]');if(!z)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')});
 document.addEventListener('drop',e=>{const z=e.target.closest?.('[data-drop]');if(!z)return;e.preventDefault();z.classList.remove('over');document.body.classList.remove('dragging');const id=e.dataTransfer.getData('text/plain');if(id)requestMove(id,z.dataset.drop)});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.classList.contains('ms-date'))setMs(t.dataset.deal,t.dataset.ms,t.value);
+  else if(t.classList.contains('ms-inst')){const n=parseInt(t.value,10)||null;commit(()=>{const d=dealOf(t.dataset.deal);d.installments=n;d.updatedAt=Date.now()},n?`Pagamento em ${plural(n,'parcela','parcelas')}.`:'Número de parcelas removido.')}
+  else if(t.classList.contains('role-sel')){const uid0=t.dataset.id,r=t.value,u=USERS.find(x=>x.id===uid0);if(r==='vendedor'&&roleOf(uid0)!=='vendedor'&&u&&u.active&&u.inTeam&&activeSellers().length>=MAX_SELLERS){t.value=roleOf(uid0);toast(`Limite de ${MAX_SELLERS} vendedores ativos atingido.`,{kind:'err'});return}commit(()=>{const x=db.roles.find(y=>y.id===uid0);if(x){x.role=r;x.updatedAt=Date.now()}else db.roles.push({id:uid0,role:r,updatedAt:Date.now()})},`${u?u.name:'Pessoa'} agora tem o perfil ${ROLES[r]}.`)}
+  else if(t.classList.contains('acc-chk')){const r=t.dataset.r,a=t.dataset.a,on=t.checked,l=(AREAS.find(x=>x[0]===a)||[])[1];commit(()=>cfgEdit(c=>{const cur=new Set(c.access[r]||[]);on?cur.add(a):cur.delete(a);c.access={...c.access,[r]:[...cur]}}),`${ROLES[r]}: ${on?'acesso liberado':'acesso removido'} em ${l}.`)}
+  else if(t.name==='cmode')commit(()=>cfgEdit(c=>{c.commMode=t.value}),t.value==='integral'?'Comissão passa a ser devida só após o pagamento integral.':'Comissão passa a ser devida a cada pagamento recebido.');
+  else if(t.id==='cseller')commit(()=>cfgEdit(c=>{c.sellerSeesComm=t.checked}),t.checked?'Cada vendedor passa a ver a própria comissão.':'Vendedores deixam de ver comissões.');
+});
 window.addEventListener('hashchange',()=>{scrollMap[curRoute]=window.scrollY;const r=route();if(isDetail(r)&&!isDetail(curRoute))backTo=curRoute||'negocios';curRoute=r;if(dlg.open)dlg.close();render();window.scrollTo(0,isDetail(r)?0:(scrollMap[r]||0))});
 setInterval(()=>{if(state==='ready'&&!dlg.open&&!document.activeElement?.matches('input'))render()},60000);
 const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
