@@ -71,7 +71,7 @@ import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/comp
 const PAGE_TITLES: Record<string, string> = {
   '/inbox': 'Inbox',
   '/messaging': 'Mensagens',
-  '/dashboard': 'Visão Geral',
+  '/dashboard': 'Dashboard',
   '/boards': 'Boards',
   '/pipeline': 'Boards',
   '/contacts': 'Contatos',
@@ -302,7 +302,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {[
             { to: '/inbox', icon: Inbox, label: 'Inbox', prefetch: 'inbox' as const, badge: undefined },
             { to: '/messaging', icon: MessageSquare, label: 'Mensagens', prefetch: undefined, badge: unreadMessagesCount },
-            { to: '/dashboard', icon: LayoutDashboard, label: 'Visão Geral', prefetch: 'dashboard' as const, badge: undefined },
+            { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', prefetch: 'dashboard' as const, badge: undefined },
             { to: '/boards', icon: KanbanSquare, label: 'Boards', prefetch: 'boards' as const, badge: undefined },
             { to: '/contacts', icon: Users, label: 'Contatos', prefetch: 'contacts' as const, badge: undefined },
             { to: '/activities', icon: CheckSquare, label: 'Atividades', prefetch: 'activities' as const, badge: undefined },

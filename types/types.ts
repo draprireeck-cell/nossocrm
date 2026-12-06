@@ -285,6 +285,8 @@ export interface Activity {
   /** IDs dos contatos participantes (opcional). */
   participantContactIds?: string[];
   dealTitle: string;
+  /** Responsável pela atividade (activities.owner_id). */
+  ownerId?: string;
   type: 'CALL' | 'MEETING' | 'EMAIL' | 'TASK' | 'NOTE' | 'STATUS_CHANGE';
   title: string;
   description?: string;

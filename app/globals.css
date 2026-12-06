@@ -12,22 +12,28 @@
   --font-serif: 'Cinzel', serif;
 
   /* Primary Colors */
-  --color-primary-50: #f0f9ff;
-  --color-primary-100: #e0f2fe;
-  --color-primary-200: #bae6fd;
-  --color-primary-300: #7dd3fc;
-  --color-primary-400: #38bdf8;
-  --color-primary-500: #0ea5e9;
-  --color-primary-600: #0284c7;
-  --color-primary-700: #0369a1;
-  --color-primary-800: #075985;
-  --color-primary-900: #0c4a6e;
+  --color-primary-50: #ecfdfb;
+  --color-primary-100: #cbf8f2;
+  --color-primary-200: #9af0e6;
+  --color-primary-300: #62e6d8;
+  --color-primary-400: #2fd0c1;
+  --color-primary-500: #13a69b;
+  --color-primary-600: #0b7f77;
+  --color-primary-700: #0e7670;
+  --color-primary-800: #115e5a;
+  --color-primary-900: #134e4b;
 
   /* Dark Theme Colors */
-  --color-dark-bg: #020617;
-  --color-dark-card: #0f172a;
-  --color-dark-border: #1e293b;
-  --color-dark-hover: #334155;
+  --color-dark-bg: #0a0e11;
+  --color-dark-card: #11171b;
+  --color-dark-border: #1f282e;
+  --color-dark-hover: #2c373e;
+
+  /* Tons escuros do slate re-tingidos para o tema TAG (grafite esverdeado) */
+  --color-slate-700: #2c373e;
+  --color-slate-800: #1f282e;
+  --color-slate-900: #11171b;
+  --color-slate-950: #0a0e11;
 
   /* shadcn semantic tokens */
   --color-background: var(--color-bg);
@@ -117,6 +123,30 @@ svg.lucide {
   /* Dots background */
   --dots-color: oklch(85% 0.01 90);
 
+  /* Dashboard TAG (claro) */
+  --ck-panel: #ffffff;
+  --ck-panel2: #ffffff;
+  --ck-track: #e8eef0;
+  --ck-accent: #00776d;
+  --ck-accent-bg: rgb(0 137 125 / 0.1);
+  --ck-glow: transparent;
+  --ck-amber: #a85c00;
+  --ck-done: #00897d;
+  --ck-pend: #c46f05;
+  --ck-late: #b3261e;
+  --ck-late-text: #b3261e;
+  --ck-late-bg: rgb(179 38 30 / 0.1);
+  --ck-won: #00897d;
+  --ck-lost: #d5dde0;
+  --ck-f1: #5fc6bc;
+  --ck-f2: #2ea89d;
+  --ck-f3: #14908a;
+  --ck-f4: #0a6560;
+  --ck-ft1: #062b28;
+  --ck-ft2: #062b28;
+  --ck-ft3: #010b0a;
+  --ck-ft4: #ffffff;
+
   /* Chart Colors */
   --chart-text: #64748b;
   --chart-grid: rgba(148, 163, 184, 0.1);
@@ -141,7 +171,7 @@ svg.lucide {
   /* Message Bubbles - Light */
   --bubble-inbound-bg: oklch(96% 0.008 260);
   --bubble-inbound-border: oklch(90% 0.01 260);
-  --bubble-outbound-bg: oklch(55% 0.18 240);
+  --bubble-outbound-bg: #0b7f77;
   --bubble-outbound-text: oklch(100% 0 0);
 
   /* Message Status Colors */
@@ -153,8 +183,8 @@ svg.lucide {
 
   /* Conversation List */
   --conversation-hover: oklch(95% 0.008 260);
-  --conversation-active: oklch(92% 0.015 240);
-  --conversation-unread-dot: oklch(55% 0.18 240);
+  --conversation-active: oklch(95% 0.03 185);
+  --conversation-unread-dot: #0b7f77;
 
   /* Window Expiry */
   --window-expiring: oklch(70% 0.15 55);
@@ -168,11 +198,11 @@ html, body {
 
 .dark {
   /* Dark Mode - Deep Slate (OKLCH) */
-  --color-bg: oklch(11% 0.025 260);
-  --color-surface: oklch(15% 0.02 260);
-  --color-muted: oklch(22% 0.015 260);
-  --color-border: oklch(26% 0.012 260);
-  --color-border-subtle: oklch(22% 0.01 260 / 0.6);
+  --color-bg: oklch(15% 0.01 220);
+  --color-surface: oklch(19% 0.012 220);
+  --color-muted: oklch(24% 0.014 220);
+  --color-border: oklch(28% 0.014 220);
+  --color-border-subtle: oklch(24% 0.012 220 / 0.6);
 
   /* Status Colors - Dark Mode */
   --color-success: oklch(70% 0.17 145);
@@ -206,17 +236,17 @@ html, body {
   --color-text-subtle: oklch(62% 0.025 260);
 
   /* Glass effect - Dark */
-  --glass-bg: oklch(15% 0.02 260 / 0.75);
+  --glass-bg: oklch(19% 0.012 220 / 0.75);
   --glass-border: oklch(100% 0 0 / 0.05);
   --glass-blur: 12px;
 
   /* Dots background */
-  --dots-color: oklch(22% 0.012 260);
+  --dots-color: oklch(24% 0.012 220);
 
   /* Chart Colors */
-  --chart-text: #94a3b8;
+  --chart-text: #8e9ba3;
   --chart-grid: rgba(255, 255, 255, 0.1);
-  --chart-tooltip-bg: #1e293b;
+  --chart-tooltip-bg: #151d22;
   --chart-tooltip-border: rgba(255, 255, 255, 0.1);
   --chart-tooltip-text: #f8fafc;
 
@@ -235,9 +265,9 @@ html, body {
   --channel-sms-bg: oklch(70% 0.15 55 / 0.15);
 
   /* Message Bubbles - Dark */
-  --bubble-inbound-bg: oklch(22% 0.015 260);
-  --bubble-inbound-border: oklch(28% 0.012 260);
-  --bubble-outbound-bg: oklch(50% 0.16 240);
+  --bubble-inbound-bg: oklch(24% 0.014 220);
+  --bubble-inbound-border: oklch(30% 0.014 220);
+  --bubble-outbound-bg: #0b7f77;
   --bubble-outbound-text: oklch(100% 0 0);
 
   /* Message Status Colors (same, slightly adjusted) */
@@ -248,13 +278,37 @@ html, body {
   --msg-status-failed: oklch(68% 0.24 25);
 
   /* Conversation List */
-  --conversation-hover: oklch(18% 0.015 260);
-  --conversation-active: oklch(22% 0.02 240);
-  --conversation-unread-dot: oklch(60% 0.18 240);
+  --conversation-hover: oklch(21% 0.012 220);
+  --conversation-active: oklch(26% 0.04 190);
+  --conversation-unread-dot: #2fd0c1;
 
   /* Window Expiry */
   --window-expiring: oklch(75% 0.15 55);
   --window-expired: oklch(68% 0.24 25);
+
+  /* Dashboard TAG (validado para daltonismo contra #11171b) */
+  --ck-panel: #11171b;
+  --ck-panel2: #151d22;
+  --ck-track: #1f282e;
+  --ck-accent: #3ee0d0;
+  --ck-accent-bg: rgb(62 224 208 / 0.12);
+  --ck-glow: rgb(62 224 208 / 0.25);
+  --ck-amber: #f0b03a;
+  --ck-done: #1fb5aa;
+  --ck-pend: #cf8d14;
+  --ck-late: #f25a8c;
+  --ck-late-text: #f7739f;
+  --ck-late-bg: rgb(242 90 140 / 0.14);
+  --ck-won: #1fb5aa;
+  --ck-lost: #2c373e;
+  --ck-f1: #1d6461;
+  --ck-f2: #1d8f88;
+  --ck-f3: #2ec0b5;
+  --ck-f4: #6ff0e4;
+  --ck-ft1: #e6edf0;
+  --ck-ft2: #010b0a;
+  --ck-ft3: #062b28;
+  --ck-ft4: #062b28;
 }
 
 /* ========================================

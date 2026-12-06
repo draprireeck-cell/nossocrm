@@ -96,6 +96,7 @@ const transformActivity = (db: DbActivityWithDeal): Activity => ({
   clientCompanyId: (db as any).client_company_id || undefined,
   participantContactIds: (db as any).participant_contact_ids || [],
   dealTitle: db.deals?.title || '',
+  ownerId: db.owner_id || undefined,
   user: { name: 'Você', avatar: '' }, // Will be enriched later
 });
 
