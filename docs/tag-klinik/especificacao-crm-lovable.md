@@ -1,6 +1,6 @@
 # CRM TAG Klinik — Especificação para o Lovable
 
-> Documento para colar no Lovable. Comece pelo **Prompt inicial** (seção 1) e depois peça cada **fase** da seção 12, uma de cada vez.
+> Documento para colar no Lovable. Comece pelo **Prompt inicial** (seção 1) e depois peça cada **fase** da seção 13, uma de cada vez.
 > Itens marcados com **[DECIDIR]** dependem de decisão da gestora antes de construir.
 
 ---
@@ -16,11 +16,16 @@ Há 3 perfis: Gestor, Secretária e Vendedor (no máximo 10 vendedores ativos).
 - Só o Gestor escolhe para qual vendedor cada lead vai.
 - Cada Vendedor vê apenas os próprios leads, atualiza a etapa de venda de cada um,
   vê as próprias comissões e exporta/imprime a lista dele.
+- Etapas de cada lead, nesta ordem: Contato → Reunião → Proposta → Fechamento →
+  Pagamento → Comissão.
+- Comissão: percentual (%) OU valor fixo (R$) sobre a venda efetivada.
+- Materiais de apoio: o Gestor envia arquivos (PDF, JPG, DOC) e os vendedores
+  visualizam, baixam e compartilham.
 - O Gestor vê tudo: Dashboard geral, todos os leads, a área de qualquer vendedor
   (seletor "Ver como vendedor"), Financeiro (despesas) e Configurações.
 
 Menus: Dashboard (gestor) · Leads (gestor e secretária) · Área do vendedor ·
-Financeiro (gestor) · Configurações (gestor).
+Materiais de apoio · Financeiro (gestor) · Configurações (gestor).
 
 Segurança obrigatória com RLS no Supabase: o vendedor nunca recebe dados de outro vendedor;
 a secretária nunca vê comissões, financeiro nem valores de venda.
@@ -34,7 +39,7 @@ Siga a especificação completa que vou enviar por fases. Comece pela Fase 1.
 
 ## 2. Objetivo
 
-Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o gestor distribui entre os vendedores, cada vendedor acompanha a régua de cada lead até o fechamento, o pagamento e a documentação, e o gestor acompanha tudo num dashboard, com controle de comissões e despesas.
+Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o gestor distribui entre os vendedores, cada vendedor acompanha a régua de cada lead (Contato → Reunião → Proposta → Fechamento → Pagamento → Comissão), usa os materiais de apoio no contato com o lead, e o gestor acompanha tudo num dashboard, com controle de comissões e despesas.
 
 **Fora do escopo:** prontuário, dados clínicos de pacientes e qualquer informação de saúde.
 
@@ -54,6 +59,8 @@ Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o ge
 | Atualizar etapa do lead | ✅ | ❌ | ✅ (só os dele) |
 | Exportar / imprimir lista | ✅ | ✅ (aba Leads) | ✅ (só os dele) |
 | Ver comissões | ✅ (todas) | ❌ | ✅ (só as dele) |
+| Materiais de apoio: enviar / excluir | ✅ | ❌ | ❌ |
+| Materiais de apoio: ver / baixar / compartilhar | ✅ | ✅ **[DECIDIR]** | ✅ |
 | Financeiro (despesas e pagamentos) | ✅ | ❌ | ❌ |
 | Configurações | ✅ | ❌ | ❌ |
 
@@ -83,7 +90,7 @@ Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o ge
 | Profissão | texto (ex.: Médico — Dermatologia) | ✅ |
 | Observação | texto longo | ❌ |
 | Vendedor | lista dos vendedores ativos | ❌ (**só o gestor edita**) |
-| Etapa | definida pela régua (seção 6) | automático: "Novo" |
+| Etapa | definida pela régua (seção 6) | automático: "Aguardando direcionamento"; vira "Contato" quando o gestor direciona |
 | Cadastrado por / em | automático | — |
 
 - **[DECIDIR]** Adicionar e-mail, cidade/UF, CRM e origem do lead (indicação, Instagram, evento)?
@@ -117,23 +124,21 @@ Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o ge
 
 ## 6. Régua do lead (etapas)
 
-A ordem abaixo é uma sugestão. **[DECIDIR]** Ajuste a ordem e os nomes; o sistema deve permitir editar isso em Configurações.
+Etapas **definidas pela gestora**, nesta ordem (os nomes ficam editáveis em Configurações):
 
-| # | Etapa | Quem move |
-|---|---|---|
-| 1 | Novo (aguardando contato) | automático ao direcionar |
-| 2 | Contato feito | vendedor |
-| 3 | Reunião agendada (data e hora) | vendedor |
-| 4 | Reunião realizada | vendedor |
-| 5 | Proposta enviada | vendedor |
-| 6 | Fechou (venda) | vendedor |
-| 7 | Pagamento recebido | vendedor ou gestor **[DECIDIR]** |
-| 8 | Documentação enviada | vendedor |
-| — | Perdido (com motivo obrigatório) | vendedor |
+| # | Etapa | O que acontece | Quem move |
+|---|---|---|---|
+| 1 | **Contato** | Lead direcionado ao vendedor, que faz o primeiro contato | entra automático ao direcionar; vendedor registra o contato |
+| 2 | **Reunião** | Reunião marcada ou realizada (pedir data e hora) | vendedor |
+| 3 | **Proposta** | Proposta enviada (pedir produto e valor proposto) | vendedor |
+| 4 | **Fechamento** | Cliente fechou (confirmar produto e **valor da venda**) | vendedor |
+| 5 | **Pagamento** | Pagamento do cliente recebido = **venda efetivada** (data e valor pago) | vendedor ou gestor **[DECIDIR]** |
+| 6 | **Comissão** | Comissão do vendedor paga (fecha o ciclo do lead) | **somente gestor**, ao registrar o pagamento da comissão no Financeiro |
 
+- Lead que desistiu: marcar como **Perdido**, com motivo obrigatório, em qualquer etapa. Ele sai da régua ativa, mas fica no histórico. **[DECIDIR]** Manter essa opção? *Sugestão: sim, senão os leads perdidos ficam parados na régua.*
+- Lead sem vendedor fica como **"Aguardando direcionamento"**, que ainda não é uma etapa.
 - Cada mudança de etapa grava um **histórico** com data, hora, quem mudou e uma observação opcional.
-- Em "Reunião agendada", pedir data e hora e mostrar o lead na agenda do vendedor.
-- Em "Fechou", pedir o **produto** e o **valor** (usados na comissão).
+- Em **Reunião**, mostrar o lead na agenda do vendedor.
 - Destacar lead **parado** há mais de X dias na mesma etapa. **[DECIDIR]** X = 7 dias?
 
 ---
@@ -157,8 +162,9 @@ O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a el
    - histórico;
    - botão "Avançar etapa".
 4. **Minhas comissões:**
-   - tabela com venda, produto, valor, comissão e status (prevista / liberada / paga);
+   - tabela com venda, produto, valor, comissão e status (prevista / a pagar / paga);
    - total por mês.
+6. **Materiais de apoio:** atalho para a biblioteca (seção 9) e o botão "Enviar material" no detalhe do lead.
 5. **Exportar:**
    - **Excel** (.xlsx) dos meus leads com nome, telefone, profissão, etapa e observação;
    - **Imprimir / PDF**, numa versão limpa para impressão;
@@ -177,7 +183,7 @@ O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a el
 
 | Bloco | Conteúdo |
 |---|---|
-| Indicadores | Leads cadastrados · Leads sem vendedor · Em negociação · Vendas fechadas (qtd e R$) · Pagamentos recebidos (R$) · Taxa de conversão (fechou ÷ direcionados) |
+| Indicadores | Leads cadastrados · Leads sem vendedor · Em negociação · Vendas fechadas (qtd e R$) · Pagamentos recebidos (R$) · Taxa de conversão (vendas efetivadas ÷ leads direcionados) · Comissões a pagar (R$) |
 | Funil | Quantidade de leads em cada etapa da régua |
 | Ranking de vendedores | Por vendedor: leads, reuniões, propostas, vendas, R$ vendido, conversão, comissão do período |
 | Vendas por mês | Gráfico de barras dos últimos 6 meses |
@@ -188,9 +194,27 @@ O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a el
 
 ---
 
-## 9. Financeiro (somente gestor)
+## 9. Materiais de apoio
 
-### 9.1 Despesas
+Biblioteca de arquivos para os vendedores usarem com os leads: apresentação, tabela de valores, folder, modelo de contrato etc.
+
+- **Formatos aceitos:** PDF, JPG/PNG e DOC/DOCX. Limite de 20 MB por arquivo **[DECIDIR]**.
+- **Gestor:**
+  - envia o arquivo, com título, descrição e categoria (Apresentação, Proposta, Contrato, Imagens, Outros);
+  - opcionalmente vincula o arquivo a um produto;
+  - pode substituir por nova versão, desativar ou excluir.
+- **Vendedor:**
+  - vê a lista em cartões, com miniatura, título e data;
+  - busca por título e filtra por categoria;
+  - **Visualizar** abre o PDF ou a imagem no navegador;
+  - **Baixar**;
+  - **Compartilhar no WhatsApp**: abre o compartilhamento do celular com o arquivo, ou um link temporário (válido por 7 dias) via `wa.me`.
+- No **detalhe do lead**, botão **"Enviar material"**: escolhe o arquivo e abre o WhatsApp do lead com o link. O envio fica registrado no histórico do lead ("Material X enviado em dd/mm").
+- Arquivos guardados no **Supabase Storage**, em bucket **privado**. Os links são assinados e temporários, nunca públicos.
+
+## 10. Financeiro (somente gestor)
+
+### 10.1 Despesas
 
 - **Campos:**
   - data;
@@ -202,65 +226,78 @@ O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a el
   - **comprovante** (foto ou PDF).
 - Lista com filtros por mês, categoria e vendedor. Totais por categoria e por mês. Exportar Excel.
 
-### 9.2 Pagamento de comissões
+### 10.2 Pagamento de comissões
 
-- Lista das comissões **liberadas**, com o botão **"Marcar como paga"**, que pede a data e a forma de pagamento. O vendedor vê o status atualizado na área dele.
+- Lista das comissões **a pagar** (leads em Pagamento), com vendedor, lead, valor da venda, regra aplicada e valor da comissão.
+- Botão **"Marcar como paga"**: pede a data e a forma de pagamento e move o lead para a etapa **Comissão**.
+- O vendedor vê o status atualizado na área dele.
 
-### 9.3 Resumo
+### 10.3 Resumo
 
 - Mês a mês: vendas recebidas, comissões pagas, despesas e o saldo (vendas − comissões − despesas). **[DECIDIR]** Esse saldo faz sentido para você, ou só o controle de gastos?
 
 ---
 
-## 10. Configurações (somente gestor)
+## 11. Configurações (somente gestor)
 
 | Seção | Conteúdo |
 |---|---|
 | **Usuários** | E-mail Google, nome, perfil (Gestor / Secretária / Vendedor), ativo/inativo, limite de 10 vendedores |
-| **Vendedores** | Dados do vendedor (nome, telefone, e-mail, regra de comissão vinculada, meta mensal opcional) |
+| **Vendedores** | Dados do vendedor (nome, telefone, e-mail, regra de comissão vinculada) |
 | **Produtos** | Nome, descrição, valor de referência, ativo/inativo |
-| **Regras de comissão** | Ver seção 10.1 |
-| **Etapas da régua** | Nome, ordem, cor; marcar quais etapas significam "Fechou", "Pagamento" e "Perdido" |
+| **Regras de comissão** | Ver seção 11.1 |
+| **Etapas da régua** | Contato, Reunião, Proposta, Fechamento, Pagamento, Comissão: nomes e cores editáveis; ordem e função fixas |
+| **Materiais de apoio** | Categorias dos materiais (o envio dos arquivos fica na própria aba Materiais) |
 | **Categorias de despesa** | Lista editável |
 | **Motivos de perda** | Lista editável (preço, momento, concorrente…) |
 
-### 10.1 Regras de comissão
+### 11.1 Regras de comissão
 
-**[DECIDIR] antes de construir.** O sistema deve aceitar a regra que você definir, sem cálculo inventado.
+**Regra definida pela gestora:** a comissão é um **percentual (%) sobre a venda efetivada** **ou** um **valor fixo (R$) estipulado por venda efetivada**.
 
-Campos que a tela deve ter:
-- **Base:** valor da venda **ou** valor efetivamente pago.
-- **Tipo:** percentual (%) **ou** valor fixo (R$) por venda.
-- **Por produto:** cada produto pode ter um % ou valor próprio.
-- **Quando libera:** ao fechar **ou** ao receber o pagamento **ou** ao enviar a documentação.
-- **Meta opcional:** % maior acima de uma meta mensal (ex.: 5% até R$ X, 7% acima).
-- **Vigência:** data de início, para não alterar comissões passadas.
+- **Venda efetivada** = lead que chegou à etapa **Pagamento** (pagamento do cliente recebido).
+- **Cálculo:**
+  - tipo **%** → comissão = valor pago da venda × percentual ÷ 100;
+  - tipo **valor fixo** → comissão = valor estipulado (R$), uma vez por venda efetivada.
+- **Campos da regra:** nome, tipo (% ou R$ fixo), valor (o % ou os R$), vigência (data de início).
+- Cada vendedor tem **uma regra vinculada**, em Configurações › Vendedores.
+- A comissão é gravada com a regra e o valor **do momento** da venda efetivada. Mudar a regra depois não altera comissões antigas.
 
-Perguntas para responder:
-1. A comissão é % ou valor fixo? Varia por produto?
-2. Ela é liberada no fechamento, no pagamento ou na documentação?
-3. Existe meta ou bônus?
-4. Se o cliente parcela, a comissão é paga proporcionalmente a cada parcela?
+**Ciclo da comissão:**
+
+| Momento | Status da comissão |
+|---|---|
+| Lead em Fechamento | **Prevista** (estimativa sobre o valor fechado, só para acompanhamento) |
+| Lead em Pagamento (venda efetivada) | **A pagar**, com o valor calculado sobre o valor pago |
+| Gestor registra o pagamento no Financeiro | **Paga** → o lead vai para a etapa **Comissão** |
+
+Perguntas que ainda ficam:
+- **[DECIDIR]** A regra é por **vendedor** (cada um com seu % ou valor) ou por **produto**? *Sugestão: por vendedor, como acima; produto opcional depois.*
+- **[DECIDIR]** Se o cliente paga parcelado, a comissão é sobre cada parcela recebida ou só quando quitar?
 
 ---
 
-## 11. Modelo de dados (Supabase)
+## 12. Modelo de dados (Supabase)
 
 ```
 profiles          id (auth.users), email, nome, perfil ['gestor'|'secretaria'|'vendedor'], ativo, criado_em
-vendedores        id, profile_id → profiles, telefone, regra_comissao_id, meta_mensal
+vendedores        id, profile_id → profiles, telefone, regra_comissao_id
 produtos          id, nome, descricao, valor_referencia, ativo
-etapas            id, nome, ordem, cor, tipo ['normal'|'fechou'|'pagamento'|'perdido']
-leads             id, nome, telefone, profissao, observacao, vendedor_id → vendedores (nulo = sem vendedor),
-                  etapa_id → etapas, produto_id, valor_venda, motivo_perda, reuniao_em,
+etapas            id, nome, ordem, cor, codigo ['contato'|'reuniao'|'proposta'|'fechamento'|'pagamento'|'comissao']
+leads             id, nome, telefone, profissao, observacao, vendedor_id → vendedores (nulo = aguardando direcionamento),
+                  etapa_id → etapas (nulo enquanto sem vendedor), produto_id, valor_proposta, valor_venda,
+                  valor_pago, pago_em, reuniao_em, perdido (bool), motivo_perda,
                   criado_por, criado_em, atualizado_em, etapa_desde
 lead_historico    id, lead_id, etapa_anterior, etapa_nova, alterado_por, observacao, criado_em
-regras_comissao   id, nome, base, tipo, percentual, valor_fixo, libera_em, meta, percentual_acima_meta, vigencia_inicio
-comissoes         id, lead_id, vendedor_id, valor_base, valor_comissao, status ['prevista'|'liberada'|'paga'],
-                  pago_em, forma_pagamento
+regras_comissao   id, nome, tipo ['percentual'|'valor_fixo'], valor, vigencia_inicio
+comissoes         id, lead_id, vendedor_id, regra_id, tipo_aplicado, valor_regra_aplicado, valor_base,
+                  valor_comissao, status ['prevista'|'a_pagar'|'paga'], pago_em, forma_pagamento
+materiais         id, titulo, descricao, categoria, produto_id (opcional), arquivo_path (Storage privado),
+                  tipo_arquivo ['pdf'|'imagem'|'doc'], tamanho, ativo, enviado_por, criado_em
+lead_materiais    id, lead_id, material_id, enviado_por, enviado_em   (registro de envio ao lead)
 despesas          id, data, categoria, descricao, valor, vendedor_id (opcional), forma_pagamento,
                   comprovante_url, criado_por
-categorias_despesa, motivos_perda   listas simples
+categorias_despesa, categorias_material, motivos_perda   listas simples
 ```
 
 ### Regras de acesso (RLS) — obrigatórias
@@ -271,12 +308,14 @@ categorias_despesa, motivos_perda   listas simples
   - **só o gestor** altera `vendedor_id`.
 - `comissoes`: gestor lê todas; vendedor lê só as dele; secretária **nenhuma**.
 - `despesas`, `regras_comissao`, `produtos` (edição), `profiles` (edição): **somente gestor**.
+- `materiais`: gestor cria, edita e exclui; vendedores (e secretária, se aprovado) só leem os ativos. Arquivos no bucket privado `materiais`, baixados por link assinado.
+- Mudar o lead para **Comissão** e marcar comissão como **paga**: somente gestor.
 - A secretária não recebe `valor_venda` nem comissões. Use uma view sem essas colunas.
 - Toda regra também é conferida no banco, não só escondida na tela.
 
 ---
 
-## 12. Ordem de construção (uma fase por pedido no Lovable)
+## 13. Ordem de construção (uma fase por pedido no Lovable)
 
 1. **Fase 1 — Base:**
    - login Google;
@@ -290,7 +329,7 @@ categorias_despesa, motivos_perda   listas simples
    - importação de Excel com pré-visualização;
    - exportar e imprimir.
 3. **Fase 3 — Régua e Área do vendedor:**
-   - etapas configuráveis;
+   - etapas Contato → Reunião → Proposta → Fechamento → Pagamento → Comissão (+ Perdido);
    - quadro e lista;
    - histórico;
    - botão WhatsApp;
@@ -298,17 +337,22 @@ categorias_despesa, motivos_perda   listas simples
    - "Ver como vendedor" para o gestor.
 4. **Fase 4 — Produtos e comissões:**
    - cadastro de produtos;
-   - regras de comissão (depois das decisões da seção 10.1);
+   - regras de comissão: % ou valor fixo sobre a venda efetivada (seção 11.1);
+   - cálculo automático ao chegar em Pagamento;
    - comissões na área do vendedor.
-5. **Fase 5 — Financeiro:**
+5. **Fase 5 — Materiais de apoio:**
+   - upload de PDF, JPG e DOC pelo gestor;
+   - biblioteca para os vendedores;
+   - "Enviar material" no detalhe do lead.
+6. **Fase 6 — Financeiro:**
    - despesas com comprovante;
-   - pagamento de comissões;
+   - pagamento de comissões (move o lead para Comissão);
    - resumo mensal.
-6. **Fase 6 — Dashboard do gestor:** indicadores, funil, ranking, gráficos e alertas.
+7. **Fase 7 — Dashboard do gestor:** indicadores, funil, ranking, gráficos e alertas.
 
 ---
 
-## 13. Visual
+## 14. Visual
 
 - **Tema escuro premium:**
   - fundo #0a0e11, painéis #11171b, bordas #1f282e;
@@ -324,7 +368,7 @@ categorias_despesa, motivos_perda   listas simples
 
 ---
 
-## 14. Critérios de aceite (checklist)
+## 15. Critérios de aceite (checklist)
 
 - [ ] Vendedor logado não consegue ver, nem pela API, lead de outro vendedor.
 - [ ] Secretária cadastra e importa leads, mas não consegue escolher o vendedor.
@@ -337,10 +381,16 @@ categorias_despesa, motivos_perda   listas simples
 - [ ] Secretária não vê valores, comissões nem financeiro.
 - [ ] Despesa com foto do comprovante aparece no resumo do mês.
 - [ ] Usuário com e-mail Google não cadastrado não entra.
+- [ ] Lead em Pagamento com regra 5% e valor pago R$ 100.000 gera comissão a pagar de R$ 5.000.
+- [ ] Regra de valor fixo R$ 3.000 gera R$ 3.000 por venda efetivada, independentemente do valor.
+- [ ] Mudar a regra do vendedor não altera comissões já calculadas.
+- [ ] Gestor marca a comissão como paga e o lead vai para a etapa Comissão.
+- [ ] Gestor envia um PDF e um JPG; o vendedor visualiza, baixa e compartilha no WhatsApp.
+- [ ] Vendedor não consegue excluir nem enviar materiais.
 
 ---
 
-## 15. Dados de teste
+## 16. Dados de teste
 
 Use **somente dados fictícios**:
 - nomes inventados;
@@ -351,15 +401,21 @@ Nunca use dados reais de médicos ou pacientes para testar.
 
 ---
 
-## 16. Decisões pendentes (responder antes das fases indicadas)
+## 17. Decisões pendentes (responder antes das fases indicadas)
 
 | # | Decisão | Fase |
 |---|---|---|
-| 1 | Ordem e nomes finais das etapas da régua | 3 |
+| 1 | Manter a opção **Perdido** fora da régua? (sugestão: sim) | 3 |
 | 2 | Gestor no "Ver como" pode editar ou só ver? | 3 |
-| 3 | Quem marca "Pagamento recebido" | 3 |
-| 4 | Dias para considerar lead "parado" | 3 / 6 |
+| 3 | Quem move para **Pagamento**: vendedor ou só o gestor? | 3 |
+| 4 | Dias para considerar lead "parado" | 3 / 7 |
 | 5 | Campos extras do lead (e-mail, cidade, CRM, origem) | 2 |
-| 6 | Regra de comissão completa (seção 10.1) | 4 |
-| 7 | Lead de vendedor desativado volta para "Sem vendedor"? | 1 |
-| 8 | Financeiro mostra saldo ou só gastos | 5 |
+| 6 | Comissão por **vendedor** ou por **produto**? E pagamento parcelado: comissão por parcela ou só quando quitar? | 4 |
+| 7 | Secretária também acessa os Materiais de apoio? Limite de tamanho (20 MB)? | 5 |
+| 8 | Lead de vendedor desativado volta para "Aguardando direcionamento"? | 1 |
+| 9 | Financeiro mostra saldo ou só gastos? | 6 |
+
+**Já definido pela gestora:**
+- Etapas: Contato → Reunião → Proposta → Fechamento → Pagamento → Comissão.
+- Comissão: % sobre a venda efetivada **ou** valor fixo estipulado por venda efetivada.
+- Materiais de apoio: arquivos PDF, JPG e DOC.
