@@ -71,18 +71,35 @@ export function ContactsImportExportModal(props: {
 
   const templateCsv = useMemo(() => {
     const d: CsvDelimiter = delimiter === 'auto' ? ';' : delimiter;
-    const header = ['name', 'email', 'phone', 'role', 'company', 'status', 'stage', 'notes'];
-    const example = [
-      'Maria Silva',
-      'maria@empresa.com',
-      '+55 11 99999-9999',
-      'Compras',
-      'Empresa Exemplo',
+    // TAG Etapa 4: nome, telefone e profissão obrigatórios; médico com CRM e UF.
+    const header = ['name', 'email', 'phone', 'profissao', 'crm', 'uf', 'role', 'company', 'status', 'stage', 'notes'];
+    const medico = [
+      'Dra. Exemplo Fictícia',
+      'exemplo@exemplo.invalid',
+      '+55 11 90000-0000',
+      'Médico',
+      '000000',
+      'SP',
+      '',
+      '',
       'ACTIVE',
       'LEAD',
-      'Conheci em evento',
+      'Dados fictícios: substitua',
     ];
-    return withUtf8Bom(stringifyCsv([header, example], d));
+    const outro = [
+      'Exemplo Fictício',
+      '',
+      '+55 11 90000-0001',
+      'Dentista',
+      '',
+      '',
+      '',
+      '',
+      'ACTIVE',
+      'LEAD',
+      'Dados fictícios: substitua',
+    ];
+    return withUtf8Bom(stringifyCsv([header, medico, outro], d));
   }, [delimiter]);
 
   const handleDownloadTemplate = () => {

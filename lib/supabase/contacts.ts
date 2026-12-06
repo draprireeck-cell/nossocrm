@@ -81,6 +81,13 @@ export interface DbContact {
   owner_id: string | null;
   /** Quando true, o agente de IA não responde a este contato. */
   ai_paused: boolean;
+  /** TAG Etapa 4: 'medico' | 'outro'. */
+  profession_kind: string | null;
+  profession: string | null;
+  crm_number: string | null;
+  crm_uf: string | null;
+  crm_validated_at: string | null;
+  lead_origin_id: string | null;
 }
 
 /**
@@ -134,6 +141,13 @@ const transformContact = (db: DbContact): Contact => ({
   createdAt: db.created_at,
   updatedAt: db.updated_at,
   aiPaused: db.ai_paused ?? false,
+  ownerId: db.owner_id || undefined,
+  professionKind: (db.profession_kind as Contact['professionKind']) || undefined,
+  profession: db.profession || undefined,
+  crmNumber: db.crm_number || undefined,
+  crmUf: db.crm_uf || undefined,
+  crmValidatedAt: db.crm_validated_at || undefined,
+  leadOriginId: db.lead_origin_id || undefined,
 });
 
 /**
@@ -181,6 +195,13 @@ const transformContactToDb = (contact: Partial<Contact>): Partial<DbContact> => 
   if (contact.lastPurchaseDate !== undefined) db.last_purchase_date = contact.lastPurchaseDate || null;
   if (contact.totalValue !== undefined) db.total_value = contact.totalValue;
   if (contact.aiPaused !== undefined) db.ai_paused = contact.aiPaused;
+  // TAG Etapa 4. owner_id e crm_validated_* não são gravados daqui:
+  // mudam só por transferência aprovada e por validate_lead_crm().
+  if (contact.professionKind !== undefined) db.profession_kind = contact.professionKind || null;
+  if (contact.profession !== undefined) db.profession = contact.profession || null;
+  if (contact.crmNumber !== undefined) db.crm_number = contact.crmNumber || null;
+  if (contact.crmUf !== undefined) db.crm_uf = contact.crmUf || null;
+  if (contact.leadOriginId !== undefined) db.lead_origin_id = contact.leadOriginId || null;
 
   return db;
 };
@@ -438,6 +459,11 @@ export const contactsService = {
         last_interaction: sanitizeText(contact.lastInteraction),
         last_purchase_date: sanitizeText(contact.lastPurchaseDate),
         total_value: sanitizeNumber(contact.totalValue, 0),
+        profession_kind: contact.professionKind || null,
+        profession: sanitizeText(contact.profession),
+        crm_number: sanitizeText(contact.crmNumber),
+        crm_uf: sanitizeText(contact.crmUf),
+        lead_origin_id: sanitizeUUID(contact.leadOriginId),
         ...(organizationId ? { organization_id: organizationId } : {}),
       };
 

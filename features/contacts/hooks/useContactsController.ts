@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useToast } from '@/context/ToastContext';
-import { Contact, Company, ContactStage, PaginationState, ContactsServerFilters, DEFAULT_PAGE_SIZE, ContactSortableColumn } from '@/types';
+import { Contact, Company, ContactStage, PaginationState, ContactsServerFilters, DEFAULT_PAGE_SIZE, ContactSortableColumn, ProfessionKind } from '@/types';
+import { normalizeCrmNumber, validateLeadForm } from '@/features/contacts/utils/leadFields';
 import {
   useContacts,
   useContactsPaginated,
@@ -22,6 +23,30 @@ import { useBoards } from '@/lib/query/hooks/useBoardsQuery';
 import { useRealtimeSync } from '@/lib/realtime/useRealtimeSync';
 import { normalizePhoneE164 } from '@/lib/phone';
 import { generateFakeContacts } from '@/lib/debug';
+
+export interface ContactFormState {
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  companyName: string;
+  professionKind: ProfessionKind | '';
+  profession: string;
+  crmNumber: string;
+  crmUf: string;
+}
+
+const EMPTY_CONTACT_FORM: ContactFormState = {
+  name: '',
+  email: '',
+  phone: '',
+  role: '',
+  companyName: '',
+  professionKind: '',
+  profession: '',
+  crmNumber: '',
+  crmUf: '',
+};
 
 /**
  * Hook React `useContactsController` que encapsula uma lógica reutilizável.
@@ -155,13 +180,7 @@ export const useContactsController = () => {
   const [deleteCompanyId, setDeleteCompanyId] = useState<string | null>(null);
   const [deleteWithDeals, setDeleteWithDeals] = useState<{ id: string; dealCount: number; deals: Array<{ id: string; title: string }> } | null>(null);
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    role: '',
-    companyName: '',
-  });
+  const [formData, setFormData] = useState<ContactFormState>(EMPTY_CONTACT_FORM);
   const [isSubmittingContact, setIsSubmittingContact] = useState(false);
 
   // Create Deal State
@@ -177,7 +196,7 @@ export const useContactsController = () => {
       return;
     }
     setEditingContact(null);
-    setFormData({ name: '', email: '', phone: '', role: '', companyName: '' });
+    setFormData(EMPTY_CONTACT_FORM);
     setIsModalOpen(true);
   };
 
@@ -190,6 +209,10 @@ export const useContactsController = () => {
       phone: contact.phone,
       role: contact.role || '',
       companyName: company?.name || '',
+      professionKind: contact.professionKind || '',
+      profession: contact.profession || '',
+      crmNumber: contact.crmNumber || '',
+      crmUf: contact.crmUf || '',
     });
     setIsModalOpen(true);
   };
@@ -371,6 +394,18 @@ export const useContactsController = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const leadError = validateLeadForm(formData);
+    if (leadError) {
+      (addToast || showToast)(leadError, 'error');
+      return;
+    }
+    const leadFields = {
+      professionKind: (formData.professionKind || undefined) as ProfessionKind | undefined,
+      profession: formData.profession.trim(),
+      crmNumber: formData.professionKind === 'medico' ? normalizeCrmNumber(formData.crmNumber) : '',
+      crmUf: formData.professionKind === 'medico' ? formData.crmUf.toUpperCase() : '',
+    };
+
     const t0 = Date.now();
     setIsSubmittingContact(true);
     const normalizedPhone = normalizePhoneE164(formData.phone);
@@ -420,12 +455,16 @@ export const useContactsController = () => {
             phone: normalizedPhone,
             role: formData.role,
             companyId: companyId,
+            ...leadFields,
           },
         },
         {
           onSuccess: () => {
             (addToast || showToast)('Contato atualizado!', 'success');
             setIsModalOpen(false);
+          },
+          onError: (error: Error) => {
+            (addToast || showToast)(`Erro ao salvar: ${error.message}`, 'error');
           },
           onSettled: () => setIsSubmittingContact(false),
         }
@@ -438,6 +477,7 @@ export const useContactsController = () => {
           phone: normalizedPhone,
           role: formData.role,
           companyId: companyId || '',
+          ...leadFields,
           status: 'ACTIVE',
           stage: ContactStage.LEAD,
           totalValue: 0,
@@ -488,6 +528,8 @@ export const useContactsController = () => {
         phone: normalizePhoneE164(fake.phone),
         role: fake.role,
         companyId: companyId || '',
+        professionKind: 'outro',
+        profession: 'Dentista',
         status: 'ACTIVE',
         stage: ContactStage.LEAD,
         totalValue: 0,

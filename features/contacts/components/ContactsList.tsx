@@ -1,5 +1,6 @@
 import React from 'react';
-import { Building2, Mail, Phone, Plus, Calendar, Pencil, Trash2, Globe, MoreHorizontal, ArrowUpDown, ArrowUp, ArrowDown, GitMerge, Users } from 'lucide-react';
+import { Building2, Mail, Phone, Plus, Calendar, Pencil, Trash2, Globe, MoreHorizontal, ArrowUpDown, ArrowUp, ArrowDown, GitMerge, Users, ArrowRightLeft, ShieldCheck, UserRound } from 'lucide-react';
+import { professionLabel } from '@/features/contacts/utils/leadFields';
 import { Contact, Company, ContactSortableColumn } from '@/types';
 import { StageBadge } from './ContactsStageTabs';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -94,6 +95,15 @@ interface ContactsListProps {
     duplicateContactIds?: Set<string>;
     // Empty state action
     onAddContact?: () => void;
+    // TAG Etapa 4 — carteira
+    /** Nome do responsável (vazio = sem responsável). */
+    ownerName?: (ownerId: string | undefined) => string;
+    /** Encaminhar (gestor) ou solicitar encaminhamento (secretária). */
+    onTransfer?: (contact: Contact) => void;
+    /** Gestor confere o CRM do médico. */
+    onValidateCrm?: (contact: Contact) => void;
+    /** Exclusão é só do gestor. */
+    canDelete?: boolean;
 }
 
 /**
@@ -154,6 +164,10 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     onSort,
     duplicateContactIds,
     onAddContact,
+    ownerName,
+    onTransfer,
+    onValidateCrm,
+    canDelete = true,
 }) => {
     const activeListIds = viewMode === 'people'
         ? filteredContacts.map(c => c.id)
@@ -271,11 +285,28 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                     </td>
                                     <td className="px-6 py-4">
                                         <div>
-                                            <span className="text-slate-900 dark:text-white font-medium block">{contact.role || 'Cargo não inf.'}</span>
+                                            <span className="text-slate-900 dark:text-white font-medium block">
+                                                {professionLabel(contact) || contact.role || 'Profissão não inf.'}
+                                            </span>
+                                            {contact.professionKind === 'medico' && contact.crmNumber && (
+                                                <span
+                                                    className={`inline-flex items-center gap-1 text-[10px] font-medium mt-0.5 ${contact.crmValidatedAt ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
+                                                    title={contact.crmValidatedAt ? 'CRM conferido pelo gestor' : 'CRM ainda não conferido'}
+                                                >
+                                                    <ShieldCheck size={10} aria-hidden="true" />
+                                                    CRM {contact.crmNumber}/{contact.crmUf} · {contact.crmValidatedAt ? 'conferido' : 'a conferir'}
+                                                </span>
+                                            )}
                                             <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                                 <Building2 size={10} />
                                                 <span>{getCompanyName(contact.clientCompanyId)}</span>
                                             </div>
+                                            {ownerName && (
+                                                <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                                    <UserRound size={10} aria-hidden="true" />
+                                                    <span>{ownerName(contact.ownerId) || 'Sem responsável'}</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
@@ -339,13 +370,35 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             >
                                                 <Pencil size={16} aria-hidden="true" />
                                             </button>
-                                            <button
-                                                onClick={() => setDeleteId(contact.id)}
-                                                className="p-1 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-slate-400 hover:text-red-500 transition-colors"
-                                                aria-label={`Excluir ${contact.name}`}
-                                            >
-                                                <Trash2 size={16} aria-hidden="true" />
-                                            </button>
+                                            {onTransfer && (
+                                                <button
+                                                    onClick={() => onTransfer(contact)}
+                                                    className="p-1.5 text-slate-400 hover:text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded transition-colors"
+                                                    aria-label={`Encaminhar ${contact.name}`}
+                                                    title="Encaminhar para vendedor"
+                                                >
+                                                    <ArrowRightLeft size={16} aria-hidden="true" />
+                                                </button>
+                                            )}
+                                            {onValidateCrm && contact.professionKind === 'medico' && contact.crmNumber && !contact.crmValidatedAt && (
+                                                <button
+                                                    onClick={() => onValidateCrm(contact)}
+                                                    className="p-1.5 text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
+                                                    aria-label={`Marcar CRM de ${contact.name} como conferido`}
+                                                    title="Marcar CRM como conferido"
+                                                >
+                                                    <ShieldCheck size={16} aria-hidden="true" />
+                                                </button>
+                                            )}
+                                            {canDelete && (
+                                                <button
+                                                    onClick={() => setDeleteId(contact.id)}
+                                                    className="p-1 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-slate-400 hover:text-red-500 transition-colors"
+                                                    aria-label={`Excluir ${contact.name}`}
+                                                >
+                                                    <Trash2 size={16} aria-hidden="true" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

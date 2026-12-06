@@ -174,7 +174,22 @@ export interface Contact {
 
   /** Quando true, o agente de IA não responde a este contato em nenhum canal. */
   aiPaused?: boolean;
+
+  // TAG Etapa 4 — cadastro do lead e carteira
+  /** Vendedor responsável (troca só por transferência aprovada). */
+  ownerId?: string;
+  /** 'medico' exige CRM e UF; 'outro' exige a profissão. */
+  professionKind?: ProfessionKind;
+  /** Profissão (outro) ou especialidade (médico). */
+  profession?: string;
+  crmNumber?: string;
+  crmUf?: string;
+  /** Preenchido quando o gestor confere o CRM. */
+  crmValidatedAt?: string;
+  leadOriginId?: string;
 }
+
+export type ProfessionKind = 'medico' | 'outro';
 
 // ITEM 3: Produtos e Serviços
 export interface Product {

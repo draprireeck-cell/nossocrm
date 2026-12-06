@@ -168,6 +168,17 @@ export {
   type OrgMember,
 } from './useOrgMembersQuery';
 
+// Lead transfers (TAG Etapa 4)
+export {
+  usePendingLeadTransfersQuery,
+  useRequestLeadTransfer,
+  useApproveLeadTransfer,
+  useRejectLeadTransfer,
+  useCancelLeadTransfer,
+  useAssignLead,
+  useValidateLeadCrm,
+} from './useLeadTransfersQuery';
+
 // Lead Routing Rules
 export {
   useLeadRoutingRules,

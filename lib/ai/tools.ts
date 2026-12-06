@@ -1004,48 +1004,73 @@ export function createCRMTools(context: CRMCallOptions, userId: string) {
         }),
 
         assignDeal: tool({
-            description: 'Reatribui um deal para outro vendedor/responsável. Requer aprovação no card (Aprovar/Negar) — não peça confirmação em texto.',
+            description: 'Pede a transferência do lead deste deal (com as vendas em aberto e compromissos pendentes) para outro vendedor. Não troca o responsável na hora: cria uma solicitação que o gestor aprova na tela de Contatos. Requer aprovação no card (Aprovar/Negar) — não peça confirmação em texto.',
             inputSchema: z.object({
                 dealId: z.string().optional().describe('ID do deal'),
                 newOwnerId: z.string().describe('ID do novo responsável (UUID)'),
+                reason: z.string().optional().describe('Motivo da transferência'),
             }),
             needsApproval: !bypassApproval, // ✅ Requer aprovação (bypassável em dev/test)
-            execute: async ({ dealId, newOwnerId }) => {
-                // supabase is already initialized
+            execute: async ({ dealId, newOwnerId, reason }) => {
+                // TAG Etapa 4: a troca de responsável só acontece por transferência
+                // aprovada pelo gestor (approve_lead_transfer). Aqui só registramos o pedido.
                 const targetDealId = dealId || context.dealId;
-                console.log('[AI] 👤 assignDeal EXECUTED!');
 
                 if (!targetDealId) {
                     return { error: 'Nenhum deal especificado.' };
                 }
 
-                const { data: ownerProfile } = await supabase
-                    .from('profiles')
-                    .select('first_name, nickname')
-                    .eq('organization_id', organizationId)
-                    .eq('id', newOwnerId)
-                    .single();
-
-                const ownerName = ownerProfile?.nickname || ownerProfile?.first_name || 'Novo responsável';
-
-                const { data: deal, error } = await supabase
+                const { data: deal } = await supabase
                     .from('deals')
-                    .update({
-                        owner_id: newOwnerId,
-                        updated_at: new Date().toISOString(),
-                    })
+                    .select('title, contact_id')
                     .eq('organization_id', organizationId)
                     .eq('id', targetDealId)
-                    .select('title')
-                    .single();
+                    .maybeSingle();
+                if (!deal?.contact_id) {
+                    return { success: false, error: 'Deal não encontrado ou sem lead vinculado.' };
+                }
 
-                if (error || !deal) {
-                    return { success: false, error: error?.message || 'Deal não encontrado' };
+                const { data: ownerProfile } = await supabase
+                    .from('profiles')
+                    .select('first_name, nickname, role')
+                    .eq('organization_id', organizationId)
+                    .eq('id', newOwnerId)
+                    .maybeSingle();
+                if (!ownerProfile || ownerProfile.role === 'secretaria') {
+                    return { success: false, error: 'Vendedor de destino inválido.' };
+                }
+                const ownerName = ownerProfile.nickname || ownerProfile.first_name || 'Novo responsável';
+
+                const { data: contact } = await supabase
+                    .from('contacts')
+                    .select('owner_id')
+                    .eq('organization_id', organizationId)
+                    .eq('id', deal.contact_id)
+                    .maybeSingle();
+                if (contact?.owner_id === newOwnerId) {
+                    return { success: false, error: `${ownerName} já é o responsável.` };
+                }
+
+                const { error } = await supabase.from('lead_transfer_requests').insert({
+                    organization_id: organizationId,
+                    contact_id: deal.contact_id,
+                    from_owner_id: contact?.owner_id ?? null,
+                    to_owner_id: newOwnerId,
+                    requested_by: userId || null,
+                    reason: (reason || `Pedido pelo assistente de IA (deal "${deal.title}")`).slice(0, 500),
+                });
+
+                if (error) {
+                    const pending = error.code === '23505';
+                    return {
+                        success: false,
+                        error: pending ? 'Já existe uma solicitação pendente para este lead.' : error.message,
+                    };
                 }
 
                 return {
                     success: true,
-                    message: `Deal "${deal.title}" reatribuído para ${ownerName}`
+                    message: `Solicitação criada: lead do deal "${deal.title}" para ${ownerName}. Aguarda aprovação do gestor em Contatos.`
                 };
             },
         }),

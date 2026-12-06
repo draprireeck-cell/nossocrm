@@ -15,6 +15,8 @@ import { supabase } from '@/lib/supabase';
 export interface OrgMember {
   id: string;
   name: string;
+  /** profiles.role ('admin' = gestor, 'secretaria', 'vendedor'/'user'). */
+  role?: string | null;
 }
 
 export function useOrgMembersQuery() {
@@ -26,7 +28,7 @@ export function useOrgMembersQuery() {
     queryFn: async (): Promise<OrgMember[]> => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, name')
+        .select('id, name, role')
         .eq('organization_id', orgId!)
         .order('name');
 
@@ -34,6 +36,7 @@ export function useOrgMembersQuery() {
       return (data ?? []).map((p) => ({
         id: p.id,
         name: p.name ?? 'Sem nome',
+        role: p.role ?? null,
       }));
     },
     enabled: !!orgId,

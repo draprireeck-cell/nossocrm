@@ -148,6 +148,12 @@ export const queryKeys = {
         list: (orgId: string) => ['orgMembers', orgId] as const,
     },
 
+    /** TAG Etapa 4: solicitações de transferência de lead. */
+    leadTransfers: {
+        all: ['leadTransfers'] as const,
+        pending: (orgId: string) => ['leadTransfers', orgId, 'pending'] as const,
+    },
+
     /**
      * Lead routing rules query keys.
      * Rules for automatic deal creation from messaging channels.

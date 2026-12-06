@@ -449,7 +449,7 @@ export function UIChat({
         updateDeal: 'Atualizar deal',
         markDealAsWon: 'Marcar deal como ganho',
         markDealAsLost: 'Marcar deal como perdido',
-        assignDeal: 'Atribuir deal',
+        assignDeal: 'Pedir transferência do lead',
         createTask: 'Criar tarefa',
     };
 

@@ -94,9 +94,9 @@ export const CRM_TOOL_CATALOG = {
   },
   assignDeal: {
     name: 'crm.deals.assign',
-    title: 'Assign deal owner',
+    title: 'Request lead transfer',
     description:
-      'Writes data. Reassigns a deal to a new owner (`newOwnerId`) within the authenticated organization.',
+      'Writes data. Creates a pending transfer request of the deal\'s lead to a new owner (`newOwnerId`); a manager must approve it before the owner changes.',
   },
   moveDealsBulk: {
     name: 'crm.deals.bulk_move',

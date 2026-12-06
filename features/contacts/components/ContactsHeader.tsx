@@ -11,6 +11,8 @@ interface ContactsHeaderProps {
   setIsFilterOpen: (value: boolean) => void;
   openCreateModal: () => void;
   openImportExportModal?: () => void;
+  /** TAG Etapa 4: vendedor não cadastra nem importa lead. */
+  canCreate?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export const ContactsHeader: React.FC<ContactsHeaderProps> = ({
   setIsFilterOpen,
   openCreateModal,
   openImportExportModal,
+  canCreate = true,
 }) => {
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -97,7 +100,7 @@ export const ContactsHeader: React.FC<ContactsHeaderProps> = ({
         >
           <Filter size={20} aria-hidden="true" />
         </button>
-        {viewMode === 'people' && (
+        {viewMode === 'people' && canCreate && (
           <button
             type="button"
             onClick={openImportExportModal}
@@ -107,12 +110,14 @@ export const ContactsHeader: React.FC<ContactsHeaderProps> = ({
             <Download size={20} aria-hidden="true" />
           </button>
         )}
-        <button
-          onClick={openCreateModal}
-          className="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all shadow-lg shadow-primary-600/20"
-        >
-          <Plus size={18} /> {viewMode === 'people' ? 'Novo Contato' : 'Nova Empresa'}
-        </button>
+        {canCreate && (
+          <button
+            onClick={openCreateModal}
+            className="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all shadow-lg shadow-primary-600/20"
+          >
+            <Plus size={18} /> {viewMode === 'people' ? 'Novo lead' : 'Nova Empresa'}
+          </button>
+        )}
       </div>
     </div>
   );

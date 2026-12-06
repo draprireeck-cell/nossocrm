@@ -12,7 +12,12 @@ import { ContactsStageTabs } from './components/ContactsStageTabs';
 import { ContactsList } from './components/ContactsList';
 import { PaginationControls } from './components/PaginationControls';
 import { DuplicatesBanner } from './components/DuplicatesBanner';
-import { useDuplicateContactsQuery, useMergeContactsMutation } from '@/lib/query/hooks';
+import { useDuplicateContactsQuery, useMergeContactsMutation, useOrgMembersQuery, useValidateLeadCrm } from '@/lib/query/hooks';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { appRole } from '@/lib/auth/roles';
+import { PendingTransfersPanel } from './components/PendingTransfersPanel';
+import type { Contact } from '@/types';
 import { ConfirmDialog as ConfirmModal } from '@/components/ui/confirm-dialog';
 
 const ContactFormModal = dynamic(
@@ -31,6 +36,11 @@ const ContactsImportExportModal = dynamic(
     () => import('./components/ContactsImportExportModal').then(m => ({ default: m.ContactsImportExportModal })),
     { ssr: false }
 );
+const LeadTransferDialog = dynamic(
+    () => import('./components/LeadTransferDialog').then(m => ({ default: m.LeadTransferDialog })),
+    { ssr: false }
+);
+
 const MergeContactsModal = dynamic(
     () => import('./components/MergeContactsModal').then(m => ({ default: m.MergeContactsModal })),
     { ssr: false }
@@ -48,6 +58,29 @@ export const ContactsPage: React.FC = () => {
 
     const { data: duplicateGroups = [] } = useDuplicateContactsQuery();
     const mergeMutation = useMergeContactsMutation();
+
+    // TAG Etapa 4: papéis na tela de leads
+    const { profile } = useAuth();
+    const { addToast } = useToast();
+    const role = appRole(profile?.role);
+    const isGestorRole = role === 'gestor';
+    const canCreate = role !== 'vendedor';
+    const { data: members = [] } = useOrgMembersQuery();
+    const ownerName = React.useCallback(
+        (id: string | undefined) => (id ? members.find(m => m.id === id)?.name ?? '' : ''),
+        [members],
+    );
+    const [transferContact, setTransferContact] = React.useState<Contact | null>(null);
+    const validateCrm = useValidateLeadCrm();
+    const handleValidateCrm = (contact: Contact) => {
+        validateCrm.mutate(
+            { contactId: contact.id },
+            {
+                onSuccess: () => addToast(`CRM de ${contact.name} marcado como conferido.`, 'success'),
+                onError: (err: Error) => addToast(err.message, 'error'),
+            },
+        );
+    };
 
     const duplicateContactIds = React.useMemo(() => {
         const ids = new Set<string>();
@@ -74,7 +107,10 @@ export const ContactsPage: React.FC = () => {
                 setIsFilterOpen={controller.setIsFilterOpen}
                 openCreateModal={controller.openCreateModal}
                 openImportExportModal={() => setIsImportExportOpen(true)}
+                canCreate={canCreate}
             />
+
+            {role !== 'vendedor' && <PendingTransfersPanel />}
 
             <ContactsImportExportModal
                 isOpen={isImportExportOpen}
@@ -133,13 +169,13 @@ export const ContactsPage: React.FC = () => {
                         </button>
                     </div>
                     <div className="flex items-center gap-2">
-                        <button
+                        {isGestorRole && <button
                             onClick={() => controller.setBulkDeleteConfirm(true)}
                             className="flex items-center gap-2 px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors"
                         >
                             <Trash2 size={14} />
                             Excluir selecionados
-                        </button>
+                        </button>}
                     </div>
                 </div>
             )}
@@ -163,8 +199,14 @@ export const ContactsPage: React.FC = () => {
                 sortOrder={controller.sortOrder}
                 onSort={controller.handleSort}
                 duplicateContactIds={duplicateContactIds}
-                onAddContact={controller.openCreateModal}
+                onAddContact={canCreate ? controller.openCreateModal : undefined}
+                ownerName={ownerName}
+                onTransfer={role !== 'vendedor' ? setTransferContact : undefined}
+                onValidateCrm={isGestorRole ? handleValidateCrm : undefined}
+                canDelete={isGestorRole}
             />
+
+            <LeadTransferDialog contact={transferContact} onClose={() => setTransferContact(null)} />
 
             {/* T021: Pagination Controls */}
             {controller.viewMode === 'people' && controller.totalCount > 0 && (

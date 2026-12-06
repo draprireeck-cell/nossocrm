@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { detectCsvDelimiter, parseCsv, type CsvDelimiter } from '@/lib/utils/csv';
 import { normalizePhoneE164 } from '@/lib/phone';
+import { appRole } from '@/lib/auth/roles';
+import { normalizeCrmNumber, validateLeadForm } from '@/features/contacts/utils/leadFields';
 
 export const maxDuration = 120;
 
@@ -34,6 +36,10 @@ type ParsedRow = {
   status?: string;
   stage?: string;
   notes?: string;
+  // TAG Etapa 4
+  profession?: string;
+  crmNumber?: string;
+  crmUf?: string;
 };
 
 const HEADER_SYNONYMS: Record<keyof ParsedRow, string[]> = {
@@ -47,6 +53,9 @@ const HEADER_SYNONYMS: Record<keyof ParsedRow, string[]> = {
   status: ['status'],
   stage: ['stage', 'etapa', 'lifecycle stage', 'ciclo de vida', 'pipeline stage'],
   notes: ['notes', 'nota', 'notas', 'observacoes', 'observações', 'obs'],
+  profession: ['profissao', 'profissão', 'profession', 'especialidade', 'specialty'],
+  crmNumber: ['crm', 'numero crm', 'número crm', 'crm numero'],
+  crmUf: ['uf', 'uf crm', 'crm uf', 'estado crm'],
 };
 
 function buildHeaderIndex(headers: string[]) {
@@ -73,6 +82,9 @@ function buildHeaderIndex(headers: string[]) {
     status: find(HEADER_SYNONYMS.status),
     stage: find(HEADER_SYNONYMS.stage),
     notes: find(HEADER_SYNONYMS.notes),
+    profession: find(HEADER_SYNONYMS.profession),
+    crmNumber: find(HEADER_SYNONYMS.crmNumber),
+    crmUf: find(HEADER_SYNONYMS.crmUf),
   };
 
   return mapping;
@@ -171,6 +183,9 @@ export async function POST(req: Request) {
           status: normalizeStatus(getCell(r, mapping.status)),
           stage: normalizeStage(getCell(r, mapping.stage)),
           notes: getCell(r, mapping.notes),
+          profession: getCell(r, mapping.profession),
+          crmNumber: getCell(r, mapping.crmNumber),
+          crmUf: getCell(r, mapping.crmUf),
         },
       });
     }
@@ -195,12 +210,17 @@ export async function POST(req: Request) {
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('organization_id')
+      .select('organization_id, role')
       .eq('id', user.id)
       .single();
 
     if (profileError || !profile?.organization_id) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
+    }
+
+    // TAG Etapa 4: vendedor não cadastra nem importa lead.
+    if (appRole(profile.role) === 'vendedor') {
+      return NextResponse.json({ error: 'Somente gestor ou secretária importam leads.' }, { status: 403 });
     }
 
     const orgId = profile.organization_id;
@@ -306,8 +326,30 @@ export async function POST(req: Request) {
       const companyName = (p.data.company || '').trim();
       const companyId = companyName ? companyIdByName.get(normalizeHeader(companyName)) : undefined;
 
+      // TAG Etapa 4: nome, telefone e profissão; médico com CRM e UF.
+      const crmNumber = normalizeCrmNumber(p.data.crmNumber || '');
+      const profession = (p.data.profession || '').trim();
+      const professionKind: 'medico' | 'outro' =
+        crmNumber || /^m[eé]dic[oa]/i.test(profession) ? 'medico' : 'outro';
+      const leadError = validateLeadForm({
+        name: p.data.name || '',
+        phone: phoneE164 || '',
+        professionKind,
+        profession,
+        crmNumber,
+        crmUf: (p.data.crmUf || '').trim(),
+      });
+      if (leadError) {
+        errors.push({ rowNumber, message: leadError });
+        continue;
+      }
+
       const base = {
         name: p.data.name || '',
+        profession_kind: professionKind,
+        profession: professionKind === 'medico' && /^m[eé]dic[oa]$/i.test(profession) ? null : profession || null,
+        crm_number: professionKind === 'medico' ? crmNumber : null,
+        crm_uf: professionKind === 'medico' ? (p.data.crmUf || '').trim().toUpperCase() : null,
         email: p.data.email || null,
         phone: phoneE164 || null,
         role: p.data.role || null,
