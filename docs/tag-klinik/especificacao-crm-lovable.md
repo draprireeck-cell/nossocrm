@@ -31,7 +31,10 @@ Há 3 perfis: Gestor, Secretária e Vendedor (no máximo 10 vendedores ativos).
   produtos, comissões, etapas, categorias financeiras, alertas) alimenta as outras abas.
 - Só acessa quem estiver cadastrado pelo Gestor (e-mail Google + perfil).
 - Produtos: o Gestor cadastra os produtos em Configurações e define, para cada vendedor,
-  quais produtos ele pode vender. Essa lista aparece no painel do vendedor.
+  quais produtos ele pode vender (com a comissão de cada produto para aquele vendedor).
+  Essa lista aparece no painel do vendedor. Só o Gestor troca o produto de um lead,
+  na aba Leads, ao lado da coluna Vendedor.
+- Cada comprador (lead) compra no máximo UM produto.
 - Cada vendedor tem o seu "Painel do vendedor [Nome]". O Gestor abre o painel de cada
   vendedor separadamente e também tem um "Painel geral de resultados" com todos.
 - O Gestor vê tudo: Painel geral, todos os leads, o painel de cada vendedor,
@@ -113,6 +116,7 @@ O **CRM TAG** organiza a venda da TAG: os leads entram (um a um ou por planilha)
 | Telefone (WhatsApp) | texto com máscara (11) 9 0000-0000 | ✅ |
 | Profissão | texto (ex.: Médico — Dermatologia) | ✅ |
 | Observação | texto longo | ❌ |
+| Produto | lista dos produtos **liberados para o vendedor do lead** | ❌ (**só o gestor troca**; ver 5.2) |
 | Vendedor | lista dos vendedores ativos | ❌ (**só o gestor edita**) |
 | Etapa | definida pela régua (seção 6) | automático: "Aguardando direcionamento"; vira "Contato" quando o gestor direciona |
 | Cadastrado por / em | automático | — |
@@ -121,10 +125,17 @@ O **CRM TAG** organiza a venda da TAG: os leads entram (um a um ou por planilha)
 
 ### 5.2 Tabela
 
-- Colunas: **Nome · Telefone · Profissão · Observação · Etapa · Vendedor** (a **última coluna** é Vendedor).
+- Colunas: **Nome · Telefone · Profissão · Observação · Etapa · Produto · Vendedor** (a **última coluna** é Vendedor).
 - Na coluna Vendedor:
   - para o **gestor**, um menu para escolher o vendedor;
   - para a **secretária**, só o nome, ou "Sem vendedor".
+- **Coluna Produto, ao lado de Vendedor:**
+  - o gestor pode **definir ou trocar o produto** do lead;
+  - a lista mostra **só os produtos liberados para o vendedor escolhido** na linha;
+  - **somente o gestor troca o produto**, e **somente aqui**, na aba Leads. O vendedor não troca o produto em nenhum lugar;
+  - para a secretária, a coluna é só leitura (nome do produto, sem valores).
+- **Aviso "produto não liberado":** se o gestor retirar um produto de um vendedor, os leads desse vendedor com esse produto ficam destacados nesta aba. O lead **fica travado** (não avança de etapa) até o gestor trocar o produto ou o vendedor.
+- Filtro adicional: **Produto**.
 - Seleção de várias linhas mais o botão **"Direcionar para…"** (só gestor), para distribuir em lote.
 - Busca por nome, telefone ou profissão. Filtros: Vendedor (incluindo "Sem vendedor") e Etapa.
 - Aviso de duplicado: se o telefone já existir, mostrar "Já existe um lead com este telefone" e o link para ele.
@@ -154,8 +165,8 @@ Etapas **definidas pela gestora**, nesta ordem (os nomes ficam editáveis em Con
 |---|---|---|---|
 | 1 | **Contato** | Lead direcionado ao vendedor, que faz o primeiro contato | entra automático ao direcionar; vendedor registra o contato |
 | 2 | **Reunião** | Reunião marcada ou realizada (pedir data e hora) | vendedor |
-| 3 | **Proposta** | Proposta enviada (pedir produto, **só entre os liberados para o vendedor**, e valor proposto) | vendedor |
-| 4 | **Fechamento** | Cliente fechou (confirmar produto e **valor da venda**) | vendedor |
+| 3 | **Proposta** | Proposta enviada (valor proposto). O produto é o definido pelo gestor na aba Leads; se ainda estiver vazio, o vendedor escolhe **uma vez**, só entre os produtos liberados para ele **[CONFIRMAR]** | vendedor |
+| 4 | **Fechamento** | Cliente fechou (informar o **valor da venda**; o produto já vem do lead e não pode ser trocado pelo vendedor) | vendedor |
 | 5 | **Pagamento** | Pagamento do cliente recebido = **venda efetivada** (data e valor pago) | vendedor ou gestor **[DECIDIR]** |
 | 6 | **Comissão** | Comissão do vendedor paga (fecha o ciclo do lead) | **somente gestor**, ao registrar o pagamento da comissão no Financeiro |
 
@@ -391,7 +402,8 @@ Todo alerta aparece no **sino do painel** e, se configurado, também por **e-mai
   - tipo **%** → comissão = valor pago da venda × percentual ÷ 100;
   - tipo **valor fixo** → comissão = valor estipulado (R$), uma vez por venda efetivada.
 - **Campos da regra:** nome, tipo (% ou R$ fixo), valor (o % ou os R$), vigência (data de início).
-- Cada vendedor tem **uma regra vinculada**, em Configurações › Vendedores.
+- **Regra por vendedor × produto (definido):** em Configurações › Vendedores › [Nome] › Produtos, cada produto liberado tem a sua regra (% ou R$ fixo). Exemplo: Ana vende a Cota A com 5% e a Cota B com R$ 3.000 fixo.
+- Cada vendedor também tem uma **regra padrão**, usada quando o produto liberado não tem regra própria.
 - A comissão é gravada com a regra e o valor **do momento** da venda efetivada. Mudar a regra depois não altera comissões antigas.
 
 **Ciclo da comissão:**
@@ -403,7 +415,6 @@ Todo alerta aparece no **sino do painel** e, se configurado, também por **e-mai
 | Gestor registra o pagamento no Financeiro | **Paga** → o lead vai para a etapa **Comissão** |
 
 Perguntas que ainda ficam:
-- **[DECIDIR]** A regra fica só no vendedor ou também no vínculo **vendedor × produto**? *Sugestão: no vínculo, com a regra do vendedor como padrão (seção 12.2).*
 - **[DECIDIR]** Se o cliente paga parcelado, a comissão é sobre cada parcela recebida ou só quando quitar?
 
 ---
@@ -422,10 +433,18 @@ Perguntas que ainda ficam:
 - O gestor marca, para cada vendedor, os produtos liberados (caixas de seleção). Também dá para fazer pelo produto: "liberar para todos" ou escolher vendedores.
 - Essa liberação:
   - aparece no bloco **"Meus produtos"** do Painel do vendedor;
-  - limita a lista de produtos na Proposta e no Fechamento daquele vendedor;
+  - limita a lista de produtos que o gestor pode escolher para os leads daquele vendedor (aba Leads);
   - é conferida no banco: o sistema **recusa** gravar uma venda de produto não liberado para o vendedor.
-- Se o gestor retirar um produto de um vendedor, os leads em andamento com esse produto continuam, mas aparecem com o aviso "produto não liberado". **[DECIDIR]** Pode seguir até o fim ou o gestor precisa trocar o produto?
-- **[DECIDIR] Comissão por produto:** como agora cada vendedor tem os seus produtos, a regra de comissão (% ou valor fixo) pode ser definida **no próprio vínculo vendedor × produto**. Exemplo: Ana vende a Cota A com 5% e a Cota B com R$ 3.000 fixo. Se o vínculo não tiver regra própria, vale a regra geral do vendedor. *Sugestão: adotar.*
+- **Produto retirado de um vendedor (definido):** os leads em andamento desse vendedor com esse produto ficam **travados** e destacados na aba Leads. **Só o gestor** resolve, trocando o produto (ou o vendedor) do lead **na aba Leads**.
+- **Comissão por produto (definido):** cada vínculo vendedor × produto tem a sua regra (% ou R$ fixo). Sem regra própria, vale a regra padrão do vendedor (seção 12.1).
+
+**Um produto por comprador (definido):**
+- Cada comprador (lead) compra **no máximo um produto**. O lead tem um único campo Produto e uma única venda.
+- O sistema **bloqueia** uma segunda venda para o mesmo comprador:
+  - **mesmo lead:** depois do Fechamento, o produto não muda e não se abre outra venda nesse lead;
+  - **lead duplicado:** se o telefone do comprador já tiver uma venda (Fechamento, Pagamento ou Comissão) em outro lead, o sistema impede o Fechamento e mostra "Este comprador já tem uma venda: [produto], com [vendedor]".
+- O comprador é identificado pelo **telefone**. **[DECIDIR]** Usar também o CPF (se for cadastrado) ou o CRM?
+- **[DECIDIR]** O gestor pode abrir uma exceção (liberar uma segunda venda para o mesmo comprador)? *Sugestão: não; a regra vale para todos.*
 
 ## 13. Modelo de dados (Supabase)
 
@@ -434,7 +453,7 @@ profiles          id (auth.users), email, nome, perfil ['gestor'|'secretaria'|'v
 vendedores        id, profile_id → profiles, telefone, regra_comissao_id
 produtos          id, nome, descricao, valor_referencia, categoria, ativo
 vendedor_produtos id, vendedor_id → vendedores, produto_id → produtos, ativo,
-                  regra_comissao_id (opcional; se vazio, usa a regra do vendedor)   — único (vendedor_id, produto_id)
+                  regra_comissao_id (opcional; se vazio, usa a regra padrão do vendedor)   — único (vendedor_id, produto_id)
 etapas            id, nome, ordem, cor, codigo ['contato'|'reuniao'|'proposta'|'fechamento'|'pagamento'|'comissao']
 leads             id, nome, telefone, profissao, observacao, vendedor_id → vendedores (nulo = aguardando direcionamento),
                   etapa_id → etapas (nulo enquanto sem vendedor), produto_id, valor_proposta, valor_venda,
@@ -477,6 +496,9 @@ categorias_financeiras (tipo receita/despesa, exige_comprovante), categorias_mat
 - `regras_alerta`, `config_email`, `regras_comissao`, `produtos` (edição), `vendedor_produtos` (edição), `profiles` (edição): **somente gestor**.
 - `vendedor_produtos` e `produtos`: o vendedor lê **só os vínculos dele** e os produtos liberados para ele.
 - Gravar `produto_id` num lead exige um vínculo ativo em `vendedor_produtos` para o vendedor do lead. Isso é conferido por gatilho ou função no banco.
+- **Só o gestor altera `produto_id`** depois de definido (gatilho no banco). O vendedor só preenche quando ainda estiver vazio **[CONFIRMAR]**.
+- Lead com produto não liberado para o vendedor atual: o banco **impede a mudança de etapa** até o gestor corrigir.
+- **Um produto por comprador:** índice único parcial sobre o telefone normalizado dos leads com venda (etapa Fechamento, Pagamento ou Comissão). O banco recusa uma segunda venda para o mesmo telefone.
 - Usuário sem cadastro em `profiles` ativo: **nenhum acesso** a nenhuma tabela.
 - `materiais`: gestor cria, edita e exclui; vendedores (e secretária, se aprovado) só leem os ativos. Arquivos no bucket privado `materiais`, baixados por link assinado.
 - Mudar o lead para **Comissão** e marcar comissão como **paga**: somente gestor.
@@ -557,6 +579,10 @@ categorias_financeiras (tipo receita/despesa, exige_comprovante), categorias_mat
 - [ ] Gestor abre o "Painel do vendedor Ana" e vê exatamente a mesma tela que a Ana; depois passa para o painel do Bruno, separado.
 - [ ] Gestor libera a Cota A só para a Ana: ela vê a Cota A em "Meus produtos" e na Proposta; o Bruno não vê.
 - [ ] Tentar gravar uma venda de produto não liberado para o vendedor é recusado pelo banco.
+- [ ] Vendedor não consegue trocar o produto do lead; o gestor troca na aba Leads, ao lado da coluna Vendedor.
+- [ ] Gestor retira a Cota A da Ana: os leads da Ana com a Cota A ficam travados e destacados até o gestor trocar.
+- [ ] Ana vende a Cota A com 5% e a Cota B com R$ 3.000 fixo: cada venda calcula a comissão pela regra do produto.
+- [ ] Comprador com venda fechada não pode ter uma segunda venda, nem em outro lead com o mesmo telefone.
 - [ ] O Painel geral mostra os resultados de todos os vendedores e as vendas por produto.
 - [ ] Mudar a etapa grava o histórico com autor e data.
 - [ ] Secretária não vê valores, comissões nem financeiro.
@@ -597,8 +623,10 @@ Nunca use dados reais de médicos ou pacientes para testar.
 | 3 | Quem move para **Pagamento**: vendedor ou só o gestor? | 3 |
 | 4 | Dias para considerar lead "parado" | 3 / 7 |
 | 5 | Campos extras do lead (e-mail, cidade, CRM, origem) | 2 |
-| 6 | Comissão definida no vínculo **vendedor × produto** (sugestão, seção 12.2)? E pagamento parcelado: comissão por parcela ou só quando quitar? | 4 |
-| 6b | Produto retirado de um vendedor: leads em andamento seguem ou trocam de produto? | 4 |
+| 6 | Pagamento parcelado: comissão por parcela ou só quando quitar? | 4 |
+| 6b | Se o gestor não definiu o produto, o vendedor escolhe na Proposta (uma vez, entre os liberados) ou o produto é sempre definido pelo gestor? | 3 |
+| 6c | Identificar o comprador também por CPF ou CRM, além do telefone? | 2 |
+| 6d | Gestor pode abrir exceção para uma segunda venda ao mesmo comprador? (sugestão: não) | 4 |
 | 7 | Secretária também acessa os Materiais de apoio? Limite de tamanho (20 MB)? | 5 |
 | 8 | Lead de vendedor desativado volta para "Aguardando direcionamento"? | 1 |
 | 9 | Comprovante obrigatório para toda despesa? | 6 |
@@ -619,3 +647,6 @@ Nunca use dados reais de médicos ou pacientes para testar.
 - Nome do sistema: **CRM TAG**.
 - O gestor cadastra os produtos e define quais produtos cada vendedor pode vender; isso aparece no painel do vendedor.
 - Cada vendedor tem o seu "Painel do vendedor [Nome]"; o gestor vê cada painel separadamente e tem o "Painel geral de resultados" com todos.
+- Comissão definida por **vendedor × produto** (% ou R$ fixo), com regra padrão do vendedor.
+- **Só o gestor troca o produto** de um lead, na aba Leads, ao lado da coluna Vendedor; leads com produto retirado ficam travados até ele trocar.
+- **Um produto por comprador.**
