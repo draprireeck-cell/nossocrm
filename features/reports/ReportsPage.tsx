@@ -10,6 +10,7 @@ import { LazyRevenueTrendChart, ChartWrapper } from '@/components/charts';
 import { generateReportPDF } from './utils/generateReportPDF';
 import { useBoards } from '@/lib/query/hooks';
 import { useAuth } from '@/context/AuthContext';
+import { formatBRL } from '@/lib/utils/currency';
 
 /**
  * Componente React `ReportsPage`.
@@ -93,9 +94,9 @@ const ReportsPage: React.FC = () => {
   const formatGoalValue = useCallback((value: number) => {
     switch (goalType) {
       case 'currency':
-        if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
-        if (value >= 1000) return `$${(value / 1000).toFixed(0)}k`;
-        return `$${value.toLocaleString()}`;
+        if (value >= 1000000) return `R$ ${(value / 1000000).toFixed(1).replace('.', ',')} mi`;
+        if (value >= 1000) return `R$ ${(value / 1000).toFixed(0)} mil`;
+        return formatBRL(value);
       case 'number':
         return value.toFixed(0);
       case 'percentage':
@@ -133,9 +134,9 @@ const ReportsPage: React.FC = () => {
 
   // Formatador de moeda
   const formatCurrency = useCallback((value: number) => {
-    if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
-    if (value >= 1000) return `$${(value / 1000).toFixed(0)}k`;
-    return `$${value.toLocaleString()}`;
+    if (value >= 1000000) return `R$ ${(value / 1000000).toFixed(1).replace('.', ',')} mi`;
+    if (value >= 1000) return `R$ ${(value / 1000).toFixed(0)} mil`;
+    return formatBRL(value);
   }, []);
 
   const generatedBy = useMemo(() => {

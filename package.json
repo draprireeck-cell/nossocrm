@@ -16,7 +16,9 @@
     "smoke:integrations": "node scripts/smoke-integrations.mjs",
     "release:prepare": "node scripts/release.mjs prepare",
     "release:draft": "node scripts/release.mjs draft",
-    "release:tag": "node scripts/release.mjs tag"
+    "release:tag": "node scripts/release.mjs tag",
+    "demo:up": "bash scripts/demo-local/up.sh",
+    "demo:down": "bash scripts/demo-local/down.sh"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.55",

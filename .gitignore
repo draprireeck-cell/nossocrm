@@ -83,7 +83,9 @@ docs/stories/
 docs/security/
 
 # Dev/debug scripts (not needed for app to run)
-scripts/
+scripts/*
+# Exceção: ambiente de demonstração local da TAG (dados fictícios)
+!scripts/demo-local/
 
 # Test documentation (test code stays, docs are local)
 test/*.md
