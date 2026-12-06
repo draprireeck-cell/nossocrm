@@ -1,4 +1,4 @@
-# CRM TAG Klinik — Especificação para o Lovable
+# CRM TAG — Especificação para o Lovable
 
 > Documento para colar no Lovable. Comece pelo **Prompt inicial** (seção 1) e depois peça cada **fase** da seção 14, uma de cada vez.
 > Itens marcados com **[DECIDIR]** dependem de decisão da gestora antes de construir.
@@ -8,7 +8,7 @@
 ## 1. Prompt inicial (colar no Lovable)
 
 ```
-Crie um CRM web em português do Brasil chamado "TAG Klinik CRM", usando React + Supabase
+Crie um CRM web em português do Brasil chamado "CRM TAG", usando React + Supabase
 (banco, autenticação e storage). Login somente com conta Google (Gmail).
 
 Há 3 perfis: Gestor, Secretária e Vendedor (no máximo 10 vendedores ativos).
@@ -30,10 +30,15 @@ Há 3 perfis: Gestor, Secretária e Vendedor (no máximo 10 vendedores ativos).
 - Configurações é a central: tudo o que o Gestor parametriza ali (usuários, vendedores,
   produtos, comissões, etapas, categorias financeiras, alertas) alimenta as outras abas.
 - Só acessa quem estiver cadastrado pelo Gestor (e-mail Google + perfil).
-- O Gestor vê tudo: Dashboard geral, todos os leads, a área de qualquer vendedor
-  (seletor "Ver como vendedor"), Financeiro (despesas) e Configurações.
+- Produtos: o Gestor cadastra os produtos em Configurações e define, para cada vendedor,
+  quais produtos ele pode vender. Essa lista aparece no painel do vendedor.
+- Cada vendedor tem o seu "Painel do vendedor [Nome]". O Gestor abre o painel de cada
+  vendedor separadamente e também tem um "Painel geral de resultados" com todos.
+- O Gestor vê tudo: Painel geral, todos os leads, o painel de cada vendedor,
+  Financeiro e Configurações.
 
-Menus: Dashboard (gestor) · Leads (gestor e secretária) · Área do vendedor ·
+Menus: Painel geral (gestor) · Painéis dos vendedores (gestor) · Leads (gestor e secretária) ·
+Meu painel (vendedor) ·
 Materiais de apoio · Financeiro (gestor e secretária) · Configurações (gestor).
 Ícone de sino no topo com os alertas de cada usuário.
 
@@ -49,7 +54,7 @@ Siga a especificação completa que vou enviar por fases. Comece pela Fase 1.
 
 ## 2. Objetivo
 
-Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o gestor distribui entre os vendedores, cada vendedor acompanha a régua de cada lead (Contato → Reunião → Proposta → Fechamento → Pagamento → Comissão), usa os materiais de apoio no contato com o lead, e o gestor acompanha tudo num dashboard, com controle de comissões e despesas.
+O **CRM TAG** organiza a venda da TAG: os leads entram (um a um ou por planilha), o gestor distribui entre os vendedores, cada vendedor acompanha a régua de cada lead (Contato → Reunião → Proposta → Fechamento → Pagamento → Comissão), usa os materiais de apoio no contato com o lead, e o gestor acompanha tudo num dashboard, com controle de comissões e despesas.
 
 **Fora do escopo:** prontuário, dados clínicos de pacientes e qualquer informação de saúde.
 
@@ -59,13 +64,16 @@ Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o ge
 
 | Recurso | Gestor | Secretária | Vendedor |
 |---|---|---|---|
-| Dashboard geral | ✅ | ❌ | ❌ |
+| Painel geral de resultados (todos os vendedores) | ✅ | ❌ | ❌ |
 | Aba Leads: ver todos | ✅ | ✅ | ❌ |
 | Cadastrar / editar lead | ✅ | ✅ | ❌ |
 | Importar planilha Excel | ✅ | ✅ | ❌ |
 | **Escolher o vendedor do lead** | ✅ | ❌ (só vê) | ❌ |
-| Área do vendedor: os próprios leads | — | ❌ | ✅ (só os dele) |
-| Área de qualquer vendedor ("Ver como") | ✅ | ❌ | ❌ |
+| Painel do vendedor: o próprio | — | ❌ | ✅ (só o dele) |
+| Painel de cada vendedor, um por vez | ✅ | ❌ | ❌ |
+| Cadastrar produtos | ✅ | ❌ | ❌ |
+| Definir quais produtos cada vendedor vende | ✅ | ❌ | ❌ |
+| Ver os produtos que pode vender | ✅ (todos) | ❌ | ✅ (só os liberados para ele) |
 | Atualizar etapa do lead | ✅ | ❌ | ✅ (só os dele) |
 | Exportar / imprimir lista | ✅ | ✅ (aba Leads) | ✅ (só os dele) |
 | Ver comissões | ✅ (todas) | ❌ | ✅ (só as dele) |
@@ -79,7 +87,7 @@ Organizar a venda da TAG Klinik: os leads entram (um a um ou por planilha), o ge
 | Receber alertas (sino e e-mail) | ✅ | ✅ (os dela) | ✅ (os dele) |
 | Configurações | ✅ | ❌ | ❌ |
 
-- **[DECIDIR]** No "Ver como vendedor", o gestor só visualiza ou também pode alterar a etapa? *Sugestão: pode alterar, e o histórico registra que foi o gestor.*
+- **[DECIDIR]** No painel de um vendedor, o gestor só visualiza ou também pode alterar a etapa? *Sugestão: pode alterar, e o histórico registra que foi o gestor.*
 - **[DECIDIR]** Quando um lead muda de vendedor, o histórico e as atividades vão junto com o lead? *Sugestão: sim.*
 
 ---
@@ -146,7 +154,7 @@ Etapas **definidas pela gestora**, nesta ordem (os nomes ficam editáveis em Con
 |---|---|---|---|
 | 1 | **Contato** | Lead direcionado ao vendedor, que faz o primeiro contato | entra automático ao direcionar; vendedor registra o contato |
 | 2 | **Reunião** | Reunião marcada ou realizada (pedir data e hora) | vendedor |
-| 3 | **Proposta** | Proposta enviada (pedir produto e valor proposto) | vendedor |
+| 3 | **Proposta** | Proposta enviada (pedir produto, **só entre os liberados para o vendedor**, e valor proposto) | vendedor |
 | 4 | **Fechamento** | Cliente fechou (confirmar produto e **valor da venda**) | vendedor |
 | 5 | **Pagamento** | Pagamento do cliente recebido = **venda efetivada** (data e valor pago) | vendedor ou gestor **[DECIDIR]** |
 | 6 | **Comissão** | Comissão do vendedor paga (fecha o ciclo do lead) | **somente gestor**, ao registrar o pagamento da comissão no Financeiro |
@@ -159,9 +167,9 @@ Etapas **definidas pela gestora**, nesta ordem (os nomes ficam editáveis em Con
 
 ---
 
-## 7. Área do vendedor
+## 7. Painel do vendedor ("Painel do vendedor [Nome]")
 
-O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a ele**.
+Cada vendedor tem o **seu painel**, com o título **"Painel do vendedor Ana Souza"**. Ele entra e cai direto aqui e vê **somente os leads direcionados a ele**.
 
 ### 7.1 Blocos da tela
 
@@ -183,19 +191,36 @@ O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a el
 6. **Materiais de apoio:** atalho para a biblioteca (seção 9) e o botão "Enviar material" no detalhe do lead.
 7. **Mensagens do gestor:** e-mails recebidos do gestor, com status lido/não lido (seção 11.1). Visível para o vendedor e para o gestor.
 8. **Alertas:** os alertas do vendedor (lead parado, reunião próxima etc.), também no sino do topo (seção 11.2).
+9. **Meus produtos:** a lista dos produtos que o gestor liberou para este vendedor:
+   - nome, descrição e valor de referência;
+   - regra de comissão daquele produto, quando houver;
+   - materiais de apoio vinculados.
+   Só esses produtos aparecem para escolha na Proposta e no Fechamento.
 5. **Exportar:**
    - **Excel** (.xlsx) dos meus leads com nome, telefone, profissão, etapa e observação;
    - **Imprimir / PDF**, numa versão limpa para impressão;
    - **Enviar para o WhatsApp**: gera o Excel e abre o compartilhamento do celular (Web Share API). No computador, faz o download.
 
-### 7.2 Gestor vendo a área de um vendedor
+### 7.2 Painéis dos vendedores (visão do gestor)
 
-- No topo da Área do vendedor, o gestor tem o seletor **"Ver como: [Vendedor ▼]"**.
-- A tela fica idêntica à que o vendedor vê, com uma faixa: "Você está vendo a área de Ana Souza".
+- Menu **"Painéis dos vendedores"**: lista dos vendedores ativos em cartões. Cada cartão mostra:
+  - nome e foto;
+  - leads ativos;
+  - vendas do mês (R$);
+  - comissão a pagar;
+  - alertas pendentes.
+- Clicar no cartão abre o **"Painel do vendedor [Nome]"** daquele vendedor, **separado dos demais**: exatamente a mesma tela que o vendedor vê, com uma faixa "Você está vendo o painel de Ana Souza".
+- Setas ou um seletor no topo permitem passar para o painel do próximo vendedor, sem voltar à lista.
+- Dentro do painel do vendedor, o gestor também:
+  - envia e-mail ao vendedor (seção 11.1);
+  - ajusta os **produtos liberados** para aquele vendedor (atalho para Configurações).
 
 ---
 
-## 8. Dashboard do gestor (tela inicial do gestor)
+## 8. Painel geral de resultados (tela inicial do gestor)
+
+Visão consolidada de **todos os vendedores e todos os leads**.
+
 
 **Filtro de período** no topo: este mês, mês passado, últimos 90 dias, personalizado.
 
@@ -204,11 +229,12 @@ O vendedor entra e cai direto aqui. Ele vê **somente os leads direcionados a el
 | Indicadores | Leads cadastrados · Leads sem vendedor · Em negociação · Vendas fechadas (qtd e R$) · Pagamentos recebidos (R$) · Taxa de conversão (vendas efetivadas ÷ leads direcionados) · Comissões a pagar (R$) |
 | Funil | Quantidade de leads em cada etapa da régua |
 | Ranking de vendedores | Por vendedor: leads, reuniões, propostas, vendas, R$ vendido, conversão, comissão do período |
+| Vendas por produto | Quantidade e R$ vendidos por produto no período, e quais vendedores venderam cada um |
 | Vendas por mês | Gráfico de barras dos últimos 6 meses |
 | Alertas | Leads sem vendedor · Leads parados há mais de X dias · Reuniões de hoje |
 | Financeiro resumido | Despesas do mês por categoria · Comissões a pagar |
 
-- Clicar num vendedor do ranking abre a Área dele ("Ver como").
+- Clicar num vendedor do ranking abre o **Painel do vendedor [Nome]** dele.
 
 ---
 
@@ -287,7 +313,7 @@ Biblioteca de arquivos para os vendedores usarem com os leads: apresentação, t
 
 ### 11.1 E-mail do gestor para o vendedor
 
-- Na Área do vendedor (ou no "Ver como"), botão **"Enviar e-mail"**:
+- No **Painel do vendedor [Nome]**, botão **"Enviar e-mail"**:
   - assunto;
   - mensagem;
   - anexo opcional;
@@ -331,11 +357,12 @@ Todo alerta aparece no **sino do painel** e, se configurado, também por **e-mai
 | Parâmetro em Configurações | Onde é usado |
 |---|---|
 | Usuários e perfis | Quem entra no sistema e o que cada um vê em todas as abas |
-| Vendedores (+ regra de comissão) | Coluna "Vendedor" na aba Leads · Área do vendedor · Dashboard · Comissões |
-| Produtos | Proposta e Fechamento na régua · Comissões · Materiais de apoio · Receitas |
-| Regras de comissão | Cálculo automático em Pagamento · Área do vendedor · Financeiro |
-| Etapas da régua (nomes e cores) | Aba Leads · Área do vendedor · Dashboard (funil) · Alertas |
-| Motivos de perda | Opção Perdido na régua · Dashboard |
+| Vendedores (+ regra de comissão) | Coluna "Vendedor" na aba Leads · Painel do vendedor · Painel geral · Comissões |
+| Produtos | Proposta e Fechamento na régua · Comissões · Materiais de apoio · Receitas · Painel geral (vendas por produto) |
+| Produtos liberados por vendedor | Bloco "Meus produtos" no Painel do vendedor · lista de produtos na Proposta e no Fechamento daquele vendedor |
+| Regras de comissão | Cálculo automático em Pagamento · Painel do vendedor · Financeiro |
+| Etapas da régua (nomes e cores) | Aba Leads · Painel do vendedor · Painel geral (funil) · Alertas |
+| Motivos de perda | Opção Perdido na régua · Painel geral |
 | Categorias financeiras (receitas e despesas) | Lançamentos da secretária · Visão geral do gestor |
 | Categorias de materiais | Aba Materiais de apoio |
 | Regras de alertas | Sino do painel e e-mails de todos os perfis |
@@ -345,7 +372,8 @@ Todo alerta aparece no **sino do painel** e, se configurado, também por **e-mai
 |---|---|
 | **Usuários** | E-mail Google, nome, perfil (Gestor / Secretária / Vendedor), ativo/inativo, limite de 10 vendedores |
 | **Vendedores** | Dados do vendedor (nome, telefone, e-mail, regra de comissão vinculada) |
-| **Produtos** | Nome, descrição, valor de referência, ativo/inativo |
+| **Produtos** | Ver seção 12.2 |
+| **Produtos × vendedores** | Ver seção 12.2 |
 | **Regras de comissão** | Ver seção 12.1 |
 | **Etapas da régua** | Contato, Reunião, Proposta, Fechamento, Pagamento, Comissão: nomes e cores editáveis; ordem e função fixas |
 | **Materiais de apoio** | Categorias dos materiais (o envio dos arquivos fica na própria aba Materiais) |
@@ -375,17 +403,38 @@ Todo alerta aparece no **sino do painel** e, se configurado, também por **e-mai
 | Gestor registra o pagamento no Financeiro | **Paga** → o lead vai para a etapa **Comissão** |
 
 Perguntas que ainda ficam:
-- **[DECIDIR]** A regra é por **vendedor** (cada um com seu % ou valor) ou por **produto**? *Sugestão: por vendedor, como acima; produto opcional depois.*
+- **[DECIDIR]** A regra fica só no vendedor ou também no vínculo **vendedor × produto**? *Sugestão: no vínculo, com a regra do vendedor como padrão (seção 12.2).*
 - **[DECIDIR]** Se o cliente paga parcelado, a comissão é sobre cada parcela recebida ou só quando quitar?
 
 ---
+
+### 12.2 Produtos e produtos por vendedor
+
+**Cadastro de produtos** (Configurações › Produtos, só o gestor):
+- nome;
+- descrição;
+- valor de referência (R$);
+- categoria **[DECIDIR]** (ex.: cota por unidade);
+- materiais de apoio vinculados;
+- ativo/inativo. Um produto inativo some das novas propostas, mas continua nas vendas antigas.
+
+**Quais produtos cada vendedor pode vender** (Configurações › Vendedores › [Nome] › Produtos):
+- O gestor marca, para cada vendedor, os produtos liberados (caixas de seleção). Também dá para fazer pelo produto: "liberar para todos" ou escolher vendedores.
+- Essa liberação:
+  - aparece no bloco **"Meus produtos"** do Painel do vendedor;
+  - limita a lista de produtos na Proposta e no Fechamento daquele vendedor;
+  - é conferida no banco: o sistema **recusa** gravar uma venda de produto não liberado para o vendedor.
+- Se o gestor retirar um produto de um vendedor, os leads em andamento com esse produto continuam, mas aparecem com o aviso "produto não liberado". **[DECIDIR]** Pode seguir até o fim ou o gestor precisa trocar o produto?
+- **[DECIDIR] Comissão por produto:** como agora cada vendedor tem os seus produtos, a regra de comissão (% ou valor fixo) pode ser definida **no próprio vínculo vendedor × produto**. Exemplo: Ana vende a Cota A com 5% e a Cota B com R$ 3.000 fixo. Se o vínculo não tiver regra própria, vale a regra geral do vendedor. *Sugestão: adotar.*
 
 ## 13. Modelo de dados (Supabase)
 
 ```
 profiles          id (auth.users), email, nome, perfil ['gestor'|'secretaria'|'vendedor'], ativo, criado_em
 vendedores        id, profile_id → profiles, telefone, regra_comissao_id
-produtos          id, nome, descricao, valor_referencia, ativo
+produtos          id, nome, descricao, valor_referencia, categoria, ativo
+vendedor_produtos id, vendedor_id → vendedores, produto_id → produtos, ativo,
+                  regra_comissao_id (opcional; se vazio, usa a regra do vendedor)   — único (vendedor_id, produto_id)
 etapas            id, nome, ordem, cor, codigo ['contato'|'reuniao'|'proposta'|'fechamento'|'pagamento'|'comissao']
 leads             id, nome, telefone, profissao, observacao, vendedor_id → vendedores (nulo = aguardando direcionamento),
                   etapa_id → etapas (nulo enquanto sem vendedor), produto_id, valor_proposta, valor_venda,
@@ -425,7 +474,9 @@ categorias_financeiras (tipo receita/despesa, exige_comprovante), categorias_mat
 - Resumo financeiro, saldo e relatórios: **somente gestor** (via função/view protegida).
 - `mensagens`: gestor lê e cria todas; vendedor lê **só as dele** e marca como lida; secretária nenhuma.
 - `alertas`: cada usuário lê só os próprios; gestor lê todos.
-- `regras_alerta`, `config_email`, `regras_comissao`, `produtos` (edição), `profiles` (edição): **somente gestor**.
+- `regras_alerta`, `config_email`, `regras_comissao`, `produtos` (edição), `vendedor_produtos` (edição), `profiles` (edição): **somente gestor**.
+- `vendedor_produtos` e `produtos`: o vendedor lê **só os vínculos dele** e os produtos liberados para ele.
+- Gravar `produto_id` num lead exige um vínculo ativo em `vendedor_produtos` para o vendedor do lead. Isso é conferido por gatilho ou função no banco.
 - Usuário sem cadastro em `profiles` ativo: **nenhum acesso** a nenhuma tabela.
 - `materiais`: gestor cria, edita e exclui; vendedores (e secretária, se aprovado) só leem os ativos. Arquivos no bucket privado `materiais`, baixados por link assinado.
 - Mudar o lead para **Comissão** e marcar comissão como **paga**: somente gestor.
@@ -448,15 +499,16 @@ categorias_financeiras (tipo receita/despesa, exige_comprovante), categorias_mat
    - direcionamento em lote;
    - importação de Excel com pré-visualização;
    - exportar e imprimir.
-3. **Fase 3 — Régua e Área do vendedor:**
+3. **Fase 3 — Régua e Painel do vendedor:**
    - etapas Contato → Reunião → Proposta → Fechamento → Pagamento → Comissão (+ Perdido);
    - quadro e lista;
    - histórico;
    - botão WhatsApp;
    - exportar Excel/PDF/WhatsApp;
-   - "Ver como vendedor" para o gestor.
+   - "Painéis dos vendedores" para o gestor (um painel por vendedor).
 4. **Fase 4 — Produtos e comissões:**
    - cadastro de produtos;
+   - produtos liberados por vendedor e o bloco "Meus produtos" no painel;
    - regras de comissão: % ou valor fixo sobre a venda efetivada (seção 12.1);
    - cálculo automático ao chegar em Pagamento;
    - comissões na área do vendedor.
@@ -474,7 +526,7 @@ categorias_financeiras (tipo receita/despesa, exige_comprovante), categorias_mat
    - sino de alertas;
    - regras de alertas em Configurações;
    - e-mails de alerta e resumo diário.
-8. **Fase 8 — Dashboard do gestor:** indicadores, funil, ranking, gráficos e alertas.
+8. **Fase 8 — Painel geral de resultados:** indicadores, funil, ranking, vendas por produto, gráficos e alertas.
 
 ---
 
@@ -502,7 +554,10 @@ categorias_financeiras (tipo receita/despesa, exige_comprovante), categorias_mat
 - [ ] Importação de 100 linhas mostra a pré-visualização e aponta duplicados e erros antes de salvar.
 - [ ] 11º vendedor ativo é bloqueado.
 - [ ] Vendedor exporta os próprios leads em Excel e imprime em PDF.
-- [ ] Gestor usa "Ver como vendedor" e vê exatamente a mesma tela.
+- [ ] Gestor abre o "Painel do vendedor Ana" e vê exatamente a mesma tela que a Ana; depois passa para o painel do Bruno, separado.
+- [ ] Gestor libera a Cota A só para a Ana: ela vê a Cota A em "Meus produtos" e na Proposta; o Bruno não vê.
+- [ ] Tentar gravar uma venda de produto não liberado para o vendedor é recusado pelo banco.
+- [ ] O Painel geral mostra os resultados de todos os vendedores e as vendas por produto.
 - [ ] Mudar a etapa grava o histórico com autor e data.
 - [ ] Secretária não vê valores, comissões nem financeiro.
 - [ ] Despesa com foto do comprovante aparece no resumo do mês.
@@ -538,11 +593,12 @@ Nunca use dados reais de médicos ou pacientes para testar.
 | # | Decisão | Fase |
 |---|---|---|
 | 1 | Manter a opção **Perdido** fora da régua? (sugestão: sim) | 3 |
-| 2 | Gestor no "Ver como" pode editar ou só ver? | 3 |
+| 2 | No painel de um vendedor, o gestor pode editar ou só ver? | 3 |
 | 3 | Quem move para **Pagamento**: vendedor ou só o gestor? | 3 |
 | 4 | Dias para considerar lead "parado" | 3 / 7 |
 | 5 | Campos extras do lead (e-mail, cidade, CRM, origem) | 2 |
-| 6 | Comissão por **vendedor** ou por **produto**? E pagamento parcelado: comissão por parcela ou só quando quitar? | 4 |
+| 6 | Comissão definida no vínculo **vendedor × produto** (sugestão, seção 12.2)? E pagamento parcelado: comissão por parcela ou só quando quitar? | 4 |
+| 6b | Produto retirado de um vendedor: leads em andamento seguem ou trocam de produto? | 4 |
 | 7 | Secretária também acessa os Materiais de apoio? Limite de tamanho (20 MB)? | 5 |
 | 8 | Lead de vendedor desativado volta para "Aguardando direcionamento"? | 1 |
 | 9 | Comprovante obrigatório para toda despesa? | 6 |
@@ -560,3 +616,6 @@ Nunca use dados reais de médicos ou pacientes para testar.
 - E-mail do gestor ao vendedor, registrado no painel do vendedor (gestor e vendedor veem).
 - Alertas por e-mail e no painel, incluindo a régua do lead, com regras definidas pelo gestor.
 - Configurações é a central de parâmetros e alimenta todas as abas.
+- Nome do sistema: **CRM TAG**.
+- O gestor cadastra os produtos e define quais produtos cada vendedor pode vender; isso aparece no painel do vendedor.
+- Cada vendedor tem o seu "Painel do vendedor [Nome]"; o gestor vê cada painel separadamente e tem o "Painel geral de resultados" com todos.
