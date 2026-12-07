@@ -15,7 +15,7 @@ interface LeadAssignmentCellProps {
 }
 
 const SELECT_CLASS =
-  'w-full max-w-[11rem] text-xs rounded-md border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-1 disabled:opacity-50';
+  'w-full min-w-[11rem] max-w-[14rem] text-xs rounded-md border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-1 disabled:opacity-50';
 
 /**
  * CRM TAG — vendedor responsável, produto e etapa da régua de um lead.

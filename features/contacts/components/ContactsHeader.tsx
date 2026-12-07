@@ -52,11 +52,11 @@ export const ContactsHeader: React.FC<ContactsHeaderProps> = ({
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
-          {viewMode === 'people' ? 'Contatos (Pessoas)' : 'Empresas (Contas)'}
+          {viewMode === 'people' ? 'Leads' : 'Empresas (Contas)'}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
           {viewMode === 'people'
-            ? 'Pessoas com quem você negocia.'
+            ? 'Médicos e potenciais compradores de cotas.'
             : 'Organizações onde seus contatos trabalham.'}
         </p>
       </div>
@@ -111,7 +111,7 @@ export const ContactsHeader: React.FC<ContactsHeaderProps> = ({
           onClick={openCreateModal}
           className="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all shadow-lg shadow-primary-600/20"
         >
-          <Plus size={18} /> {viewMode === 'people' ? 'Novo Contato' : 'Nova Empresa'}
+          <Plus size={18} /> {viewMode === 'people' ? 'Novo Lead' : 'Nova Empresa'}
         </button>
       </div>
     </div>

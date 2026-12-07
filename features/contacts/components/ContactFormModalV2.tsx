@@ -85,7 +85,7 @@ export const ContactFormModalV2: React.FC<ContactFormModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={editingContact ? 'Editar Contato' : 'Novo Contato'}
+      title={editingContact ? 'Editar Lead' : 'Novo Lead'}
     >
       <ModalForm onSubmit={handleSubmit(handleFormSubmit)}>
         <InputField
