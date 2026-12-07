@@ -10,7 +10,9 @@ import { NextResponse } from 'next/server'
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url)
     const code = searchParams.get('code')
-    const next = searchParams.get('next') ?? '/dashboard'
+    const rawNext = searchParams.get('next') ?? '/dashboard'
+    // Somente caminhos internos (evita open redirect).
+    const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard'
 
     if (code) {
         const supabase = await createClient()
@@ -30,6 +32,11 @@ export async function GET(request: Request) {
         }
     }
 
-    // Return the user to an error page with instructions
-    return NextResponse.redirect(`${origin}/auth/auth-code-error`)
+    // OAuth recusado (ex.: e-mail não pré-cadastrado pelo gestor → trigger
+    // handle_new_user bloqueia o cadastro). Volta ao login com mensagem.
+    const oauthError = searchParams.get('error_description') || searchParams.get('error')
+    const reason = oauthError && /cadastrad|not authorized|saving new user/i.test(oauthError)
+        ? 'nao_cadastrado'
+        : 'falha_login'
+    return NextResponse.redirect(`${origin}/login?error=${reason}`)
 }

@@ -91,6 +91,13 @@ export async function POST(req: Request) {
         .eq('id', user.id)
         .single();
 
+    // CRM TAG: as ferramentas da IA usam service role (filtram só por organização),
+    // então ainda não respeitam o escopo por vendedor/secretária. Até serem
+    // adaptadas, o chat de IA fica restrito ao gestor.
+    if (profile && profile.role !== 'admin') {
+        return new Response('O assistente de IA está disponível apenas para o gestor.', { status: 403 });
+    }
+
     // Alguns usuários legados podem existir sem organization_id no profile (ex.: signup sem raw_user_meta_data).
     // Se veio boardId no contexto e o board é visível para o usuário autenticado (RLS), inferimos a org com segurança.
     let organizationId = profile?.organization_id ?? null;

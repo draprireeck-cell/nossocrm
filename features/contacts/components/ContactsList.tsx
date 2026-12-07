@@ -1,8 +1,10 @@
 import React from 'react';
 import { Building2, Mail, Phone, Plus, Calendar, Pencil, Trash2, Globe, MoreHorizontal, ArrowUpDown, ArrowUp, ArrowDown, GitMerge, Users } from 'lucide-react';
 import { Contact, Company, ContactSortableColumn } from '@/types';
-import { StageBadge } from './ContactsStageTabs';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useAuth } from '@/context/AuthContext';
+import { LeadAssignmentCell } from './LeadAssignmentCell';
+import { useLeadAssignments, useLeadTeam } from '../hooks/useLeadAssignments';
 
 // Performance: reuse Intl formatters (they are relatively expensive to instantiate).
 const PT_BR_DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR');
@@ -179,6 +181,16 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     // Memoized para evitar hydration mismatch (server vs client timestamp) e
     // evitar recriação a cada render
     const now = React.useMemo(() => new Date(), []);
+
+    // CRM TAG: vendedor / produto / etapa por lead
+    const { profile } = useAuth();
+    const isGestor = profile?.role === 'admin';
+    const visibleContactIds = React.useMemo(
+        () => (viewMode === 'people' ? filteredContacts.map(c => c.id) : []),
+        [viewMode, filteredContacts]
+    );
+    const { data: assignments } = useLeadAssignments(visibleContactIds);
+    const { data: team } = useLeadTeam();
     
     return (
         <div className="glass rounded-xl border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
@@ -202,8 +214,8 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                 ) : (
                                     <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Nome</th>
                                 )}
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Estágio</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Cargo / Empresa</th>
+                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Vendedor / Produto / Etapa</th>
+                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Especialidade / Cidade</th>
                                 <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Contato</th>
                                 <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Status</th>
                                 {onSort ? (
@@ -267,14 +279,21 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <StageBadge stage={contact.stage} />
+                                        <LeadAssignmentCell
+                                            contact={contact}
+                                            assignment={assignments?.[contact.id]}
+                                            sellers={team?.sellers ?? []}
+                                            products={team?.products ?? []}
+                                            allowedBySeller={team?.allowedBySeller ?? {}}
+                                            isGestor={isGestor}
+                                        />
                                     </td>
                                     <td className="px-6 py-4">
                                         <div>
-                                            <span className="text-slate-900 dark:text-white font-medium block">{contact.role || 'Cargo não inf.'}</span>
+                                            <span className="text-slate-900 dark:text-white font-medium block">{contact.specialty || 'Especialidade não inf.'}</span>
                                             <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                                 <Building2 size={10} />
-                                                <span>{getCompanyName(contact.clientCompanyId)}</span>
+                                                <span>{contact.city || getCompanyName(contact.clientCompanyId)}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -284,7 +303,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                                 <Mail size={12} /> {contact.email || '---'}
                                             </div>
                                             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs">
-                                                <Phone size={12} /> {contact.phone || '---'}
+                                                <Phone size={12} /> {contact.whatsapp || contact.phone || '---'}
                                             </div>
                                         </div>
                                     </td>
@@ -303,6 +322,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             >
                                                 {contact.status === 'ACTIVE' ? 'ATIVO' : contact.status === 'INACTIVE' ? 'INATIVO' : 'PERDIDO'}
                                             </button>
+                                            {isGestor && (
                                             <button
                                                 onClick={() => convertContactToDeal(contact.id)}
                                                 className="p-1 text-slate-400 hover:text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
@@ -310,6 +330,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             >
                                                 <Plus size={14} aria-hidden="true" />
                                             </button>
+                                            )}
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">

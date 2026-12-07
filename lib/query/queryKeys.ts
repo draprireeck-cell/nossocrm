@@ -38,6 +38,13 @@ export const queryKeys = {
         byDeal: (dealId: string) => [...base.all, 'deal', dealId] as const,
     })),
 
+    // CRM TAG: direcionamento de leads (vendedor/produto/etapa por contato)
+    tagLeads: {
+        all: ['tagLeads'] as const,
+        assignments: (contactIds: readonly string[]) => ['tagLeads', 'assignments', contactIds] as const,
+        team: (orgId: string | null) => ['tagLeads', 'team', orgId] as const,
+    },
+
     // Dashboard (non-standard structure)
     dashboard: {
         stats: ['dashboard', 'stats'] as const,

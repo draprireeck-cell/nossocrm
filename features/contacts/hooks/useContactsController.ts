@@ -23,6 +23,57 @@ import { useRealtimeSync } from '@/lib/realtime/useRealtimeSync';
 import { normalizePhoneE164 } from '@/lib/phone';
 import { generateFakeContacts } from '@/lib/debug';
 
+
+/** Estado do formulário de lead (CRM TAG). */
+export interface ContactFormState {
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  companyName: string;
+  specialty: string;
+  city: string;
+  whatsapp: string;
+  instagram: string;
+  website: string;
+  crmNumber: string;
+  crmUf: string;
+  source: string;
+  notes: string;
+}
+
+export const EMPTY_CONTACT_FORM: ContactFormState = {
+  name: '',
+  email: '',
+  phone: '',
+  role: '',
+  companyName: '',
+  specialty: '',
+  city: '',
+  whatsapp: '',
+  instagram: '',
+  website: '',
+  crmNumber: '',
+  crmUf: '',
+  source: '',
+  notes: '',
+};
+
+/** Campos do lead TAG enviados ao serviço (vazio => limpa o campo). */
+function tagLeadFields(form: ContactFormState): Partial<Contact> {
+  return {
+    specialty: form.specialty.trim(),
+    city: form.city.trim(),
+    whatsapp: form.whatsapp.trim(),
+    instagram: form.instagram.trim(),
+    website: form.website.trim(),
+    crmNumber: form.crmNumber.trim(),
+    crmUf: form.crmUf.trim().toUpperCase(),
+    source: (form.source.trim() || undefined) as Contact['source'],
+    notes: form.notes.trim(),
+  };
+}
+
 /**
  * Hook React `useContactsController` que encapsula uma lógica reutilizável.
  * @returns {{ search: string; setSearch: Dispatch<SetStateAction<string>>; statusFilter: "ALL" | "ACTIVE" | "INACTIVE" | "CHURNED" | "RISK"; setStatusFilter: Dispatch<SetStateAction<"ALL" | ... 3 more ... | "RISK">>; ... 51 more ...; addToast: (message: string, type?: ToastType | undefined) => void; }} Retorna um valor do tipo `{ search: string; setSearch: Dispatch<SetStateAction<string>>; statusFilter: "ALL" | "ACTIVE" | "INACTIVE" | "CHURNED" | "RISK"; setStatusFilter: Dispatch<SetStateAction<"ALL" | ... 3 more ... | "RISK">>; ... 51 more ...; addToast: (message: string, type?: ToastType | undefined) => void; }`.
@@ -155,13 +206,7 @@ export const useContactsController = () => {
   const [deleteCompanyId, setDeleteCompanyId] = useState<string | null>(null);
   const [deleteWithDeals, setDeleteWithDeals] = useState<{ id: string; dealCount: number; deals: Array<{ id: string; title: string }> } | null>(null);
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    role: '',
-    companyName: '',
-  });
+  const [formData, setFormData] = useState<ContactFormState>(EMPTY_CONTACT_FORM);
   const [isSubmittingContact, setIsSubmittingContact] = useState(false);
 
   // Create Deal State
@@ -177,7 +222,7 @@ export const useContactsController = () => {
       return;
     }
     setEditingContact(null);
-    setFormData({ name: '', email: '', phone: '', role: '', companyName: '' });
+    setFormData(EMPTY_CONTACT_FORM);
     setIsModalOpen(true);
   };
 
@@ -190,6 +235,15 @@ export const useContactsController = () => {
       phone: contact.phone,
       role: contact.role || '',
       companyName: company?.name || '',
+      specialty: contact.specialty || '',
+      city: contact.city || '',
+      whatsapp: contact.whatsapp || '',
+      instagram: contact.instagram || '',
+      website: contact.website || '',
+      crmNumber: contact.crmNumber || '',
+      crmUf: contact.crmUf || '',
+      source: contact.source || '',
+      notes: contact.notes || '',
     });
     setIsModalOpen(true);
   };
@@ -420,6 +474,7 @@ export const useContactsController = () => {
             phone: normalizedPhone,
             role: formData.role,
             companyId: companyId,
+            ...tagLeadFields(formData),
           },
         },
         {
@@ -438,6 +493,7 @@ export const useContactsController = () => {
           phone: normalizedPhone,
           role: formData.role,
           companyId: companyId || '',
+          ...tagLeadFields(formData),
           status: 'ACTIVE',
           stage: ContactStage.LEAD,
           totalValue: 0,

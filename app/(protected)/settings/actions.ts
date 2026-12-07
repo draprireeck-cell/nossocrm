@@ -2,6 +2,8 @@
 
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { getSellerCapacity } from '@/lib/tag/sellerCapacity';
+import { MAX_ACTIVE_SELLERS } from '@/lib/tag/roles';
 
 // =============================================================================
 // Schemas
@@ -9,7 +11,7 @@ import { createClient } from '@/lib/supabase/server';
 
 const CreateInviteSchema = z
   .object({
-    role: z.enum(['admin', 'vendedor']).default('vendedor'),
+    role: z.enum(['admin', 'secretaria', 'vendedor']).default('vendedor'),
     expiresAt: z.union([z.string().datetime(), z.null()]).optional(),
     email: z.string().email().optional(),
   })
@@ -23,7 +25,7 @@ type ActionResult<T = void> =
   | { ok: true; data: T }
   | { ok: false; error: string; status?: number };
 
-type Role = 'admin' | 'vendedor';
+type Role = 'admin' | 'secretaria' | 'vendedor';
 
 interface Invite {
   id: string;
@@ -106,6 +108,18 @@ export async function createInvite(
 
   if (authError || !me) {
     return { ok: false, error: authError ?? 'Unauthorized', status: authError === 'Forbidden' ? 403 : 401 };
+  }
+
+  if (parsed.data.role === 'vendedor') {
+    try {
+      const capacity = await getSellerCapacity(supabase, me.organization_id);
+      if (capacity.available <= 0) {
+        return { ok: false, error: `Limite de ${MAX_ACTIVE_SELLERS} vendedores atingido (ativos + convites pendentes).`, status: 409 };
+      }
+    } catch (capacityError) {
+      console.error('[Action:createInvite] Seller capacity error:', capacityError);
+      return { ok: false, error: 'Internal server error', status: 500 };
+    }
   }
 
   const expiresAt = parsed.data.expiresAt ?? null;

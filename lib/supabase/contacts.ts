@@ -81,6 +81,14 @@ export interface DbContact {
   owner_id: string | null;
   /** Quando true, o agente de IA não responde a este contato. */
   ai_paused: boolean;
+  /** CRM TAG */
+  specialty?: string | null;
+  city?: string | null;
+  whatsapp?: string | null;
+  instagram?: string | null;
+  website?: string | null;
+  crm_number?: string | null;
+  crm_uf?: string | null;
 }
 
 /**
@@ -134,6 +142,14 @@ const transformContact = (db: DbContact): Contact => ({
   createdAt: db.created_at,
   updatedAt: db.updated_at,
   aiPaused: db.ai_paused ?? false,
+  specialty: db.specialty || undefined,
+  city: db.city || undefined,
+  whatsapp: db.whatsapp || undefined,
+  instagram: db.instagram || undefined,
+  website: db.website || undefined,
+  crmNumber: db.crm_number || undefined,
+  crmUf: db.crm_uf || undefined,
+  ownerId: db.owner_id || undefined,
 });
 
 /**
@@ -181,6 +197,13 @@ const transformContactToDb = (contact: Partial<Contact>): Partial<DbContact> => 
   if (contact.lastPurchaseDate !== undefined) db.last_purchase_date = contact.lastPurchaseDate || null;
   if (contact.totalValue !== undefined) db.total_value = contact.totalValue;
   if (contact.aiPaused !== undefined) db.ai_paused = contact.aiPaused;
+  if (contact.specialty !== undefined) db.specialty = contact.specialty || null;
+  if (contact.city !== undefined) db.city = contact.city || null;
+  if (contact.whatsapp !== undefined) db.whatsapp = contact.whatsapp || null;
+  if (contact.instagram !== undefined) db.instagram = contact.instagram || null;
+  if (contact.website !== undefined) db.website = contact.website || null;
+  if (contact.crmNumber !== undefined) db.crm_number = contact.crmNumber || null;
+  if (contact.crmUf !== undefined) db.crm_uf = contact.crmUf ? contact.crmUf.toUpperCase() : null;
 
   return db;
 };
@@ -438,6 +461,13 @@ export const contactsService = {
         last_interaction: sanitizeText(contact.lastInteraction),
         last_purchase_date: sanitizeText(contact.lastPurchaseDate),
         total_value: sanitizeNumber(contact.totalValue, 0),
+        specialty: sanitizeText(contact.specialty),
+        city: sanitizeText(contact.city),
+        whatsapp: sanitizeText(contact.whatsapp),
+        instagram: sanitizeText(contact.instagram),
+        website: sanitizeText(contact.website),
+        crm_number: sanitizeText(contact.crmNumber),
+        crm_uf: contact.crmUf ? contact.crmUf.toUpperCase() : null,
         ...(organizationId ? { organization_id: organizationId } : {}),
       };
 

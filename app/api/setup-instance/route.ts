@@ -59,6 +59,11 @@ export async function POST(req: Request) {
       role: 'admin',
       organization_id: organization.id,
     },
+    // Autorização vem de app_metadata (não editável pelo usuário).
+    app_metadata: {
+      role: 'admin',
+      organization_id: organization.id,
+    },
   });
 
   if (userError) {

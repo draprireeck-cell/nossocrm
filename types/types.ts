@@ -162,7 +162,7 @@ export interface Contact {
   birthDate?: string; // New field for Agentic AI tasks
   status: 'ACTIVE' | 'INACTIVE' | 'CHURNED';
   stage: string; // ID do LifecycleStage (antes era ContactStage enum)
-  source?: 'WEBSITE' | 'LINKEDIN' | 'REFERRAL' | 'MANUAL'; // Origem do contato
+  source?: 'WEBSITE' | 'LINKEDIN' | 'REFERRAL' | 'MANUAL' | (string & {}); // Origem/canal do primeiro contato
   notes?: string; // Anotações gerais
   lastPurchaseDate?: string;
   totalValue?: number; // LTV
@@ -174,6 +174,19 @@ export interface Contact {
 
   /** Quando true, o agente de IA não responde a este contato em nenhum canal. */
   aiPaused?: boolean;
+
+  // CRM TAG — dados do lead (médico comprador)
+  /** Especialidade médica. */
+  specialty?: string;
+  city?: string;
+  whatsapp?: string;
+  instagram?: string;
+  website?: string;
+  /** CRM/CFM (opcional até decisão P3). */
+  crmNumber?: string;
+  crmUf?: string;
+  /** Responsável (vendedor) definido pelo gestor. */
+  ownerId?: string;
 }
 
 // ITEM 3: Produtos e Serviços

@@ -69,6 +69,11 @@ export async function POST(req: Request) {
       organization_id: invite.organization_id,
       role: invite.role,
     },
+    // Autorização vem de app_metadata (não editável pelo usuário).
+    app_metadata: {
+      organization_id: invite.organization_id,
+      role: invite.role,
+    },
   });
 
   if (createError) return json({ error: createError.message }, 400);

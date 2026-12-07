@@ -97,6 +97,10 @@ export async function bootstrapInstance({
         role: 'admin',
         organization_id: organizationId,
       },
+      app_metadata: {
+        role: 'admin',
+        organization_id: organizationId,
+      },
     });
 
     if (userError || !userData?.user?.id) {
@@ -114,6 +118,10 @@ export async function bootstrapInstance({
       password,
       email_confirm: true,
       user_metadata: {
+        role: 'admin',
+        organization_id: organizationId,
+      },
+      app_metadata: {
         role: 'admin',
         organization_id: organizationId,
       },

@@ -40,7 +40,7 @@ import type { OrganizationId } from '../types';
  * @property {string} id - UUID do usuário (= auth.users.id)
  * @property {string} email - Email do usuário
  * @property {OrganizationId} organization_id - ID da organização (tenant)
- * @property {'admin' | 'vendedor'} role - Papel do usuário
+ * @property {'admin' | 'secretaria' | 'vendedor'} role - Papel do usuário
  * @property {string | null} [first_name] - Primeiro nome
  * @property {string | null} [last_name] - Sobrenome
  * @property {string | null} [nickname] - Apelido
@@ -52,7 +52,7 @@ interface Profile {
     id: string;
     email: string;
     organization_id: OrganizationId;
-    role: 'admin' | 'vendedor';
+    role: 'admin' | 'secretaria' | 'vendedor';
     first_name?: string | null;
     last_name?: string | null;
     nickname?: string | null;

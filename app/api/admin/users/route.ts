@@ -33,7 +33,7 @@ export async function GET() {
   // Performance: evita payload grande em organizações com muitos usuários.
   const { data: profiles, error } = await supabase
     .from('profiles')
-    .select('id, email, role, organization_id, created_at')
+    .select('id, email, name, role, active, organization_id, created_at')
     .eq('organization_id', me.organization_id)
     .limit(200)
     .order('created_at', { ascending: false });
@@ -46,10 +46,12 @@ export async function GET() {
   const users = (profiles || []).map((p) => ({
     id: p.id,
     email: p.email,
+    name: p.name,
     role: p.role,
+    active: p.active !== false,
     organization_id: p.organization_id,
     created_at: p.created_at,
-    status: 'active' as const,
+    status: (p.active === false ? 'inactive' : 'active') as 'active' | 'inactive',
   }));
 
   return json({ users });

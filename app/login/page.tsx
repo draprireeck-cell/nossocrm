@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getErrorMessage } from '@/lib/utils/errorUtils'
@@ -17,6 +17,36 @@ export default function LoginPage() {
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
     const supabase = createClient()
+
+    const [googleLoading, setGoogleLoading] = useState(false)
+
+    // Mensagens vindas do callback OAuth (/auth/callback → /login?error=...)
+    useEffect(() => {
+        const code = new URLSearchParams(window.location.search).get('error')
+        if (code === 'nao_cadastrado') {
+            setError('Este e-mail não está cadastrado. Peça ao gestor para liberar seu acesso.')
+        } else if (code) {
+            setError('Não foi possível entrar. Tente novamente.')
+        }
+    }, [])
+
+    const handleGoogle = async () => {
+        setGoogleLoading(true)
+        setError(null)
+        try {
+            if (!supabase) {
+                throw new Error('Supabase não configurado. Configure as variáveis de ambiente.')
+            }
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+            })
+            if (error) throw error
+        } catch (err) {
+            setError(getErrorMessage(err))
+            setGoogleLoading(false)
+        }
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -61,6 +91,33 @@ export default function LoginPage() {
                 </div>
 
                 <div className="bg-white dark:bg-dark-card border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl p-8 backdrop-blur-sm">
+                    <button
+                        type="button"
+                        onClick={handleGoogle}
+                        disabled={googleLoading || loading}
+                        className="w-full flex justify-center items-center gap-3 py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    >
+                        {googleLoading ? (
+                            <Loader2 className="animate-spin h-5 w-5" />
+                        ) : (
+                            <>
+                                <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24">
+                                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
+                                    <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.4 24 12 24z" />
+                                    <path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z" />
+                                    <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.4 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z" />
+                                </svg>
+                                Entrar com Google
+                            </>
+                        )}
+                    </button>
+
+                    <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
+                        <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+                        ou com e-mail e senha
+                        <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+                    </div>
+
                     <form className="space-y-6" onSubmit={handleSubmit}>
                         <div>
                             <label htmlFor="email-address" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
@@ -139,7 +196,7 @@ export default function LoginPage() {
                 </div>
 
                 <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
-                    &copy; {new Date().getFullYear()} CRM IA. Todos os direitos reservados.
+                    &copy; {new Date().getFullYear()} CRM TAG · Acesso restrito a usuários cadastrados pelo gestor.
                 </p>
             </div>
         </div>

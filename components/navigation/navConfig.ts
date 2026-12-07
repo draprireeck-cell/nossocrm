@@ -25,8 +25,8 @@ export interface PrimaryNavItem {
 export const PRIMARY_NAV: PrimaryNavItem[] = [
   { id: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox },
   { id: 'messaging', label: 'Mensagens', href: '/messaging', icon: MessageSquare },
-  { id: 'boards', label: 'Boards', href: '/boards', icon: KanbanSquare },
-  { id: 'contacts', label: 'Contatos', href: '/contacts', icon: Users },
+  { id: 'contacts', label: 'Leads', href: '/contacts', icon: Users },
+  { id: 'boards', label: 'Régua', href: '/boards', icon: KanbanSquare },
   { id: 'activities', label: 'Atividades', href: '/activities', icon: CheckSquare },
   { id: 'more', label: 'Mais', icon: MoreHorizontal },
 ];
@@ -42,7 +42,7 @@ export interface SecondaryNavItem {
 
 /** Mirrors non-primary destinations available in the desktop sidebar/user menu. */
 export const SECONDARY_NAV: SecondaryNavItem[] = [
-  { id: 'dashboard', label: 'Visão Geral', href: '/dashboard', icon: LayoutDashboard },
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { id: 'reports', label: 'Relatórios', href: '/reports', icon: BarChart3 },
   { id: 'settings', label: 'Configurações', href: '/settings', icon: Settings },
   { id: 'profile', label: 'Perfil', href: '/profile', icon: User },

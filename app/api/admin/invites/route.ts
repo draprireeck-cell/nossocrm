@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
+import { getSellerCapacity } from '@/lib/tag/sellerCapacity';
+import { MAX_ACTIVE_SELLERS } from '@/lib/tag/roles';
 
 function json<T>(body: T, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -9,11 +11,11 @@ function json<T>(body: T, status = 200): Response {
   });
 }
 
-type Role = 'admin' | 'vendedor';
+type Role = 'admin' | 'secretaria' | 'vendedor';
 
 const CreateInviteSchema = z
   .object({
-    role: z.enum(['admin', 'vendedor']).default('vendedor'),
+    role: z.enum(['admin', 'secretaria', 'vendedor']).default('vendedor'),
     expiresAt: z.union([z.string().datetime(), z.null()]).optional(),
     email: z.string().email().optional(),
   })
@@ -89,6 +91,18 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     console.error('[admin/invites POST] Validation error:', parsed.error.flatten());
     return json({ error: 'Invalid payload', details: parsed.error.flatten() }, 400);
+  }
+
+  if (parsed.data.role === 'vendedor') {
+    try {
+      const capacity = await getSellerCapacity(supabase, me.organization_id);
+      if (capacity.available <= 0) {
+        return json({ error: `Limite de ${MAX_ACTIVE_SELLERS} vendedores atingido (ativos + convites pendentes).` }, 409);
+      }
+    } catch (capacityError) {
+      console.error('[admin/invites POST] Seller capacity error:', capacityError);
+      return json({ error: 'Internal server error' }, 500);
+    }
   }
 
   const expiresAt = parsed.data.expiresAt ?? null;

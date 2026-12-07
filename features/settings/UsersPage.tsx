@@ -3,15 +3,18 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { ConfirmDialog as ConfirmModal } from '@/components/ui/confirm-dialog';
-import { Loader2, UserPlus, Crown, Briefcase, KeyRound, Mail, Check, X, Sparkles, Clock, RefreshCw, Trash2, Link, Copy, CheckCircle2 } from 'lucide-react';
+import { Loader2, UserPlus, Crown, Briefcase, KeyRound, Clock, Trash2, Link, Copy, ClipboardList, Power } from 'lucide-react';
+import { MAX_ACTIVE_SELLERS, roleLabel, type TagRole } from '@/lib/tag/roles';
 
 interface Profile {
     id: string;
     email: string;
+    name?: string | null;
     role: string;
+    active?: boolean;
     organization_id: string;
     created_at: string;
-    status: 'active' | 'pending';
+    status: 'active' | 'pending' | 'inactive';
     invited_at?: string;
     confirmed_at?: string;
     last_sign_in_at?: string;
@@ -58,6 +61,7 @@ export const UsersPage: React.FC = () => {
     const [userToDelete, setUserToDelete] = useState<Profile | null>(null);
     const [activeInvites, setActiveInvites] = useState<any[]>([]);
     const [expirationDays, setExpirationDays] = useState<number | null>(7); // 7 days default, null = never
+    const [inviteEmail, setInviteEmail] = useState('');
 
     const sb = supabase;
 
@@ -121,6 +125,7 @@ export const UsersPage: React.FC = () => {
         setError(null);
         setNewUserRole('vendedor');
         setExpirationDays(7);
+        setInviteEmail('');
     }, []);
 
     useEffect(() => {
@@ -153,6 +158,10 @@ export const UsersPage: React.FC = () => {
     };
 
     const handleGenerateLink = async () => {
+        if (inviteEmail.trim() && !isValidEmail(inviteEmail.trim())) {
+            setError('Informe um e-mail válido.');
+            return;
+        }
         setSendingInvites(true);
         setError(null);
         try {
@@ -167,6 +176,7 @@ export const UsersPage: React.FC = () => {
                 body: JSON.stringify({
                     role: newUserRole,
                     expiresAt,
+                    ...(inviteEmail.trim() ? { email: inviteEmail.trim().toLowerCase() } : {}),
                 }),
             });
 
@@ -181,7 +191,8 @@ export const UsersPage: React.FC = () => {
             // Small delay to ensure state propagation
             await new Promise(resolve => setTimeout(resolve, 100));
             
-            addToast('Novo link gerado!', 'success');
+            addToast(inviteEmail.trim() ? 'Acesso liberado! A pessoa já pode entrar com Google.' : 'Novo link gerado!', 'success');
+            setInviteEmail('');
         } catch (err: any) {
             setError(err.message || 'Erro ao gerar link');
         } finally {
@@ -212,6 +223,28 @@ export const UsersPage: React.FC = () => {
         const link = `${window.location.origin}/join?token=${token}`;
         navigator.clipboard.writeText(link);
         addToast('Link copiado!', 'success');
+    };
+
+    const updateUser = async (user: Profile, patch: { role?: TagRole; active?: boolean }) => {
+        setActionLoading(user.id);
+        try {
+            const res = await fetch(`/api/admin/users/${user.id}`, {
+                method: 'PATCH',
+                headers: { 'content-type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(patch),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                throw new Error(data?.error || `Erro ao atualizar usuário (HTTP ${res.status})`);
+            }
+            addToast('Usuário atualizado', 'success');
+            await fetchUsers();
+        } catch (err: any) {
+            addToast(err.message || 'Erro ao atualizar usuário', 'error');
+        } finally {
+            setActionLoading(null);
+        }
     };
 
     const confirmDeleteUser = async () => {
@@ -263,7 +296,7 @@ export const UsersPage: React.FC = () => {
                     </div>
                     <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">Acesso Restrito</h2>
                     <p className="text-slate-500 dark:text-slate-400 max-w-sm">
-                        Apenas administradores podem gerenciar usuários da equipe.
+                        Apenas o gestor pode gerenciar usuários da equipe.
                     </p>
                 </div>
             </div>
@@ -272,6 +305,8 @@ export const UsersPage: React.FC = () => {
 
     const admins = users.filter(u => u.role === 'admin');
     const vendedores = users.filter(u => u.role === 'vendedor');
+    const vendedoresAtivos = vendedores.filter(u => u.active !== false);
+    const secretarias = users.filter(u => u.role === 'secretaria');
 
     return (
         <div className="max-w-4xl mx-auto pb-10">
@@ -283,7 +318,10 @@ export const UsersPage: React.FC = () => {
                             Sua Equipe
                         </h1>
                         <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">
-                            {users.length} {users.length === 1 ? 'membro' : 'membros'} • {admins.length} admin{admins.length !== 1 && 's'}, {vendedores.length} vendedor{vendedores.length !== 1 && 'es'}
+                            {users.length} {users.length === 1 ? 'membro' : 'membros'} • {admins.length} gestor{admins.length !== 1 && 'es'}, {secretarias.length} secretária{secretarias.length !== 1 && 's'}, {vendedores.length} vendedor{vendedores.length !== 1 && 'es'}
+                        </p>
+                        <p className={`mt-1 text-sm font-medium ${vendedoresAtivos.length >= MAX_ACTIVE_SELLERS ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                            Vendedores ativos: {vendedoresAtivos.length}/{MAX_ACTIVE_SELLERS}
                         </p>
                     </div>
                     <button
@@ -325,8 +363,16 @@ export const UsersPage: React.FC = () => {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <h3 className="font-semibold text-slate-900 dark:text-white truncate">
-                                            {user.email}
+                                            {user.name || user.email}
                                         </h3>
+                                        {user.name && (
+                                            <span className="text-xs text-slate-400 truncate">{user.email}</span>
+                                        )}
+                                        {user.active === false && (
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                                                Inativo
+                                            </span>
+                                        )}
                                         {isCurrentUser && (
                                             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
                                                 você
@@ -345,16 +391,13 @@ export const UsersPage: React.FC = () => {
                                             : 'text-slate-500 dark:text-slate-400'
                                             }`}>
                                             {user.role === 'admin' ? (
-                                                <>
-                                                    <Crown className="h-3.5 w-3.5" />
-                                                    Administrador
-                                                </>
+                                                <Crown className="h-3.5 w-3.5" />
+                                            ) : user.role === 'secretaria' ? (
+                                                <ClipboardList className="h-3.5 w-3.5" />
                                             ) : (
-                                                <>
-                                                    <Briefcase className="h-3.5 w-3.5" />
-                                                    Vendedor
-                                                </>
+                                                <Briefcase className="h-3.5 w-3.5" />
                                             )}
+                                            {roleLabel(user.role)}
                                         </span>
                                         <span className="text-slate-300 dark:text-slate-600">•</span>
                                         <span className="text-sm text-slate-400 dark:text-slate-500">
@@ -375,7 +418,27 @@ export const UsersPage: React.FC = () => {
                                             </div>
                                         ) : (
                                             <>
-                                                {/* Resend Invite removed as we don't use email invites anymore */}
+                                                <label className="sr-only" htmlFor={`role-${user.id}`}>Perfil de {user.email}</label>
+                                                <select
+                                                    id={`role-${user.id}`}
+                                                    value={user.role}
+                                                    onChange={(e) => updateUser(user, { role: e.target.value as TagRole })}
+                                                    className="text-sm rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-1.5"
+                                                >
+                                                    <option value="vendedor">Vendedor</option>
+                                                    <option value="secretaria">Secretária</option>
+                                                    <option value="admin">Gestor</option>
+                                                </select>
+                                                <button
+                                                    onClick={() => updateUser(user, { active: user.active === false })}
+                                                    className={`p-2 rounded-lg transition-all ${user.active === false
+                                                        ? 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
+                                                        : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-white/5'}`}
+                                                    title={user.active === false ? 'Reativar acesso' : 'Desativar acesso'}
+                                                    aria-label={user.active === false ? `Reativar ${user.email}` : `Desativar ${user.email}`}
+                                                >
+                                                    <Power className="h-4 w-4" />
+                                                </button>
                                                 <button
                                                     onClick={() => handleDeleteUser(user)}
                                                     className="opacity-0 group-hover:opacity-100 p-2 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
@@ -460,8 +523,11 @@ export const UsersPage: React.FC = () => {
                                                             ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
                                                             : 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
                                                             }`}>
-                                                            {invite.role}
+                                                            {roleLabel(invite.role)}
                                                         </span>
+                                                        {invite.email && (
+                                                            <span className="text-xs text-slate-600 dark:text-slate-300 truncate">{invite.email}</span>
+                                                        )}
                                                         <span className="text-xs text-slate-400">
                                                             {invite.expires_at
                                                                 ? `Expira em ${new Date(invite.expires_at).toLocaleDateString()}`
@@ -507,44 +573,54 @@ export const UsersPage: React.FC = () => {
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                                         Cargo
                                     </label>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <button
-                                            type="button"
-                                            onClick={() => setNewUserRole('vendedor')}
-                                            className={`relative p-3 rounded-xl border-2 text-left transition-all ${newUserRole === 'vendedor'
-                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                                : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-                                                }`}
-                                        >
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <Briefcase className={`h-4 w-4 ${newUserRole === 'vendedor' ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400'}`} />
-                                                <span className={`font-medium text-sm ${newUserRole === 'vendedor' ? 'text-primary-900 dark:text-primary-100' : 'text-slate-700 dark:text-slate-300'}`}>
-                                                    Vendedor
-                                                </span>
-                                            </div>
-                                            {newUserRole === 'vendedor' && (
-                                                <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary-500" />
-                                            )}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setNewUserRole('admin')}
-                                            className={`relative p-3 rounded-xl border-2 text-left transition-all ${newUserRole === 'admin'
-                                                ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                                                : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-                                                }`}
-                                        >
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <Crown className={`h-4 w-4 ${newUserRole === 'admin' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}`} />
-                                                <span className={`font-medium text-sm ${newUserRole === 'admin' ? 'text-amber-900 dark:text-amber-100' : 'text-slate-700 dark:text-slate-300'}`}>
-                                                    Admin
-                                                </span>
-                                            </div>
-                                            {newUserRole === 'admin' && (
-                                                <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-500" />
-                                            )}
-                                        </button>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {([
+                                            { value: 'vendedor', label: 'Vendedor', Icon: Briefcase },
+                                            { value: 'secretaria', label: 'Secretária', Icon: ClipboardList },
+                                            { value: 'admin', label: 'Gestor', Icon: Crown },
+                                        ] as const).map(({ value, label, Icon }) => (
+                                            <button
+                                                key={value}
+                                                type="button"
+                                                onClick={() => setNewUserRole(value)}
+                                                aria-pressed={newUserRole === value}
+                                                className={`relative p-3 rounded-xl border-2 text-left transition-all ${newUserRole === value
+                                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                                                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                                                    }`}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    <Icon className={`h-4 w-4 ${newUserRole === value ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400'}`} />
+                                                    <span className={`font-medium text-sm ${newUserRole === value ? 'text-primary-900 dark:text-primary-100' : 'text-slate-700 dark:text-slate-300'}`}>
+                                                        {label}
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        ))}
                                     </div>
+                                    {newUserRole === 'vendedor' && (
+                                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                                            Vendedores ativos: {vendedoresAtivos.length}/{MAX_ACTIVE_SELLERS} (convites pendentes também ocupam vaga).
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* E-mail Google */}
+                                <div>
+                                    <label htmlFor="invite-email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                        E-mail Google/Gmail
+                                    </label>
+                                    <input
+                                        id="invite-email"
+                                        type="email"
+                                        value={inviteEmail}
+                                        onChange={(e) => setInviteEmail(e.target.value)}
+                                        placeholder="nome@gmail.com"
+                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
+                                    />
+                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                        Com o e-mail preenchido, a pessoa entra direto com &quot;Entrar com Google&quot;. Só e-mails cadastrados aqui conseguem acessar.
+                                    </p>
                                 </div>
 
                                 {/* Expiration Selection */}
@@ -607,7 +683,7 @@ export const UsersPage: React.FC = () => {
                                     ) : (
                                         <>
                                             <Link className="h-4 w-4" />
-                                            Gerar Link
+                                            {inviteEmail.trim() ? 'Liberar acesso' : 'Gerar Link'}
                                         </>
                                     )}
                                 </button>
