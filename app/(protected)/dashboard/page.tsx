@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import DashboardPage from '@/features/dashboard/DashboardPage'
+import DashboardHome from '@/features/tag/dashboard/DashboardHome';
 
-export const metadata: Metadata = { title: 'Dashboard | NossoCRM' };
+export const metadata: Metadata = { title: 'Dashboard | CRM TAG' };
 
 export default function Dashboard() {
-    return <DashboardPage />
+  return <DashboardHome />;
 }

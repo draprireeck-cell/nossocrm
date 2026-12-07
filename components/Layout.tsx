@@ -35,7 +35,6 @@ import {
   Settings,
   Sun,
   Moon,
-  BarChart3,
   Inbox,
   MessageSquare,
   Sparkles,
@@ -44,7 +43,10 @@ import {
   Bug,
   CheckSquare,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  UserSquare,
+  Wallet,
+  FolderOpen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -72,6 +74,9 @@ const PAGE_TITLES: Record<string, string> = {
   '/inbox': 'Inbox',
   '/messaging': 'Mensagens',
   '/dashboard': 'Dashboard',
+  '/painel': 'Painel do vendedor',
+  '/financeiro': 'Financeiro',
+  '/materiais': 'Materiais',
   '/boards': 'Régua',
   '/pipeline': 'Régua',
   '/contacts': 'Leads',
@@ -300,15 +305,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         <nav className={`flex-1 p-4 space-y-2 flex flex-col ${sidebarCollapsed ? 'items-center px-2' : ''}`} aria-label="Navegação do sistema">
           {[
-            { to: '/inbox', icon: Inbox, label: 'Inbox', prefetch: 'inbox' as const, badge: undefined },
-            { to: '/messaging', icon: MessageSquare, label: 'Mensagens', prefetch: undefined, badge: unreadMessagesCount },
-            { to: '/contacts', icon: Users, label: 'Leads', prefetch: 'contacts' as const, badge: undefined },
-            { to: '/boards', icon: KanbanSquare, label: 'Régua', prefetch: 'boards' as const, badge: undefined },
-            { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', prefetch: 'dashboard' as const, badge: undefined },
-            { to: '/activities', icon: CheckSquare, label: 'Atividades', prefetch: 'activities' as const, badge: undefined },
-            { to: '/reports', icon: BarChart3, label: 'Relatórios', prefetch: 'reports' as const, badge: undefined },
-            { to: '/settings', icon: Settings, label: 'Configurações', prefetch: 'settings' as const, badge: undefined },
-          ].map((item) => {
+            // CRM TAG: navegação prevista no documento de requisitos, filtrada por perfil.
+            { to: '/contacts', icon: Users, label: 'Leads', prefetch: 'contacts' as const, badge: undefined, roles: ['admin', 'secretaria', 'vendedor'] },
+            { to: '/boards', icon: KanbanSquare, label: 'Régua', prefetch: 'boards' as const, badge: undefined, roles: ['admin', 'vendedor'] },
+            { to: '/painel', icon: UserSquare, label: 'Painel do vendedor', prefetch: undefined, badge: undefined, roles: ['admin', 'vendedor'] },
+            { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', prefetch: 'dashboard' as const, badge: undefined, roles: ['admin'] },
+            { to: '/financeiro', icon: Wallet, label: 'Financeiro', prefetch: undefined, badge: undefined, roles: ['admin', 'secretaria'] },
+            { to: '/materiais', icon: FolderOpen, label: 'Materiais', prefetch: undefined, badge: undefined, roles: ['admin', 'secretaria', 'vendedor'] },
+            { to: '/activities', icon: CheckSquare, label: 'Atividades', prefetch: 'activities' as const, badge: undefined, roles: ['admin', 'vendedor'] },
+            { to: '/inbox', icon: Inbox, label: 'Inbox', prefetch: 'inbox' as const, badge: undefined, roles: ['admin'] },
+            { to: '/messaging', icon: MessageSquare, label: 'Mensagens', prefetch: undefined, badge: unreadMessagesCount, roles: ['admin'] },
+            { to: '/settings', icon: Settings, label: 'Configurações', prefetch: 'settings' as const, badge: undefined, roles: ['admin'] },
+          ].filter((item) => item.roles.includes(profile?.role ?? 'vendedor')).map((item) => {
             if (sidebarCollapsed) {
               return (
                 <TooltipProvider key={item.to} delayDuration={200}>

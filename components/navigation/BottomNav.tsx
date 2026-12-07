@@ -2,13 +2,15 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
-import { PRIMARY_NAV } from './navConfig';
+import { PRIMARY_NAV, navForRole } from './navConfig';
+import { useAuth } from '@/context/AuthContext';
 
 export interface BottomNavProps {
   onOpenMore: () => void;
 }
 
 export function BottomNav({ onOpenMore }: BottomNavProps) {
+  const { profile } = useAuth();
   const pathname = usePathname();
 
   return (
@@ -22,7 +24,7 @@ export function BottomNav({ onOpenMore }: BottomNavProps) {
       )}
     >
       <div className="mx-auto flex h-[var(--app-bottom-nav-height,56px)] max-w-screen-sm items-stretch">
-        {PRIMARY_NAV.map((item) => {
+        {navForRole(PRIMARY_NAV, profile?.role).map((item) => {
           const isActive =
             item.href
               ? pathname === item.href || (item.href === '/boards' && pathname === '/pipeline')

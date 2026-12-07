@@ -19,6 +19,15 @@ interface ProductRow {
 
 const pairKey = (sellerId: string, productId: string) => `${sellerId}:${productId}`;
 
+type RuleType = 'percentual' | 'valor_fixo';
+interface Rule {
+  type: RuleType | null;
+  value: number | null;
+}
+
+const RULE_INPUT =
+  'w-20 text-xs rounded-md border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-1.5 py-1';
+
 /**
  * CRM TAG — define quais produtos (cotas) cada vendedor pode oferecer.
  * Somente o gestor acessa; o banco reforça a regra (RLS em seller_products e
@@ -31,6 +40,7 @@ export const SellerProductsManager: React.FC = () => {
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [allowed, setAllowed] = useState<Set<string>>(new Set());
+  const [rules, setRules] = useState<Record<string, Rule>>({});
   const [saving, setSaving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -50,7 +60,7 @@ export const SellerProductsManager: React.FC = () => {
         .order('name', { ascending: true }),
       supabase
         .from('seller_products')
-        .select('seller_id, product_id')
+        .select('seller_id, product_id, commission_type, commission_value')
         .eq('organization_id', organizationId),
     ]);
 
@@ -60,8 +70,16 @@ export const SellerProductsManager: React.FC = () => {
     }
     setSellers((sellersRes.data as SellerRow[]) ?? []);
     setProducts((productsRes.data as ProductRow[]) ?? []);
-    setAllowed(
-      new Set(((linksRes.data as { seller_id: string; product_id: string }[]) ?? []).map((l) => pairKey(l.seller_id, l.product_id)))
+    const links =
+      (linksRes.data as { seller_id: string; product_id: string; commission_type: RuleType | null; commission_value: number | null }[]) ?? [];
+    setAllowed(new Set(links.map((l) => pairKey(l.seller_id, l.product_id))));
+    setRules(
+      Object.fromEntries(
+        links.map((l) => [
+          pairKey(l.seller_id, l.product_id),
+          { type: l.commission_type, value: l.commission_value === null ? null : Number(l.commission_value) },
+        ])
+      )
     );
     setLoading(false);
   }, [organizationId, addToast]);
@@ -102,6 +120,33 @@ export const SellerProductsManager: React.FC = () => {
     });
   };
 
+  // Regra de comissão por vendedor × produto (P5). Alterar não recalcula
+  // comissões já apuradas: o banco congela a regra a cada parcela recebida.
+  const saveRule = async (sellerId: string, productId: string, next: Rule) => {
+    if (!supabase || !organizationId) return;
+    const key = pairKey(sellerId, productId);
+    const type = next.type;
+    const value = type ? next.value : null;
+    if (type && (value === null || !Number.isFinite(value) || value < 0 || (type === 'percentual' && value > 100))) {
+      addToast(type === 'percentual' ? 'Percentual deve estar entre 0 e 100' : 'Informe um valor válido', 'error');
+      return;
+    }
+    setSaving(key);
+    const { error } = await supabase
+      .from('seller_products')
+      .update({ commission_type: type, commission_value: value, updated_at: new Date().toISOString() })
+      .eq('organization_id', organizationId)
+      .eq('seller_id', sellerId)
+      .eq('product_id', productId);
+    setSaving(null);
+    if (error) {
+      addToast('Não foi possível salvar a regra de comissão', 'error');
+      return;
+    }
+    setRules((prev) => ({ ...prev, [key]: { type, value } }));
+    addToast('Regra de comissão salva', 'success');
+  };
+
   if (profile?.role !== 'admin') return null;
 
   return (
@@ -113,8 +158,8 @@ export const SellerProductsManager: React.FC = () => {
         </h2>
       </div>
       <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-        Marque quais produtos cada vendedor está autorizado a oferecer. Só é possível direcionar um lead com produto liberado
-        para o vendedor escolhido.
+        Marque quais produtos cada vendedor está autorizado a oferecer e defina a comissão: percentual sobre o valor pago
+        ou valor fixo por venda (proporcional a cada parcela recebida). Mudanças valem só para as próximas parcelas.
       </p>
 
       {loading ? (
@@ -156,13 +201,22 @@ export const SellerProductsManager: React.FC = () => {
                         {saving === key ? (
                           <Loader2 className="h-4 w-4 animate-spin inline-block text-slate-400" />
                         ) : (
-                          <input
-                            type="checkbox"
-                            checked={allowed.has(key)}
-                            onChange={() => toggle(s.id, p.id)}
-                            aria-label={`Liberar ${p.name} para ${s.name || s.email}`}
-                            className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
-                          />
+                          <div className="flex flex-col items-center gap-1.5">
+                            <input
+                              type="checkbox"
+                              checked={allowed.has(key)}
+                              onChange={() => toggle(s.id, p.id)}
+                              aria-label={`Liberar ${p.name} para ${s.name || s.email}`}
+                              className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                            />
+                            {allowed.has(key) && (
+                              <RuleEditor
+                                rule={rules[key] ?? { type: null, value: null }}
+                                label={`Comissão de ${s.name || s.email} em ${p.name}`}
+                                onSave={(next) => saveRule(s.id, p.id, next)}
+                              />
+                            )}
+                          </div>
                         )}
                       </td>
                     );
@@ -176,3 +230,57 @@ export const SellerProductsManager: React.FC = () => {
     </section>
   );
 };
+
+function RuleEditor({ rule, label, onSave }: { rule: Rule; label: string; onSave: (r: Rule) => void }) {
+  const [type, setType] = useState<RuleType | ''>(rule.type ?? '');
+  const [value, setValue] = useState(rule.value === null ? '' : String(rule.value).replace('.', ','));
+
+  useEffect(() => {
+    setType(rule.type ?? '');
+    setValue(rule.value === null ? '' : String(rule.value).replace('.', ','));
+  }, [rule.type, rule.value]);
+
+  const commit = (nextType: RuleType | '', nextValue: string) => {
+    const parsed = nextValue.trim() === '' ? null : Number(nextValue.replace(/\./g, '').replace(',', '.'));
+    if (!nextType) {
+      if (rule.type !== null) onSave({ type: null, value: null });
+      return;
+    }
+    if (parsed === null) return;
+    if (nextType === rule.type && parsed === rule.value) return;
+    onSave({ type: nextType, value: parsed });
+  };
+
+  return (
+    <div className="flex items-center gap-1" aria-label={label}>
+      <select
+        className={RULE_INPUT}
+        value={type}
+        aria-label={`${label}: tipo`}
+        onChange={(e) => {
+          const t = e.target.value as RuleType | '';
+          setType(t);
+          commit(t, value);
+        }}
+      >
+        <option value="">Sem regra</option>
+        <option value="percentual">%</option>
+        <option value="valor_fixo">R$</option>
+      </select>
+      {type && (
+        <input
+          className={RULE_INPUT}
+          inputMode="decimal"
+          placeholder={type === 'percentual' ? '5' : '3.000'}
+          value={value}
+          aria-label={`${label}: valor`}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={() => commit(type, value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit(type, value);
+          }}
+        />
+      )}
+    </div>
+  );
+}

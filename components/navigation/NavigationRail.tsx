@@ -2,7 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { PRIMARY_NAV, SECONDARY_NAV } from './navConfig';
+import { PRIMARY_NAV, SECONDARY_NAV, navForRole } from './navConfig';
+import { useAuth } from '@/context/AuthContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePrefetchRoute } from '@/lib/query/hooks';
 
@@ -12,6 +13,7 @@ export interface NavigationRailProps {
 }
 
 export function NavigationRail({ onOpenMore }: NavigationRailProps) {
+  const { profile } = useAuth();
   const pathname = usePathname();
   const prefetch = usePrefetchRoute();
 
@@ -38,7 +40,7 @@ export function NavigationRail({ onOpenMore }: NavigationRailProps) {
 
       <div className="flex-1 px-3 py-2 overflow-y-auto scrollbar-custom">
         <div className="space-y-2">
-          {PRIMARY_NAV.filter((i) => i.id !== 'more').map((item) => {
+          {navForRole(PRIMARY_NAV, profile?.role).filter((i) => i.id !== 'more').map((item) => {
             const Icon = item.icon;
             const isActive = item.href ? isHrefActive(item.href) : false;
 
@@ -71,7 +73,7 @@ export function NavigationRail({ onOpenMore }: NavigationRailProps) {
         <div className="my-3 h-px bg-slate-200/60 dark:bg-white/10" />
 
         <div className="space-y-2">
-          {SECONDARY_NAV.map((item) => {
+          {navForRole(SECONDARY_NAV, profile?.role).map((item) => {
             const Icon = item.icon;
             const isActive = isHrefActive(item.href);
             return (

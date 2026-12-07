@@ -58,6 +58,11 @@ export const useBoardsController = () => {
 
   // Toast for feedback
   const { addToast } = useToast();
+  // Regras da régua (ex.: contrato exigido para avançar) voltam do banco como erro.
+  const notifyMoveError = useCallback(
+    (err: Error) => addToast(err.message || 'Não foi possível mover o negócio', 'error'),
+    [addToast]
+  );
   const { profile, organizationId } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -500,7 +505,7 @@ export const useBoardsController = () => {
           deal,
           board: activeBoard,
           lifecycleStages,
-        });
+        }, { onError: notifyMoveError });
       }
     }
     setDraggingId(null);
@@ -518,7 +523,7 @@ export const useBoardsController = () => {
           deal,
           board: activeBoard,
           lifecycleStages,
-        });
+        }, { onError: notifyMoveError });
       }
       setLossReasonModal(null);
     }
@@ -565,7 +570,7 @@ export const useBoardsController = () => {
         deal,
         board: activeBoard,
         lifecycleStages,
-      });
+      }, { onError: notifyMoveError });
     }
   };
 

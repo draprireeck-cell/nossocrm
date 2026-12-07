@@ -45,6 +45,18 @@ export const queryKeys = {
         team: (orgId: string | null) => ['tagLeads', 'team', orgId] as const,
     },
 
+    // CRM TAG — Fase 2
+    tag: {
+        all: ['tag'] as const,
+        stages: (orgId: string | null) => ['tag', 'stages', orgId] as const,
+        dashboard: (orgId: string | null) => ['tag', 'dashboard', orgId] as const,
+        sellerPanel: (sellerId: string | null) => ['tag', 'sellerPanel', sellerId] as const,
+        finance: (orgId: string | null) => ['tag', 'finance', orgId] as const,
+        materials: (orgId: string | null) => ['tag', 'materials', orgId] as const,
+        deal: (dealId: string | null) => ['tag', 'deal', dealId] as const,
+        requests: (orgId: string | null) => ['tag', 'requests', orgId] as const,
+    },
+
     // Dashboard (non-standard structure)
     dashboard: {
         stats: ['dashboard', 'stats'] as const,

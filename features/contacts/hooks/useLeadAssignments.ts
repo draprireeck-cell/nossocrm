@@ -11,6 +11,7 @@ export interface LeadAssignment {
   ownerId: string | null;
   productId: string | null;
   stageName: string | null;
+  stageOrder: number | null;
   isWon: boolean;
 }
 
@@ -36,8 +37,8 @@ interface TeamData {
 
 /**
  * Carrega, para os leads visíveis, o vendedor/produto/etapa da venda ativa.
- * RLS garante o escopo: vendedor só recebe os próprios; secretária não recebe
- * vendas (não vê valores).
+ * RLS garante o escopo: vendedor só recebe os próprios; gestor e secretária
+ * veem todos (decisão P12).
  */
 export function useLeadAssignments(contactIds: string[]) {
   const sortedIds = useMemo(() => [...contactIds].sort(), [contactIds]);
@@ -50,7 +51,7 @@ export function useLeadAssignments(contactIds: string[]) {
       if (!supabase) return {};
       const { data, error } = await supabase
         .from('deals')
-        .select('id, contact_id, owner_id, product_id, is_won, board_stages(name)')
+        .select('id, contact_id, owner_id, product_id, is_won, board_stages(name, order)')
         .in('contact_id', sortedIds)
         .is('deleted_at', null)
         .eq('is_lost', false);
@@ -66,6 +67,7 @@ export function useLeadAssignments(contactIds: string[]) {
           ownerId: row.owner_id ?? null,
           productId: row.product_id ?? null,
           stageName: stage?.name ?? null,
+          stageOrder: typeof stage?.order === 'number' ? stage.order : null,
           isWon: !!row.is_won,
         };
       }
@@ -92,7 +94,6 @@ export function useLeadTeam() {
           .select('id, name, email, role, active')
           .eq('organization_id', organizationId)
           .in('role', ['admin', 'vendedor']),
-        // Secretária não tem acesso a produtos (RLS) — retorna vazio.
         supabase.from('products').select('id, name, price, active').eq('organization_id', organizationId),
         isGestor
           ? supabase.from('seller_products').select('seller_id, product_id').eq('organization_id', organizationId)

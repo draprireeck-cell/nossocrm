@@ -7,12 +7,17 @@ import {
   CheckSquare,
   MoreHorizontal,
   LayoutDashboard,
-  BarChart3,
   Settings,
   User,
+  UserSquare,
+  Wallet,
+  FolderOpen,
 } from 'lucide-react';
 
-export type PrimaryNavId = 'inbox' | 'messaging' | 'boards' | 'contacts' | 'activities' | 'more';
+export type PrimaryNavId = 'boards' | 'contacts' | 'painel' | 'activities' | 'more';
+
+/** Perfis do CRM TAG (gestor = admin). Itens sem `roles` aparecem para todos. */
+export type NavRole = 'admin' | 'secretaria' | 'vendedor';
 
 export interface PrimaryNavItem {
   id: PrimaryNavId;
@@ -20,30 +25,40 @@ export interface PrimaryNavItem {
   /** Route to navigate. For "more", this is omitted because it opens a menu/sheet. */
   href?: string;
   icon: ComponentType<{ className?: string }>;
+  roles?: NavRole[];
 }
 
 export const PRIMARY_NAV: PrimaryNavItem[] = [
-  { id: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox },
-  { id: 'messaging', label: 'Mensagens', href: '/messaging', icon: MessageSquare },
   { id: 'contacts', label: 'Leads', href: '/contacts', icon: Users },
-  { id: 'boards', label: 'Régua', href: '/boards', icon: KanbanSquare },
-  { id: 'activities', label: 'Atividades', href: '/activities', icon: CheckSquare },
+  { id: 'boards', label: 'Régua', href: '/boards', icon: KanbanSquare, roles: ['admin', 'vendedor'] },
+  { id: 'painel', label: 'Painel', href: '/painel', icon: UserSquare, roles: ['admin', 'vendedor'] },
+  { id: 'activities', label: 'Atividades', href: '/activities', icon: CheckSquare, roles: ['admin', 'vendedor'] },
   { id: 'more', label: 'Mais', icon: MoreHorizontal },
 ];
 
-export type SecondaryNavId = 'dashboard' | 'reports' | 'settings' | 'profile';
+export type SecondaryNavId = 'dashboard' | 'financeiro' | 'materiais' | 'inbox' | 'messaging' | 'settings' | 'profile';
 
 export interface SecondaryNavItem {
   id: SecondaryNavId;
   label: string;
   href: string;
   icon: ComponentType<{ className?: string }>;
+  roles?: NavRole[];
 }
 
 /** Mirrors non-primary destinations available in the desktop sidebar/user menu. */
 export const SECONDARY_NAV: SecondaryNavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { id: 'reports', label: 'Relatórios', href: '/reports', icon: BarChart3 },
-  { id: 'settings', label: 'Configurações', href: '/settings', icon: Settings },
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin'] },
+  { id: 'financeiro', label: 'Financeiro', href: '/financeiro', icon: Wallet, roles: ['admin', 'secretaria'] },
+  { id: 'materiais', label: 'Materiais', href: '/materiais', icon: FolderOpen },
+  { id: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox, roles: ['admin'] },
+  { id: 'messaging', label: 'Mensagens', href: '/messaging', icon: MessageSquare, roles: ['admin'] },
+  { id: 'settings', label: 'Configurações', href: '/settings', icon: Settings, roles: ['admin'] },
   { id: 'profile', label: 'Perfil', href: '/profile', icon: User },
 ];
+
+/** Filtra itens de navegação pelo perfil (a proteção real está no banco). */
+export function navForRole<T extends { roles?: NavRole[] }>(items: T[], role: string | null | undefined): T[] {
+  const r = (role ?? 'vendedor') as NavRole;
+  return items.filter((i) => !i.roles || i.roles.includes(r));
+}

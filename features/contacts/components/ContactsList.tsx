@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useAuth } from '@/context/AuthContext';
 import { LeadAssignmentCell } from './LeadAssignmentCell';
 import { useLeadAssignments, useLeadTeam } from '../hooks/useLeadAssignments';
+import { usePendingRequests } from '@/features/tag/hooks/useTagData';
 
 // Performance: reuse Intl formatters (they are relatively expensive to instantiate).
 const PT_BR_DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR');
@@ -191,6 +192,12 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     );
     const { data: assignments } = useLeadAssignments(visibleContactIds);
     const { data: team } = useLeadTeam();
+    const isSecretaria = profile?.role === 'secretaria';
+    const { data: pendingRequests } = usePendingRequests(isGestor || isSecretaria);
+    const requestByContact = React.useMemo(
+        () => new Map((pendingRequests ?? []).map(r => [r.contactId, r])),
+        [pendingRequests]
+    );
     
     return (
         <div className="glass rounded-xl border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
@@ -286,6 +293,8 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             products={team?.products ?? []}
                                             allowedBySeller={team?.allowedBySeller ?? {}}
                                             isGestor={isGestor}
+                                            canRequest={isSecretaria}
+                                            pendingRequest={requestByContact.get(contact.id)}
                                         />
                                     </td>
                                     <td className="px-6 py-4">
