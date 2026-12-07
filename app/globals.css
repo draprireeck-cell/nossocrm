@@ -1,5 +1,12 @@
-@config "../tailwind.config.js";
 @import "tailwindcss";
+@config "../tailwind.config.cjs";
+/* Fontes explícitas: o build do Cloudflare (Vite) não detecta automaticamente. */
+@source "../app";
+@source "../components";
+@source "../features";
+@source "../context";
+@source "../hooks";
+@source "../lib";
 
 /* ========================================
  * Tailwind v4 Theme Configuration

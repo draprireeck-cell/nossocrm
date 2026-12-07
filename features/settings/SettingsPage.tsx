@@ -14,14 +14,15 @@ import { DataStorageSettings } from './components/DataStorageSettings';
 import { ProductsCatalogManager } from './components/ProductsCatalogManager';
 import { SellerProductsManager } from './components/SellerProductsManager';
 import { AICenterSettings } from './AICenterSettings';
+import { AlertSettingsSection } from '@/features/tag/alerts/AlertSettingsSection';
 
 import { UsersPage } from './UsersPage';
 import { useAuth } from '@/context/AuthContext';
-import { Settings as SettingsIcon, Users, Database, Sparkles, Plug, Package, Building2 } from 'lucide-react';
+import { Settings as SettingsIcon, Users, Database, Sparkles, Plug, Package, Building2, BellRing } from 'lucide-react';
 import { SelectField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/button';
 
-type SettingsTab = 'general' | 'products' | 'business-units' | 'integrations' | 'ai' | 'data' | 'users';
+type SettingsTab = 'general' | 'products' | 'business-units' | 'integrations' | 'ai' | 'data' | 'users' | 'alerts';
 
 interface GeneralSettingsProps {
   hash?: string;
@@ -202,6 +203,8 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ tab: initialTab }) => {
       setActiveTab('integrations');
     } else if (pathname?.includes('/settings/data')) {
       setActiveTab('data');
+    } else if (pathname?.includes('/settings/alertas')) {
+      setActiveTab('alerts');
     } else if (pathname?.includes('/settings/users')) {
       setActiveTab('users');
     } else {
@@ -213,6 +216,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ tab: initialTab }) => {
     { id: 'general' as SettingsTab, name: 'Geral', icon: SettingsIcon },
     ...(profile?.role === 'admin' ? [{ id: 'products' as SettingsTab, name: 'Produtos', icon: Package }] : []),
     ...(profile?.role === 'admin' ? [{ id: 'business-units' as SettingsTab, name: 'Unidades', icon: Building2 }] : []),
+    ...(profile?.role === 'admin' ? [{ id: 'alerts' as SettingsTab, name: 'Alertas', icon: BellRing }] : []),
     ...(profile?.role === 'admin' ? [{ id: 'integrations' as SettingsTab, name: 'Integrações', icon: Plug }] : []),
     { id: 'ai' as SettingsTab, name: 'Central de I.A', icon: Sparkles },
     { id: 'data' as SettingsTab, name: 'Dados', icon: Database },
@@ -237,6 +241,8 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ tab: initialTab }) => {
         return <DataStorageSettings />;
       case 'users':
         return <UsersPage />;
+      case 'alerts':
+        return <AlertSettingsSection />;
       default:
         return <GeneralSettings hash={hash} isAdmin={profile?.role === 'admin'} />;
     }

@@ -55,6 +55,7 @@ export const queryKeys = {
         materials: (orgId: string | null) => ['tag', 'materials', orgId] as const,
         deal: (dealId: string | null) => ['tag', 'deal', dealId] as const,
         requests: (orgId: string | null) => ['tag', 'requests', orgId] as const,
+        alertSettings: (orgId: string | null) => ['tag', 'alertSettings', orgId] as const,
     },
 
     // Dashboard (non-standard structure)

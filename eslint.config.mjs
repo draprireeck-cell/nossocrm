@@ -8,6 +8,11 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // vinext / Cloudflare build output
+    ".cloudflare/**",
+    "dist/**",
+    ".vinext/**",
+    "tailwind.config.cjs",
     "out/**",
     "build/**",
     "next-env.d.ts",
