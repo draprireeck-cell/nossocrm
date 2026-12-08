@@ -48,14 +48,15 @@ interface SortableHeaderProps {
     currentSort: ContactSortableColumn;
     sortOrder: 'asc' | 'desc';
     onSort: (column: ContactSortableColumn) => void;
+    className?: string;
 }
 
 /** Sortable column header component */
-const SortableHeader: React.FC<SortableHeaderProps> = ({ label, column, currentSort, sortOrder, onSort }) => {
+const SortableHeader: React.FC<SortableHeaderProps> = ({ label, column, currentSort, sortOrder, onSort, className }) => {
     const isActive = currentSort === column;
     
     return (
-        <th scope="col" className="px-3 py-3">
+        <th scope="col" className={`px-3 py-3 ${className ?? ''}`}>
             <button
                 onClick={() => onSort(column)}
                 className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider hover:text-primary-600 dark:hover:text-primary-400 transition-colors group"
@@ -203,7 +204,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
         <div className="glass rounded-xl border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
             {/* Rolagem dentro da tabela: a barra horizontal fica sempre visível
                 no rodapé da área e o cabeçalho acompanha a rolagem vertical. */}
-            <div className="overflow-auto max-h-[calc(100dvh-17rem)] min-h-[16rem]">
+            <div className="overflow-auto max-h-[calc(100dvh-12rem)] min-h-[16rem]">
                 {viewMode === 'people' ? (
                     <table className="w-full text-left text-sm">
                         <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/5">
@@ -233,9 +234,9 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                     <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Criado</th>
                                 )}
                                 {onSort ? (
-                                    <SortableHeader label="Modificado" column="updated_at" currentSort={sortBy} sortOrder={sortOrder} onSort={onSort} />
+                                    <SortableHeader label="Modificado" column="updated_at" currentSort={sortBy} sortOrder={sortOrder} onSort={onSort} className="hidden 2xl:table-cell" />
                                 ) : (
-                                    <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Modificado</th>
+                                    <th scope="col" className="hidden 2xl:table-cell px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Modificado</th>
                                 )}
                                 <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider"><span className="sr-only">Ações</span></th>
                             </tr>
@@ -311,7 +312,8 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                     <td className="px-3 py-3">
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs">
-                                                <Mail size={12} /> {contact.email || '---'}
+                                                <Mail size={12} className="shrink-0" />
+                                                <span className="truncate max-w-[170px]" title={contact.email || undefined}>{contact.email || '---'}</span>
                                             </div>
                                             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs">
                                                 <Phone size={12} /> {contact.whatsapp || contact.phone || '---'}
@@ -353,7 +355,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             <span>{formatRelativeDate(contact.createdAt, now)}</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-3">
+                                    <td className="hidden 2xl:table-cell px-3 py-3">
                                         <div
                                             className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs"
                                             title={contact.updatedAt ? PT_BR_DATE_TIME_FORMATTER.format(new Date(contact.updatedAt)) : undefined}

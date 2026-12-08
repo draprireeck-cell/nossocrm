@@ -63,7 +63,7 @@ export const ContactsPage: React.FC = () => {
     };
 
     return (
-        <div className="space-y-6 p-8 max-w-[1600px] mx-auto">
+        <div className="space-y-6 p-8 max-w-[1600px] mx-auto min-w-0 overflow-x-hidden">
             <ContactsHeader
                 viewMode={controller.viewMode}
                 search={controller.search}
