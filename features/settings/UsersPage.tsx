@@ -3,13 +3,16 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { ConfirmDialog as ConfirmModal } from '@/components/ui/confirm-dialog';
-import { Loader2, UserPlus, Crown, Briefcase, KeyRound, Clock, Trash2, Link, Copy, ClipboardList, Power } from 'lucide-react';
+import { Loader2, UserPlus, Crown, Briefcase, KeyRound, Clock, Trash2, Link, Copy, ClipboardList, Power, IdCard } from 'lucide-react';
+import { SellerDetailsModal, type SellerSummary } from './components/SellerDetailsModal';
+import { formatPhone } from '@/lib/tag/seller';
 import { MAX_ACTIVE_SELLERS, roleLabel, type TagRole } from '@/lib/tag/roles';
 
 interface Profile {
     id: string;
     email: string;
     name?: string | null;
+    phone?: string | null;
     role: string;
     active?: boolean;
     organization_id: string;
@@ -59,6 +62,7 @@ export const UsersPage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [actionLoading, setActionLoading] = useState<string | null>(null); // id do usuário em ação
     const [userToDelete, setUserToDelete] = useState<Profile | null>(null);
+    const [sellerToEdit, setSellerToEdit] = useState<SellerSummary | null>(null);
     const [activeInvites, setActiveInvites] = useState<any[]>([]);
     const [expirationDays, setExpirationDays] = useState<number | null>(7); // 7 days default, null = never
     const [inviteEmail, setInviteEmail] = useState('');
@@ -368,6 +372,7 @@ export const UsersPage: React.FC = () => {
                                         {user.name && (
                                             <span className="text-xs text-slate-400 truncate">{user.email}</span>
                                         )}
+                                        {user.phone && <span className="text-xs text-slate-400">{formatPhone(user.phone)}</span>}
                                         {user.active === false && (
                                             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300">
                                                 Inativo
@@ -429,6 +434,17 @@ export const UsersPage: React.FC = () => {
                                                     <option value="secretaria">Secretária</option>
                                                     <option value="admin">Gestor</option>
                                                 </select>
+                                                {user.role === 'vendedor' && (
+                                                    <button
+                                                        onClick={() => setSellerToEdit(user)}
+                                                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-all"
+                                                        title="Ficha do vendedor: dados, conta bancária, produtos e comissão"
+                                                        aria-label={`Ficha de ${user.name || user.email}`}
+                                                    >
+                                                        <IdCard className="h-4 w-4" />
+                                                        <span className="hidden sm:inline">Ficha</span>
+                                                    </button>
+                                                )}
                                                 <button
                                                     onClick={() => updateUser(user, { active: user.active === false })}
                                                     className={`p-2 rounded-lg transition-all ${user.active === false
@@ -706,6 +722,12 @@ export const UsersPage: React.FC = () => {
                 confirmText={userToDelete?.status === 'pending' ? 'Cancelar Convite' : 'Remover'}
                 cancelText="Voltar"
                 variant="danger"
+            />
+
+            <SellerDetailsModal
+                seller={sellerToEdit}
+                onClose={() => setSellerToEdit(null)}
+                onSaved={fetchUsers}
             />
         </div>
     );

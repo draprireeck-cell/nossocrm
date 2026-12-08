@@ -33,7 +33,7 @@ const RULE_INPUT =
  * Somente o gestor acessa; o banco reforça a regra (RLS em seller_products e
  * trigger que impede direcionar lead com produto não liberado).
  */
-export const SellerProductsManager: React.FC = () => {
+export const SellerProductsManager: React.FC<{ sellerId?: string }> = ({ sellerId }) => {
   const { organizationId, profile } = useAuth();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -148,6 +148,58 @@ export const SellerProductsManager: React.FC = () => {
   };
 
   if (profile?.role !== 'admin') return null;
+
+  // Ficha do vendedor: lista vertical só com os produtos deste vendedor.
+  if (sellerId) {
+    if (loading) {
+      return (
+        <div className="flex items-center gap-2 text-sm text-slate-500 py-4">
+          <Loader2 className="h-4 w-4 animate-spin" /> Carregando…
+        </div>
+      );
+    }
+    const seller = sellers.find((s) => s.id === sellerId);
+    if (!seller) return <p className="text-sm text-slate-500">Disponível apenas para usuários com perfil Vendedor.</p>;
+    if (activeProducts.length === 0) {
+      return <p className="text-sm text-slate-500">Nenhum produto ativo. Cadastre em Configurações › Produtos.</p>;
+    }
+    return (
+      <ul className="divide-y divide-slate-100 dark:divide-white/5 rounded-xl border border-slate-200 dark:border-white/10">
+        {activeProducts.map((p) => {
+          const key = pairKey(seller.id, p.id);
+          return (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
+                {saving === key ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+                ) : (
+                  <input
+                    type="checkbox"
+                    checked={allowed.has(key)}
+                    onChange={() => toggle(seller.id, p.id)}
+                    className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                  />
+                )}
+                {p.name}
+              </label>
+              {allowed.has(key) ? (
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  Comissão
+                  <RuleEditor
+                    rule={rules[key] ?? { type: null, value: null }}
+                    label={`Comissão de ${seller.name || seller.email} em ${p.name}`}
+                    onSave={(next) => saveRule(seller.id, p.id, next)}
+                  />
+                </div>
+              ) : (
+                <span className="text-xs text-slate-400">Não autorizado</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
 
   return (
     <section className="mt-10" aria-labelledby="seller-products-title">

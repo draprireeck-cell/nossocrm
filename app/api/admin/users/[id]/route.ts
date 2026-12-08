@@ -2,20 +2,24 @@ import { z } from 'zod';
 import { createClient, createStaticAdminClient } from '@/lib/supabase/server';
 import { isAllowedOrigin } from '@/lib/security/sameOrigin';
 import { MAX_ACTIVE_SELLERS } from '@/lib/tag/roles';
+import { normalizePhone } from '@/lib/tag/seller';
 
 const UpdateUserSchema = z
   .object({
     role: z.enum(['admin', 'secretaria', 'vendedor']).optional(),
     active: z.boolean().optional(),
+    name: z.string().trim().min(2).max(120).optional(),
+    phone: z.string().max(30).nullable().optional(),
   })
   .strict()
-  .refine((v) => v.role !== undefined || v.active !== undefined, { message: 'Nada para atualizar' });
+  .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'Nada para atualizar' });
 
 /** ~100 anos: o Supabase não tem "ban permanente"; desfazemos com 'none'. */
 const BAN_FOREVER = '876000h';
 
 /**
- * PATCH /api/admin/users/[id] — gestor altera perfil (papel) e status ativo.
+ * PATCH /api/admin/users/[id] — gestor altera perfil (papel), status ativo,
+ * nome e telefone.
  * O banco valida (trigger profiles_guard / enforce_seller_limit); aqui também
  * bloqueamos o login de usuários desativados no Supabase Auth.
  */
@@ -40,7 +44,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (!me?.organization_id) return json({ error: 'Profile not found' }, 404);
   if (me.role !== 'admin') return json({ error: 'Forbidden' }, 403);
 
-  if (id === user.id) {
+  if (id === user.id && (parsed.data.role !== undefined || parsed.data.active !== undefined)) {
     return json({ error: 'Você não pode alterar o próprio perfil ou status' }, 400);
   }
 
@@ -54,6 +58,12 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (parsed.data.role !== undefined) patch.role = parsed.data.role;
   if (parsed.data.active !== undefined) patch.active = parsed.data.active;
+  if (parsed.data.name !== undefined) patch.name = parsed.data.name;
+  if (parsed.data.phone !== undefined) {
+    const phone = parsed.data.phone === null || parsed.data.phone.trim() === '' ? null : normalizePhone(parsed.data.phone);
+    if (parsed.data.phone && !phone) return json({ error: 'Telefone inválido: informe DDD + número' }, 400);
+    patch.phone = phone;
+  }
 
   const { error: updateError } = await supabase
     .from('profiles')
