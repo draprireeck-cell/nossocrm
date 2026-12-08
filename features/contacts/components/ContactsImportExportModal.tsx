@@ -397,19 +397,31 @@ export function ContactsImportExportModal(props: {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <div className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
               Planilha (.xlsx ou .csv)
+            </div>
+            <label
+              htmlFor="contacts-import-file"
+              className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-white/5 px-4 py-5 text-center transition-colors hover:border-primary-500 hover:bg-primary-50/40 dark:hover:bg-white/10 focus-within:ring-2 focus-within:ring-primary-500"
+            >
+              <span className="text-sm font-semibold text-slate-800 dark:text-white">
+                {file ? file.name : 'Selecionar planilha do computador'}
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {file ? 'Clique para trocar o arquivo' : 'Clique aqui para procurar o arquivo (.xlsx ou .csv)'}
+              </span>
+              <input
+                id="contacts-import-file"
+                type="file"
+                accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={e => {
+                  setFile(e.target.files?.[0] ?? null);
+                  setPreview(null);
+                  setImportResult(null);
+                }}
+                className="sr-only"
+              />
             </label>
-            <input
-              type="file"
-              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              onChange={e => {
-                setFile(e.target.files?.[0] ?? null);
-                setPreview(null);
-                setImportResult(null);
-              }}
-              className="block w-full text-sm text-slate-600 dark:text-slate-300"
-            />
           </div>
 
           <div className="space-y-2">
