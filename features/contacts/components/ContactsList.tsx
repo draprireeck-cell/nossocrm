@@ -55,7 +55,7 @@ const SortableHeader: React.FC<SortableHeaderProps> = ({ label, column, currentS
     const isActive = currentSort === column;
     
     return (
-        <th scope="col" className="px-6 py-4">
+        <th scope="col" className="px-3 py-3">
             <button
                 onClick={() => onSort(column)}
                 className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider hover:text-primary-600 dark:hover:text-primary-400 transition-colors group"
@@ -201,12 +201,14 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     
     return (
         <div className="glass rounded-xl border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Rolagem dentro da tabela: a barra horizontal fica sempre visível
+                no rodapé da área e o cabeçalho acompanha a rolagem vertical. */}
+            <div className="overflow-auto max-h-[calc(100dvh-17rem)] min-h-[16rem]">
                 {viewMode === 'people' ? (
                     <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50/80 dark:bg-white/5 border-b border-slate-200 dark:border-white/5">
+                        <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/5">
                             <tr>
-                                <th scope="col" className="w-12 px-6 py-4">
+                                <th scope="col" className="w-12 px-3 py-3">
                                     <input 
                                         type="checkbox" 
                                         checked={allSelected}
@@ -219,23 +221,23 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                 {onSort ? (
                                     <SortableHeader label="Nome" column="name" currentSort={sortBy} sortOrder={sortOrder} onSort={onSort} />
                                 ) : (
-                                    <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Nome</th>
+                                    <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Nome</th>
                                 )}
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Vendedor / Produto / Etapa</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Especialidade / Cidade</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Contato</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Status</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Vendedor / Produto / Etapa</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Especialidade / Cidade</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Contato</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Status</th>
                                 {onSort ? (
                                     <SortableHeader label="Criado" column="created_at" currentSort={sortBy} sortOrder={sortOrder} onSort={onSort} />
                                 ) : (
-                                    <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Criado</th>
+                                    <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Criado</th>
                                 )}
                                 {onSort ? (
                                     <SortableHeader label="Modificado" column="updated_at" currentSort={sortBy} sortOrder={sortOrder} onSort={onSort} />
                                 ) : (
-                                    <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Modificado</th>
+                                    <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Modificado</th>
                                 )}
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider"><span className="sr-only">Ações</span></th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider"><span className="sr-only">Ações</span></th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-white/5">
@@ -252,7 +254,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                 </tr>
                             ) : filteredContacts.map((contact) => (
                                 <tr key={contact.id} className={`hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors group ${selectedIds.has(contact.id) ? 'bg-primary-50/50 dark:bg-primary-900/10' : ''}`}>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <input 
                                             type="checkbox" 
                                             checked={selectedIds.has(contact.id)}
@@ -261,7 +263,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             className="rounded border-slate-300 text-primary-600 focus:ring-primary-500 dark:bg-white/5 dark:border-white/10" 
                                         />
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div className="flex items-center gap-3">
                                             <button
                                                 type="button"
@@ -285,7 +287,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <LeadAssignmentCell
                                             contact={contact}
                                             assignment={assignments?.[contact.id]}
@@ -297,7 +299,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             pendingRequest={requestByContact.get(contact.id)}
                                         />
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div>
                                             <span className="text-slate-900 dark:text-white font-medium block">{contact.specialty || 'Especialidade não inf.'}</span>
                                             <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -306,7 +308,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs">
                                                 <Mail size={12} /> {contact.email || '---'}
@@ -316,7 +318,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div className="flex items-center gap-2">
                                             <button
                                                 onClick={() => {
@@ -342,7 +344,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             )}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div
                                             className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs"
                                             title={contact.createdAt ? PT_BR_DATE_TIME_FORMATTER.format(new Date(contact.createdAt)) : undefined}
@@ -351,7 +353,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             <span>{formatRelativeDate(contact.createdAt, now)}</span>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div
                                             className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs"
                                             title={contact.updatedAt ? PT_BR_DATE_TIME_FORMATTER.format(new Date(contact.updatedAt)) : undefined}
@@ -360,7 +362,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             <span>{formatRelativeDate(contact.updatedAt, now)}</span>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-right">
+                                    <td className="px-3 py-3 text-right">
                                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
                                             <button
                                                 onClick={() => openEditModal(contact)}
@@ -384,9 +386,9 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                     </table>
                 ) : (
                     <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50/80 dark:bg-white/5 border-b border-slate-200 dark:border-white/5">
+                        <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/5">
                             <tr>
-                                <th scope="col" className="w-12 px-6 py-4">
+                                <th scope="col" className="w-12 px-3 py-3">
                                     <input
                                         type="checkbox"
                                         checked={allSelected}
@@ -396,11 +398,11 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                         className="rounded border-slate-300 text-primary-600 focus:ring-primary-500 dark:bg-white/5 dark:border-white/10"
                                     />
                                 </th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Empresa</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Setor</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Criado em</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Pessoas Vinc.</th>
-                                <th scope="col" className="px-6 py-4 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider"><span className="sr-only">Ações</span></th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Empresa</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Setor</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Criado em</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Pessoas Vinc.</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider"><span className="sr-only">Ações</span></th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-white/5">
@@ -416,7 +418,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                 </tr>
                             ) : filteredCompanies.map((company) => (
                                 <tr key={company.id} className={`hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors group ${selectedIds.has(company.id) ? 'bg-primary-50/50 dark:bg-primary-900/10' : ''}`}>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <input
                                             type="checkbox"
                                             checked={selectedIds.has(company.id)}
@@ -425,7 +427,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             className="rounded border-slate-300 text-primary-600 focus:ring-primary-500 dark:bg-white/5 dark:border-white/10"
                                         />
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <div className="flex items-center gap-3">
                                             {(() => {
                                                 const firstLinkedContact = (contactsByCompanyId.get(company.id) ?? [])[0];
@@ -466,17 +468,17 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <span className="px-2 py-1 rounded bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-xs font-medium">
                                             {company.industry || 'Indefinido'}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         <span className="text-slate-600 dark:text-slate-400 text-xs">
                                             {PT_BR_DATE_FORMATTER.format(new Date(company.createdAt))}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 py-3">
                                         {/*
                                           Performance: this row used to call `contacts.filter(...)` twice per company.
                                           We pre-index contactsByCompanyId above to make this O(C + P) instead of O(C * P).
@@ -499,7 +501,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                             )}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-right">
+                                    <td className="px-3 py-3 text-right">
                                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
                                             <button
                                                 onClick={() => openEditCompanyModal?.(company)}
