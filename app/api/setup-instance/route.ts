@@ -51,6 +51,19 @@ export async function POST(req: Request) {
 
   if (orgError) return json({ error: orgError.message }, 500);
 
+  // O gatilho handle_new_user só aceita e-mails pré-cadastrados: o Auth grava o
+  // usuário antes do app_metadata, então o gestor inicial entra por convite.
+  const { error: inviteError } = await admin.from('organization_invites').insert({
+    organization_id: organization.id,
+    email: email.toLowerCase(),
+    role: 'admin',
+    expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  });
+  if (inviteError) {
+    await admin.from('organizations').delete().eq('id', organization.id);
+    return json({ error: inviteError.message }, 500);
+  }
+
   const { data: userData, error: userError } = await admin.auth.admin.createUser({
     email,
     password,
@@ -67,6 +80,7 @@ export async function POST(req: Request) {
   });
 
   if (userError) {
+    await admin.from('organization_invites').delete().eq('organization_id', organization.id);
     await admin.from('organizations').delete().eq('id', organization.id);
     return json({ error: userError.message }, 400);
   }

@@ -60,6 +60,17 @@ export async function POST(req: Request) {
     return json({ error: 'Este convite não é válido para este email' }, 400);
   }
 
+  // O gatilho handle_new_user localiza o convite pelo e-mail: convites por link
+  // (sem e-mail) passam a valer para o e-mail de quem está aceitando.
+  if (!invite.email) {
+    const { error: claimError } = await admin
+      .from('organization_invites')
+      .update({ email: email.toLowerCase() })
+      .eq('id', invite.id)
+      .is('email', null);
+    if (claimError) return json({ error: 'Não foi possível usar este convite' }, 400);
+  }
+
   const { data: authData, error: createError } = await admin.auth.admin.createUser({
     email,
     password,
