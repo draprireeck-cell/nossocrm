@@ -276,8 +276,8 @@ export default function TagDashboardPage() {
             ))}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            <Card title={`Leads parados há mais de ${staleDays} dias`} icon={Clock} className="lg:col-span-2" bodyClassName="p-0 overflow-x-auto">
+          <div className="grid gap-6">
+            <Card title={`Leads parados há mais de ${staleDays} dias`} icon={Clock} bodyClassName="p-0 overflow-x-auto">
               {result.staleList.length === 0 ? (
                 <div className="p-5"><Empty>Nenhum lead parado.</Empty></div>
               ) : (
@@ -302,11 +302,6 @@ export default function TagDashboardPage() {
                   </tbody>
                 </table>
               )}
-            </Card>
-            <Card title="Metas e atingimento" icon={Target}>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Aguardando a decisão <strong>P6</strong>: se as metas continuam no escopo, quem as define, o período e a forma de cálculo.
-              </p>
             </Card>
           </div>
         </>

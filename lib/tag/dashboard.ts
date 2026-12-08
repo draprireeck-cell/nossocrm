@@ -8,7 +8,7 @@
  *  - Comissões geradas = pendentes + pagas (data de apuração).
  *  - Lead parado: venda em andamento sem mudança de etapa há mais de N dias.
  *
- * Metas (P6) e regras de alertas (P11) ainda não foram decididas e não entram.
+ * Sem metas de venda (P6 = D). Alertas (P11) ficam em lib/tag/alerts.ts.
  */
 import { dateKeySP } from './format';
 import { STAGE } from './regua';
