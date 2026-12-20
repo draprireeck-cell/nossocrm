@@ -21,7 +21,7 @@ interface ConsentModalProps {
 const CONSENT_LABELS: Record<ConsentType, { title: string; description: string }> = {
   terms: {
     title: 'Termos de Uso',
-    description: 'Li e aceito os Termos de Uso do CRM TAG.',
+    description: 'Li e aceito os Termos de Uso do CRM Tag Saúde.',
   },
   privacy: {
     title: 'Política de Privacidade',
@@ -120,7 +120,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             Consentimentos Necessários
           </h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Para continuar usando o CRM TAG, precisamos do seu consentimento.
+            Para continuar usando o CRM Tag Saúde, precisamos do seu consentimento.
           </p>
         </div>
 

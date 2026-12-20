@@ -81,7 +81,7 @@ export const CompanyFormModal: React.FC<CompanyFormModalProps> = ({
       <ModalForm onSubmit={handleSubmit(handleFormSubmit)}>
         <InputField
           label="Nome"
-          placeholder="Ex: CRM TAG LTDA"
+          placeholder="Ex: CRM Tag Saúde LTDA"
           required
           error={errors.name}
           registration={register('name')}

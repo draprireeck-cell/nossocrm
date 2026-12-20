@@ -2,36 +2,113 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Package, Pencil, Plus, Save, Trash2, ToggleLeft, ToggleRight, X } from 'lucide-react';
 import { productsService } from '@/lib/supabase';
 import type { Product } from '@/types';
+import { formatBRL, parseMoneyBR } from '@/lib/tag/format';
 
-function formatBRL(v: number) {
-  try {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-  } catch {
-    return `R$ ${v.toFixed(2)}`;
-  }
+type Audience = 'pf' | 'empresa' | 'ambos';
+
+const AUDIENCE_LABELS: Record<Audience, string> = {
+  pf: 'Pessoa física',
+  empresa: 'Empresa',
+  ambos: 'Pessoa física e empresa',
+};
+
+interface Draft {
+  name: string;
+  audience: Audience;
+  price: string;
+  priceUnit: string;
+  description: string;
+}
+
+const EMPTY: Draft = { name: '', audience: 'pf', price: '', priceUnit: 'por mês', description: '' };
+
+const fieldClass =
+  'w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40';
+const labelCls = 'block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1';
+const iconBtn =
+  'px-2 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10';
+
+function toDraft(p: Product): Draft {
+  return {
+    name: p.name || '',
+    audience: p.audience ?? 'ambos',
+    price: p.price ? String(p.price).replace('.', ',') : '',
+    priceUnit: p.priceUnit ?? '',
+    description: p.description ?? '',
+  };
+}
+
+function parseDraft(d: Draft): { ok: true; value: { name: string; price: number; audience: Audience; priceUnit?: string; description?: string } } | { ok: false; error: string } {
+  const name = d.name.trim();
+  if (name.length < 2) return { ok: false, error: 'Informe o nome do produto.' };
+  const price = d.price.trim() ? parseMoneyBR(d.price) : 0;
+  if (price === null || price < 0) return { ok: false, error: 'Preço inválido. Use 0 para "sob orçamento".' };
+  return {
+    ok: true,
+    value: {
+      name,
+      price,
+      audience: d.audience,
+      priceUnit: d.priceUnit.trim() || undefined,
+      description: d.description.trim() || undefined,
+    },
+  };
+}
+
+/** Formulário de produto (criação e edição). */
+function ProductForm({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void }) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div className="lg:col-span-4">
+        <label className={labelCls}>Nome do plano</label>
+        <input value={draft.name} onChange={(e) => onChange({ ...draft, name: e.target.value })} placeholder="Ex.: TAG Essencial Individual" className={fieldClass} />
+      </div>
+      <div className="lg:col-span-3">
+        <label className={labelCls}>Público</label>
+        <select value={draft.audience} onChange={(e) => onChange({ ...draft, audience: e.target.value as Audience })} className={fieldClass}>
+          {(Object.keys(AUDIENCE_LABELS) as Audience[]).map((a) => (
+            <option key={a} value={a}>{AUDIENCE_LABELS[a]}</option>
+          ))}
+        </select>
+      </div>
+      <div className="lg:col-span-2">
+        <label className={labelCls}>Preço (R$)</label>
+        <input value={draft.price} onChange={(e) => onChange({ ...draft, price: e.target.value })} inputMode="decimal" placeholder="79,00" className={fieldClass} />
+      </div>
+      <div className="lg:col-span-3">
+        <label className={labelCls}>Cobrança</label>
+        <input value={draft.priceUnit} onChange={(e) => onChange({ ...draft, priceUnit: e.target.value })} placeholder="por mês, por colaborador…" className={fieldClass} />
+      </div>
+      <div className="lg:col-span-12">
+        <label className={labelCls}>Características (uma por linha)</label>
+        <textarea
+          value={draft.description}
+          onChange={(e) => onChange({ ...draft, description: e.target.value })}
+          rows={3}
+          placeholder={'Consultas médicas\nExames diagnósticos\nDescontos em especialidades'}
+          className={fieldClass}
+        />
+      </div>
+    </div>
+  );
 }
 
 /**
- * Componente React `ProductsCatalogManager`.
- * @returns {Element} Retorna um valor do tipo `Element`.
+ * Produtos de venda do Tag Saúde: o consultor cadastra os planos com público,
+ * preço, forma de cobrança e características. A comissão por vendedor e produto
+ * fica em Equipe → Produtos do vendedor.
  */
 export const ProductsCatalogManager: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
-
-  const [name, setName] = useState('');
-  const [price, setPrice] = useState<string>('0');
-  const [sku, setSku] = useState('');
-  const [description, setDescription] = useState('');
-
-  const canCreate = name.trim().length > 1 && Number.isFinite(Number(price));
-
+  const [draft, setDraft] = useState<Draft>(EMPTY);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editPrice, setEditPrice] = useState<string>('0');
-  const [editSku, setEditSku] = useState('');
-  const [editDescription, setEditDescription] = useState('');
+  const [editDraft, setEditDraft] = useState<Draft>(EMPTY);
+
+  const notify = () => {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('crm:products-updated'));
+  };
 
   const load = async () => {
     setLoading(true);
@@ -47,13 +124,11 @@ export const ProductsCatalogManager: React.FC = () => {
   };
 
   useEffect(() => {
-    // Test environment: avoid async state updates that generate act(...) warnings.
     if (process.env.NODE_ENV === 'test') return;
     load();
   }, []);
 
   const sorted = useMemo(() => {
-    // keep active first, then name
     const list = [...products];
     list.sort((a, b) => {
       const aActive = a.active !== false;
@@ -65,27 +140,36 @@ export const ProductsCatalogManager: React.FC = () => {
   }, [products]);
 
   const create = async () => {
-    if (!canCreate) return;
+    const parsed = parseDraft(draft);
+    if (!parsed.ok) return setError(parsed.error);
     setLoading(true);
     setError(null);
-    const res = await productsService.create({
-      name: name.trim(),
-      price: Number(price),
-      sku: sku.trim() || undefined,
-      description: description.trim() || undefined,
-    });
+    const res = await productsService.create(parsed.value);
     if (res.error) {
       setError(res.error.message);
       setLoading(false);
       return;
     }
-    setName('');
-    setPrice('0');
-    setSku('');
-    setDescription('');
+    setDraft(EMPTY);
     await load();
-    // Notify app to refresh dropdowns that read from SettingsContext
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event('crm:products-updated'));
+    notify();
+  };
+
+  const saveEdit = async () => {
+    if (!editingId) return;
+    const parsed = parseDraft(editDraft);
+    if (!parsed.ok) return setError(parsed.error);
+    setLoading(true);
+    setError(null);
+    const res = await productsService.update(editingId, { ...parsed.value, priceUnit: parsed.value.priceUnit ?? '', description: parsed.value.description ?? '' });
+    if (res.error) {
+      setError(res.error.message);
+      setLoading(false);
+      return;
+    }
+    setEditingId(null);
+    await load();
+    notify();
   };
 
   const toggleActive = async (p: Product, next: boolean) => {
@@ -98,59 +182,11 @@ export const ProductsCatalogManager: React.FC = () => {
       return;
     }
     await load();
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event('crm:products-updated'));
-  };
-
-  const startEdit = (p: Product) => {
-    setEditingId(p.id);
-    setEditName(p.name || '');
-    setEditPrice(String(p.price ?? 0));
-    setEditSku(p.sku || '');
-    setEditDescription(p.description || '');
-  };
-
-  const cancelEdit = () => {
-    setEditingId(null);
-    setEditName('');
-    setEditPrice('0');
-    setEditSku('');
-    setEditDescription('');
-  };
-
-  const saveEdit = async () => {
-    if (!editingId) return;
-    const name = editName.trim();
-    const price = Number(editPrice);
-
-    if (name.length < 2) {
-      setError('Nome inválido.');
-      return;
-    }
-    if (!Number.isFinite(price) || price < 0) {
-      setError('Preço inválido.');
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    const res = await productsService.update(editingId, {
-      name,
-      price,
-      sku: editSku.trim() || undefined,
-      description: editDescription.trim() || undefined,
-    });
-    if (res.error) {
-      setError(res.error.message);
-      setLoading(false);
-      return;
-    }
-    await load();
-    cancelEdit();
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event('crm:products-updated'));
+    notify();
   };
 
   const remove = async (p: Product) => {
-    const ok = window.confirm(`Excluir "${p.name}"? Isso não remove itens já usados em deals históricos.`);
+    const ok = window.confirm(`Excluir "${p.name}"? Para manter o histórico das vendas, prefira desativar.`);
     if (!ok) return;
     setLoading(true);
     setError(null);
@@ -161,22 +197,18 @@ export const ProductsCatalogManager: React.FC = () => {
       return;
     }
     await load();
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event('crm:products-updated'));
+    notify();
   };
 
   return (
     <div className="mb-12">
       <div className="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6">
-        <div className="flex items-start justify-between gap-6">
-          <div className="min-w-0">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-              <Package className="h-5 w-5" /> Produtos/Serviços
-            </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Catálogo base da empresa. No deal você ainda pode adicionar itens personalizados quando precisar adaptar ao cliente.
-            </p>
-          </div>
-        </div>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+          <Package className="h-5 w-5" /> Produtos de venda
+        </h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Planos do Tag Saúde com público, preço e características. Preço 0 aparece como &quot;sob orçamento&quot;.
+        </p>
 
         {error && (
           <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-200">
@@ -184,184 +216,98 @@ export const ProductsCatalogManager: React.FC = () => {
           </div>
         )}
 
-        {/* Create */}
-        <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-          <div className="lg:col-span-4">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome</label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex.: Sessão, Pacote, Implantação…"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-            />
-          </div>
-          <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Preço padrão</label>
-            <input
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              inputMode="decimal"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-            />
-          </div>
-          <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">SKU (opcional)</label>
-            <input
-              value={sku}
-              onChange={(e) => setSku(e.target.value)}
-              placeholder="SKU"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-            />
-          </div>
-          <div className="lg:col-span-3">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Descrição (opcional)</label>
-            <input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Curta e objetiva"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-            />
-          </div>
-          <div className="lg:col-span-1">
+        <div className="mt-5 rounded-xl border border-dashed border-slate-300 dark:border-white/15 p-4">
+          <ProductForm draft={draft} onChange={setDraft} />
+          <div className="mt-3 flex justify-end">
             <button
               type="button"
               onClick={create}
-              disabled={loading || !canCreate}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Criar produto"
+              disabled={loading || draft.name.trim().length < 2}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Plus className="h-4 w-4" />
-              Criar
+              Adicionar produto
             </button>
           </div>
         </div>
 
-        {/* List */}
         <div className="mt-6 border-t border-slate-200 dark:border-white/10 pt-4">
           {sorted.length === 0 ? (
-            <div className="text-sm text-slate-500 dark:text-slate-400 py-6">
-              Nenhum produto cadastrado ainda.
-            </div>
+            <div className="text-sm text-slate-500 dark:text-slate-400 py-6">Nenhum produto cadastrado ainda.</div>
           ) : (
             <div className="space-y-2">
               {sorted.map((p) => {
                 const isActive = p.active !== false;
                 const isEditing = editingId === p.id;
+                const features = (p.description ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
                 return (
-                  <div
-                    key={p.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/3 px-4 py-3"
-                  >
-                    <div className="min-w-0">
-                      {isEditing ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                          <div className="sm:col-span-5">
-                            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome</label>
-                            <input
-                              value={editName}
-                              onChange={(e) => setEditName(e.target.value)}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-                            />
-                          </div>
-                          <div className="sm:col-span-2">
-                            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Preço</label>
-                            <input
-                              value={editPrice}
-                              onChange={(e) => setEditPrice(e.target.value)}
-                              inputMode="decimal"
-                              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-                            />
-                          </div>
-                          <div className="sm:col-span-2">
-                            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">SKU</label>
-                            <input
-                              value={editSku}
-                              onChange={(e) => setEditSku(e.target.value)}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-                            />
-                          </div>
-                          <div className="sm:col-span-3">
-                            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Descrição</label>
-                            <input
-                              value={editDescription}
-                              onChange={(e) => setEditDescription(e.target.value)}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-black/20 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <div className="flex items-center gap-2">
-                            <div className="font-semibold text-slate-900 dark:text-white truncate">{p.name}</div>
-                            {!isActive && (
-                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300">
-                                Inativo
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                            {formatBRL(p.price)}{p.sku ? ` • SKU: ${p.sku}` : ''}{p.description ? ` • ${p.description}` : ''}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isEditing ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={saveEdit}
-                            className="px-2 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10"
-                            title="Salvar"
-                            aria-label="Salvar alterações"
-                            disabled={loading}
-                          >
+                  <div key={p.id} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/3 px-4 py-3">
+                    {isEditing ? (
+                      <>
+                        <ProductForm draft={editDraft} onChange={setEditDraft} />
+                        <div className="mt-3 flex justify-end gap-2">
+                          <button type="button" onClick={saveEdit} className={iconBtn} title="Salvar" aria-label="Salvar alterações" disabled={loading}>
                             <Save className="h-4 w-4 text-primary-600" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={cancelEdit}
-                            className="px-2 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10"
-                            title="Cancelar"
-                            aria-label="Cancelar edição"
-                            disabled={loading}
-                          >
+                          <button type="button" onClick={() => setEditingId(null)} className={iconBtn} title="Cancelar" aria-label="Cancelar edição" disabled={loading}>
                             <X className="h-4 w-4 text-slate-500" />
                           </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => startEdit(p)}
-                          className="px-2 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10"
-                          title="Editar"
-                          aria-label="Editar produto"
-                          disabled={loading}
-                        >
-                          <Pencil className="h-4 w-4 text-slate-600 dark:text-slate-300" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => toggleActive(p, !isActive)}
-                        className="px-2 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10"
-                        title={isActive ? 'Desativar' : 'Ativar'}
-                        aria-label={isActive ? 'Desativar produto' : 'Ativar produto'}
-                        disabled={loading}
-                      >
-                        {isActive ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4 text-red-500" />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => remove(p)}
-                        className="px-2 py-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:bg-red-50 dark:hover:bg-red-900/20"
-                        title="Excluir"
-                        aria-label="Excluir produto"
-                        disabled={loading}
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </button>
-                    </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="font-semibold text-slate-900 dark:text-white">{p.name}</div>
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary-500/10 text-primary-700 dark:text-primary-300">
+                              {AUDIENCE_LABELS[p.audience ?? 'ambos']}
+                            </span>
+                            {!isActive && (
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300">Inativo</span>
+                            )}
+                          </div>
+                          <div className="text-sm text-slate-700 dark:text-slate-200 mt-0.5">
+                            {p.price > 0 ? formatBRL(p.price) : 'Sob orçamento'}
+                            {p.priceUnit && p.price > 0 ? ` ${p.priceUnit}` : ''}
+                          </div>
+                          {features.length > 0 && (
+                            <ul className="mt-1 text-xs text-slate-500 dark:text-slate-400 list-disc pl-4">
+                              {features.map((f) => (
+                                <li key={f}>{f}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingId(p.id);
+                              setEditDraft(toDraft(p));
+                            }}
+                            className={iconBtn}
+                            title="Editar"
+                            aria-label="Editar produto"
+                            disabled={loading}
+                          >
+                            <Pencil className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleActive(p, !isActive)}
+                            className={iconBtn}
+                            title={isActive ? 'Desativar' : 'Ativar'}
+                            aria-label={isActive ? 'Desativar produto' : 'Ativar produto'}
+                            disabled={loading}
+                          >
+                            {isActive ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4 text-red-500" />}
+                          </button>
+                          <button type="button" onClick={() => remove(p)} className={`${iconBtn} hover:bg-red-50 dark:hover:bg-red-900/20`} title="Excluir" aria-label="Excluir produto" disabled={loading}>
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -372,4 +318,3 @@ export const ProductsCatalogManager: React.FC = () => {
     </div>
   );
 };
-

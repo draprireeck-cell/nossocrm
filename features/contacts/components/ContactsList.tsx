@@ -184,7 +184,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     // evitar recriação a cada render
     const now = React.useMemo(() => new Date(), []);
 
-    // CRM TAG: vendedor / produto / etapa por lead
+    // CRM Tag Saúde: vendedor / produto / etapa por lead
     const { profile } = useAuth();
     const isGestor = profile?.role === 'admin';
     const visibleContactIds = React.useMemo(
@@ -225,7 +225,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                     <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Nome</th>
                                 )}
                                 <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Vendedor / Produto / Etapa</th>
-                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Especialidade / Cidade</th>
+                                <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Segmento / Cidade</th>
                                 <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Contato</th>
                                 <th scope="col" className="px-3 py-3 font-bold text-slate-700 dark:text-slate-200 font-display text-xs uppercase tracking-wider">Status</th>
                                 {onSort ? (
@@ -302,7 +302,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                                     </td>
                                     <td className="px-3 py-3">
                                         <div>
-                                            <span className="text-slate-900 dark:text-white font-medium block">{contact.specialty || 'Especialidade não inf.'}</span>
+                                            <span className="text-slate-900 dark:text-white font-medium block">{contact.specialty || 'Segmento não inf.'}</span>
                                             <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                                 <Building2 size={10} />
                                                 <span>{contact.city || getCompanyName(contact.clientCompanyId)}</span>

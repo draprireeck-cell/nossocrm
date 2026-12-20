@@ -55,7 +55,7 @@ export function AlertSettingsSection() {
   const settings = useAlertSettings(organizationId);
 
   const [senderEmail, setSenderEmail] = useState('');
-  const [senderName, setSenderName] = useState('CRM TAG Klinik');
+  const [senderName, setSenderName] = useState('CRM Tag Saúde Klinik');
   const [emailEnabled, setEmailEnabled] = useState(false);
   const [dailyHour, setDailyHour] = useState(7);
   const [rules, setRules] = useState<AlertRules>(mergeAlertRules({}));
@@ -97,7 +97,7 @@ export function AlertSettingsSection() {
         {
           organization_id: organizationId,
           sender_email: senderEmail.trim() || null,
-          sender_name: senderName.trim() || 'CRM TAG Klinik',
+          sender_name: senderName.trim() || 'CRM Tag Saúde Klinik',
           email_enabled: canEnableEmail && emailEnabled,
           daily_hour: dailyHour,
           rules,

@@ -42,30 +42,30 @@ type Tab = 'recebimentos' | 'lancamentos' | 'comissoes';
 const CATEGORIES = ['Alimentação', 'Transporte', 'Hospedagem', 'Eventos', 'Marketing', 'Material', 'Outros'];
 
 /**
- * Financeiro (P12): gestor vê e edita tudo; secretária lança e consulta
- * parcelas e lançamentos, sem acesso a comissões. Vendedor não acessa.
+ * Financeiro (Tag Saúde): somente o consultor (gestor). O operacional
+ * confirma pagamentos na própria venda, sem ver faturamento nem comissões.
+ * Vendedor não acessa.
  */
 export default function FinancePage() {
   const { profile } = useAuth();
   const isGestor = profile?.role === 'admin';
-  const isSecretaria = profile?.role === 'secretaria';
   const [tab, setTab] = useState<Tab>('recebimentos');
   const finance = useFinanceData();
   const team = useTagTeam();
   const stages = useReguaStages();
   const commissions = useAllCommissions(isGestor);
 
-  if (profile && !isGestor && !isSecretaria) {
-    return <NoAccess message="O Financeiro é restrito ao gestor e à secretária." />;
+  if (profile && !isGestor) {
+    return <NoAccess message="O Financeiro é restrito ao consultor." />;
   }
 
   return (
-    <TagPage title="Financeiro" subtitle="Recebimentos das cotas, receitas e despesas operacionais. Valor vendido e valor recebido aparecem separados.">
+    <TagPage title="Financeiro" subtitle="Mensalidades recebidas, receitas e despesas operacionais. Valor vendido e valor recebido aparecem separados.">
       <Tabs<Tab>
         value={tab}
         onChange={setTab}
         items={[
-          { id: 'recebimentos', label: 'Recebimentos de cotas' },
+          { id: 'recebimentos', label: 'Recebimentos' },
           { id: 'lancamentos', label: 'Receitas e despesas' },
           ...(isGestor ? [{ id: 'comissoes' as const, label: 'Comissões' }] : []),
         ]}

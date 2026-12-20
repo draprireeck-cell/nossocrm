@@ -54,7 +54,7 @@ function ImportPreviewPanel({ preview }: { preview: ImportPreview }) {
                 <th scope="col" className="px-2 py-1.5">Linha</th>
                 <th scope="col" className="px-2 py-1.5">Ação</th>
                 <th scope="col" className="px-2 py-1.5">Nome</th>
-                <th scope="col" className="px-2 py-1.5">Especialidade</th>
+                <th scope="col" className="px-2 py-1.5">Segmento</th>
                 <th scope="col" className="px-2 py-1.5">Cidade</th>
                 <th scope="col" className="px-2 py-1.5">Contato</th>
               </tr>
@@ -170,7 +170,7 @@ export function ContactsImportExportModal(props: {
 
   const templateCsv = useMemo(() => {
     const d: CsvDelimiter = delimiter === 'auto' ? ';' : delimiter;
-    const header = ['Nome', 'Especialidade', 'CRM', 'UF', 'Telefone', 'WhatsApp', 'E-mail', 'Cidade', 'Instagram', 'Site', 'Origem', 'Observações'];
+    const header = ['Nome', 'Segmento', 'CPF/CNPJ', 'UF', 'Telefone', 'WhatsApp', 'E-mail', 'Cidade', 'Instagram', 'Site', 'Origem', 'Observações'];
     const example = [
       'Dra. Exemplo Fictícia',
       'Dermatologia',

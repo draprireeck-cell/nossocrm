@@ -10,7 +10,7 @@ interface ConversationPageProps {
 }
 
 export const metadata: Metadata = {
-  title: 'Conversa | CRM TAG',
+  title: 'Conversa | CRM Tag Saúde',
   description: 'Visualizar conversa',
 };
 

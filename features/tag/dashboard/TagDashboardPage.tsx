@@ -49,7 +49,7 @@ export default function TagDashboardPage() {
   const [specialty, setSpecialty] = useState('');
   const [source, setSource] = useState('');
   const [situation, setSituation] = useState<LeadSituation | ''>('');
-  const [staleDays, setStaleDays] = useState(7);
+  const [staleDays, setStaleDays] = useState(2);
 
   const range = preset === 'personalizado' ? { from: customFrom || null, to: customTo || null } : presetRange(preset, today);
 
@@ -113,7 +113,7 @@ export default function TagDashboardPage() {
           </select>
         </div>
         <div>
-          <label className={labelClass} htmlFor="f-esp">Especialidade</label>
+          <label className={labelClass} htmlFor="f-esp">Segmento</label>
           <select id="f-esp" className={inputClass} value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
             <option value="">Todas</option>
             {result?.options.specialties.map((s) => (
@@ -164,7 +164,7 @@ export default function TagDashboardPage() {
             <Kpi label="Sem contato" value={result.funnel.noContact} hint="Etapa Contato sem atividade concluída" />
             <Kpi label="Em atendimento" value={result.funnel.inService} hint="Contato e Reunião" />
             <Kpi label="Em negociação" value={result.funnel.negotiating} hint="Proposta e Fechamento" />
-            <Kpi label="Propostas" value={result.funnel.proposals} />
+            <Kpi label="Em documentação" value={result.funnel.proposals} />
             <Kpi label="Vendas concluídas" value={result.funnel.sales} tone="positive" hint="Contrato definitivo assinado" />
             <Kpi label="Perdidas" value={result.funnel.lost} tone={result.funnel.lost ? 'negative' : 'neutral'} />
             <Kpi label="Conversão" value={formatPercent(result.conversion)} tone="accent" hint="Vendas ÷ leads direcionados" />
@@ -243,7 +243,7 @@ export default function TagDashboardPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {[
               { title: 'Conversão por produto', rows: result.byProduct },
-              { title: 'Conversão por especialidade', rows: result.bySpecialty },
+              { title: 'Conversão por segmento', rows: result.bySpecialty },
             ].map((block) => (
               <Card key={block.title} title={block.title} bodyClassName="p-0 overflow-x-auto">
                 {block.rows.length === 0 ? (
@@ -252,7 +252,7 @@ export default function TagDashboardPage() {
                   <table className="w-full">
                     <thead className="bg-slate-50 dark:bg-white/5">
                       <tr>
-                        <th className={thClass}>{block.title.includes('produto') ? 'Produto' : 'Especialidade'}</th>
+                        <th className={thClass}>{block.title.includes('produto') ? 'Produto' : 'Segmento'}</th>
                         <th className={thClass}>Leads</th>
                         <th className={thClass}>Vendas</th>
                         <th className={thClass}>Conversão</th>

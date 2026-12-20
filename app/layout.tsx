@@ -7,8 +7,8 @@ import { InstallBanner } from '@/components/pwa/InstallBanner'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'CRM TAG',
-  description: 'CRM Inteligente para Gestão de Vendas',
+  title: 'CRM Tag Saúde',
+  description: 'CRM de vendas do Tag Saúde',
 }
 
 /**

@@ -19,6 +19,7 @@ import {
   type PixKeyType,
 } from '@/lib/tag/seller';
 import { SellerProductsManager } from './SellerProductsManager';
+import { parseMoneyBR } from '@/lib/tag/format';
 
 export interface SellerSummary {
   id: string;
@@ -44,6 +45,8 @@ type Form = {
   pix_key_type: PixKeyType | '';
   pix_key: string;
   commission_notes: string;
+  monthly_goal_sales: string;
+  monthly_goal_value: string;
 };
 
 const EMPTY: Omit<Form, 'name' | 'phone'> = {
@@ -60,6 +63,8 @@ const EMPTY: Omit<Form, 'name' | 'phone'> = {
   pix_key_type: '',
   pix_key: '',
   commission_notes: '',
+  monthly_goal_sales: '',
+  monthly_goal_value: '',
 };
 
 const INPUT =
@@ -121,6 +126,8 @@ export function SellerDetailsModal({
         pix_key_type: pick('pix_key_type'),
         pix_key: pick('pix_key'),
         commission_notes: pick('commission_notes'),
+        monthly_goal_sales: d.monthly_goal_sales != null ? String(d.monthly_goal_sales) : '',
+        monthly_goal_value: d.monthly_goal_value != null ? String(d.monthly_goal_value).replace('.', ',') : '',
       });
     })();
     return () => {
@@ -143,6 +150,8 @@ export function SellerDetailsModal({
       e.account_holder_document = 'CPF/CNPJ do titular inválido';
     }
     if (f.pix_key.trim() && !f.pix_key_type) e.pix_key_type = 'Escolha o tipo da chave';
+    if (f.monthly_goal_sales.trim() && !/^\d+$/.test(f.monthly_goal_sales.trim())) e.monthly_goal_sales = 'Use um número inteiro';
+    if (f.monthly_goal_value.trim() && (parseMoneyBR(f.monthly_goal_value) ?? -1) < 0) e.monthly_goal_value = 'Valor inválido';
     return e;
   };
 
@@ -184,6 +193,8 @@ export function SellerDetailsModal({
           pix_key_type: form.pix_key.trim() ? form.pix_key_type || null : null,
           pix_key: nullIfEmpty(form.pix_key),
           commission_notes: nullIfEmpty(form.commission_notes),
+          monthly_goal_sales: form.monthly_goal_sales.trim() ? Number(form.monthly_goal_sales.trim()) : null,
+          monthly_goal_value: form.monthly_goal_value.trim() ? parseMoneyBR(form.monthly_goal_value) : null,
         },
         { onConflict: 'seller_id' }
       );
@@ -333,6 +344,25 @@ export function SellerDetailsModal({
               proporcional às parcelas recebidas). Estes itens salvam na hora.
             </p>
             <SellerProductsManager sellerId={seller.id} />
+          </section>
+
+          <section>
+            <h3 className={SECTION}>Meta mensal</h3>
+            <p className="mb-3 text-xs text-slate-500">O vendedor vê a própria meta e o andamento no painel dele.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className={LABEL} htmlFor="sd-goal-sales">Vendas por mês</label>
+                <input id="sd-goal-sales" inputMode="numeric" className={INPUT} value={form.monthly_goal_sales}
+                  onChange={(e) => set('monthly_goal_sales', e.target.value)} />
+                {errors.monthly_goal_sales && <p className="mt-1 text-xs text-red-600">{errors.monthly_goal_sales}</p>}
+              </div>
+              <div>
+                <label className={LABEL} htmlFor="sd-goal-value">Valor mensal vendido (R$)</label>
+                <input id="sd-goal-value" inputMode="decimal" className={INPUT} value={form.monthly_goal_value}
+                  onChange={(e) => set('monthly_goal_value', e.target.value)} />
+                {errors.monthly_goal_value && <p className="mt-1 text-xs text-red-600">{errors.monthly_goal_value}</p>}
+              </div>
+            </div>
           </section>
 
           <section>

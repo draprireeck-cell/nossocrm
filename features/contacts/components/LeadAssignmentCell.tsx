@@ -29,7 +29,7 @@ const BADGE_CLASS =
   'inline-flex w-fit px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider';
 
 /**
- * CRM TAG — vendedor responsável, produto e etapa da régua de um lead.
+ * CRM Tag Saúde — vendedor responsável, produto e etapa da régua de um lead.
  * Gestor direciona (troca permitida até Fechamento — P1) e decide solicitações;
  * secretária solicita direcionamento (P2); vendedor apenas visualiza.
  */

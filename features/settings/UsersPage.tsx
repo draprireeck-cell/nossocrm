@@ -322,7 +322,7 @@ export const UsersPage: React.FC = () => {
                             Sua Equipe
                         </h1>
                         <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">
-                            {users.length} {users.length === 1 ? 'membro' : 'membros'} • {admins.length} gestor{admins.length !== 1 && 'es'}, {secretarias.length} secretária{secretarias.length !== 1 && 's'}, {vendedores.length} vendedor{vendedores.length !== 1 && 'es'}
+                            {users.length} {users.length === 1 ? 'membro' : 'membros'} • {admins.length} gestor{admins.length !== 1 && 'es'}, {secretarias.length} operacional{secretarias.length !== 1 && 'is'}, {vendedores.length} vendedor{vendedores.length !== 1 && 'es'}
                         </p>
                         <p className={`mt-1 text-sm font-medium ${vendedoresAtivos.length >= MAX_ACTIVE_SELLERS ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
                             Vendedores ativos: {vendedoresAtivos.length}/{MAX_ACTIVE_SELLERS}
@@ -431,8 +431,8 @@ export const UsersPage: React.FC = () => {
                                                     className="text-sm rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-1.5"
                                                 >
                                                     <option value="vendedor">Vendedor</option>
-                                                    <option value="secretaria">Secretária</option>
-                                                    <option value="admin">Gestor</option>
+                                                    <option value="secretaria">Operacional</option>
+                                                    <option value="admin">Consultor</option>
                                                 </select>
                                                 {user.role === 'vendedor' && (
                                                     <button
@@ -592,8 +592,8 @@ export const UsersPage: React.FC = () => {
                                     <div className="grid grid-cols-3 gap-3">
                                         {([
                                             { value: 'vendedor', label: 'Vendedor', Icon: Briefcase },
-                                            { value: 'secretaria', label: 'Secretária', Icon: ClipboardList },
-                                            { value: 'admin', label: 'Gestor', Icon: Crown },
+                                            { value: 'secretaria', label: 'Operacional', Icon: ClipboardList },
+                                            { value: 'admin', label: 'Consultor', Icon: Crown },
                                         ] as const).map(({ value, label, Icon }) => (
                                             <button
                                                 key={value}

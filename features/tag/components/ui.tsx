@@ -1,5 +1,5 @@
 /**
- * CRM TAG — blocos visuais compartilhados pelas telas da Fase 2.
+ * CRM Tag Saúde — blocos visuais compartilhados pelas telas da Fase 2.
  * Estética sóbria: neutros (branco/grafite), acentos discretos.
  */
 import React from 'react';

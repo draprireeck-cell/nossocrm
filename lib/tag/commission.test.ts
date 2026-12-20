@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeCommission, projectedCommission } from './commission';
-import { canChangeOwner, missingForStage, STAGE } from './regua';
+import { canChangeOwner, missingForStage, npsCategory, STAGE } from './regua';
 import { formatDateBR, parseMoneyBR, todaySP } from './format';
 
 describe('computeCommission (P5 = B)', () => {
@@ -17,34 +17,50 @@ describe('computeCommission (P5 = B)', () => {
   });
 });
 
-describe('régua (P1 e P4)', () => {
+describe('régua Tag Saúde (8 etapas)', () => {
   const base = {
     intentSignedOn: null,
     intentDocumentPath: null,
     contractSignedOn: null,
     contractDocumentPath: null,
-    saleValue: 100_000,
+    saleValue: 109,
     paidTotal: 0,
+    tenexRegisteredOn: null,
+    onboardingSentOn: null,
   };
   it('lista requisitos cumulativos por etapa', () => {
-    expect(missingForStage(STAGE.PROPOSTA, base)).toEqual([]);
-    expect(missingForStage(STAGE.FECHAMENTO, base)).toHaveLength(1);
-    expect(missingForStage(STAGE.COMISSAO, base)).toHaveLength(3);
+    expect(missingForStage(STAGE.DOCUMENTOS, base)).toEqual([]);
+    expect(missingForStage(STAGE.CONTRATO, base)).toHaveLength(1);
+    expect(missingForStage(STAGE.PAGAMENTO, base)).toHaveLength(2);
+    expect(missingForStage(STAGE.NPS, base)).toHaveLength(5);
     expect(
-      missingForStage(STAGE.COMISSAO, {
+      missingForStage(STAGE.NPS, {
         intentSignedOn: '2026-12-01',
         intentDocumentPath: 'a',
         contractSignedOn: '2026-12-02',
         contractDocumentPath: 'b',
-        saleValue: 100_000,
-        paidTotal: 100_000,
+        saleValue: 109,
+        paidTotal: 109,
+        tenexRegisteredOn: '2026-12-03',
+        onboardingSentOn: '2026-12-03',
       })
     ).toEqual([]);
   });
-  it('troca de vendedor só até Fechamento', () => {
-    expect(canChangeOwner(STAGE.FECHAMENTO, false)).toBe(true);
+  it('primeiro pagamento libera o cadastro no Tenex', () => {
+    const signed = { ...base, intentSignedOn: '2026-12-01', intentDocumentPath: 'a', contractSignedOn: '2026-12-02', contractDocumentPath: 'b' };
+    expect(missingForStage(STAGE.TENEX, signed)).toEqual(['Primeiro pagamento confirmado']);
+    expect(missingForStage(STAGE.TENEX, { ...signed, paidTotal: 79 })).toEqual([]);
+  });
+  it('troca de vendedor só até Contrato', () => {
+    expect(canChangeOwner(STAGE.CONTRATO, false)).toBe(true);
     expect(canChangeOwner(STAGE.PAGAMENTO, false)).toBe(false);
-    expect(canChangeOwner(STAGE.PROPOSTA, true)).toBe(false);
+    expect(canChangeOwner(STAGE.DOCUMENTOS, true)).toBe(false);
+  });
+  it('classifica NPS', () => {
+    expect(npsCategory(10)).toBe('promotor');
+    expect(npsCategory(7)).toBe('neutro');
+    expect(npsCategory(3)).toBe('detrator');
+    expect(npsCategory(null)).toBeNull();
   });
 });
 

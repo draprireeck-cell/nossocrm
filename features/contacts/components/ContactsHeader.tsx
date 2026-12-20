@@ -56,7 +56,7 @@ export const ContactsHeader: React.FC<ContactsHeaderProps> = ({
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
           {viewMode === 'people'
-            ? 'Médicos e potenciais compradores de cotas.'
+            ? 'Pessoas e empresas interessadas no Tag Saúde.'
             : 'Organizações onde seus contatos trabalham.'}
         </p>
       </div>

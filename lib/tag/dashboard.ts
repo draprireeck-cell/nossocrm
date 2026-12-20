@@ -1,5 +1,5 @@
 /**
- * CRM TAG — cálculo do dashboard do gestor (função pura, testável).
+ * CRM Tag Saúde — cálculo do dashboard do gestor (função pura, testável).
  *
  * Definições usadas:
  *  - Venda concluída: contrato definitivo assinado (ou venda marcada como ganha).
@@ -8,7 +8,7 @@
  *  - Comissões geradas = pendentes + pagas (data de apuração).
  *  - Lead parado: venda em andamento sem mudança de etapa há mais de N dias.
  *
- * Sem metas de venda (P6 = D). Alertas (P11) ficam em lib/tag/alerts.ts.
+ * Metas mensais por vendedor ficam em seller_details. Alertas em lib/tag/alerts.ts.
  */
 import { dateKeySP } from './format';
 import { STAGE } from './regua';
@@ -168,7 +168,7 @@ export function dealSituation(d: DashDeal | undefined): LeadSituation {
   if (!d) return 'aguardando';
   if (d.isLost) return 'perdida';
   if (isSale(d)) return 'concluida';
-  if ((d.stageOrder ?? 0) >= STAGE.PROPOSTA) return 'negociacao';
+  if ((d.stageOrder ?? 0) >= STAGE.DOCUMENTOS) return 'negociacao';
   return 'atendimento';
 }
 
@@ -256,11 +256,11 @@ export function computeTagDashboard(input: DashboardInput, f: DashboardFilters):
     newInPeriod: contacts.filter((c) => inRange(dateKeySP(c.createdAt), f.from, f.to)).length,
     awaitingAssignment: current.filter((d) => !d).length,
     noContact: current.filter(
-      (d) => d && !d.isLost && !isSale(d) && (d.stageOrder ?? 0) === STAGE.CONTATO && !touchedDeals.has(d.id)
+      (d) => d && !d.isLost && !isSale(d) && (d.stageOrder ?? 0) === STAGE.OFERTA && !touchedDeals.has(d.id)
     ).length,
     inService: current.filter((d) => dealSituation(d) === 'atendimento').length,
     negotiating: current.filter((d) => dealSituation(d) === 'negociacao').length,
-    proposals: cohort.filter((d) => !d.isLost && (d.stageOrder ?? 0) >= STAGE.PROPOSTA).length,
+    proposals: cohort.filter((d) => !d.isLost && (d.stageOrder ?? 0) >= STAGE.DOCUMENTOS).length,
     sales: deals.filter((d) => isSale(d) && inRange(d.contractSignedOn ?? dateKeySP(d.createdAt), f.from, f.to)).length,
     lost: cohort.filter((d) => d.isLost).length,
   };
@@ -296,7 +296,7 @@ export function computeTagDashboard(input: DashboardInput, f: DashboardFilters):
   const overdue = activities.filter((a) => !a.completed && new Date(a.date).getTime() < nowMs);
   const staleCutoff = nowMs - f.staleDays * DAY_MS;
   const staleDeals = deals.filter((d) => {
-    if (d.isLost || (d.stageOrder ?? 0) >= STAGE.COMISSAO) return false;
+    if (d.isLost || (d.stageOrder ?? 0) >= STAGE.NPS) return false;
     const ref = new Date(d.lastStageChangeAt ?? d.createdAt).getTime();
     return ref < staleCutoff;
   });

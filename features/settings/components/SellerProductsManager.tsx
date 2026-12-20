@@ -29,7 +29,7 @@ const RULE_INPUT =
   'w-20 text-xs rounded-md border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-1.5 py-1';
 
 /**
- * CRM TAG — define quais produtos (cotas) cada vendedor pode oferecer.
+ * CRM Tag Saúde — define quais produtos (cotas) cada vendedor pode oferecer.
  * Somente o gestor acessa; o banco reforça a regra (RLS em seller_products e
  * trigger que impede direcionar lead com produto não liberado).
  */

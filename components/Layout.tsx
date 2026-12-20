@@ -283,11 +283,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         <div className={`h-16 flex items-center border-b border-[var(--color-border-subtle)] transition-all duration-300 px-5 ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between'}`}>
           <div className={`flex items-center transition-all duration-300 ${sidebarCollapsed ? 'gap-0 justify-center' : 'gap-3'}`}>
-            <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-primary-500/20 shrink-0" aria-hidden="true">
-              T
-            </div>
+            <img src="/brand/tag-saude-logo.png" alt="" aria-hidden="true" className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-primary-500/20 shrink-0" />
             <span className={`text-xl font-bold font-display tracking-tight text-slate-900 dark:text-white whitespace-nowrap overflow-hidden transition-all duration-300 ${sidebarCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>
-              CRM TAG
+              CRM Tag Saúde
             </span>
           </div>
 
@@ -305,7 +303,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         <nav className={`flex-1 p-4 space-y-2 flex flex-col ${sidebarCollapsed ? 'items-center px-2' : ''}`} aria-label="Navegação do sistema">
           {[
-            // CRM TAG: navegação prevista no documento de requisitos, filtrada por perfil.
+            // CRM Tag Saúde: navegação prevista no documento de requisitos, filtrada por perfil.
             { to: '/contacts', icon: Users, label: 'Leads', prefetch: 'contacts' as const, badge: undefined, roles: ['admin', 'secretaria', 'vendedor'] },
             { to: '/boards', icon: KanbanSquare, label: 'Régua', prefetch: 'boards' as const, badge: undefined, roles: ['admin', 'vendedor'] },
             { to: '/painel', icon: UserSquare, label: 'Painel do vendedor', prefetch: undefined, badge: undefined, roles: ['admin', 'vendedor'] },

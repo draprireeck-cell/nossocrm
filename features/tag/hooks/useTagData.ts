@@ -1,5 +1,5 @@
 /**
- * CRM TAG — consultas da Fase 2 (dashboard, painel do vendedor, financeiro,
+ * CRM Tag Saúde — consultas da Fase 2 (dashboard, painel do vendedor, financeiro,
  * materiais, solicitações e dados contratuais da venda).
  *
  * Todas as leituras passam pelo RLS do usuário logado: cada perfil recebe
@@ -263,10 +263,20 @@ export interface SaleRow {
   intentDocumentPath: string | null;
   contractSignedOn: string | null;
   contractDocumentPath: string | null;
+  /** Ficha do cliente Tag Saúde. */
+  customerType: string | null;
+  lives: number | null;
+  paymentMethod: string | null;
+  tenexRegisteredOn: string | null;
+  onboardingSentOn: string | null;
+  npsScore: number | null;
+  npsComment: string | null;
+  npsRecordedOn: string | null;
+  productPrice: number | null;
 }
 
 const SALE_SELECT =
-  'id, title, value, owner_id, product_id, stage_id, is_won, is_lost, created_at, intent_signed_on, intent_document_path, contract_signed_on, contract_document_path, contacts(name, specialty, city, phone, whatsapp), products(name)';
+  'id, title, value, owner_id, product_id, stage_id, is_won, is_lost, created_at, intent_signed_on, intent_document_path, contract_signed_on, contract_document_path, customer_type, lives, payment_method, tenex_registered_on, onboarding_sent_on, nps_score, nps_comment, nps_recorded_on, contacts(name, specialty, city, phone, whatsapp), products(name, price)';
 
 function toSale(d: Record<string, unknown>): SaleRow {
   const c = (d.contacts ?? {}) as Record<string, unknown>;
@@ -290,6 +300,15 @@ function toSale(d: Record<string, unknown>): SaleRow {
     intentDocumentPath: str(d.intent_document_path),
     contractSignedOn: str(d.contract_signed_on),
     contractDocumentPath: str(d.contract_document_path),
+    customerType: str(d.customer_type),
+    lives: d.lives === null || d.lives === undefined ? null : num(d.lives),
+    paymentMethod: str(d.payment_method),
+    tenexRegisteredOn: str(d.tenex_registered_on),
+    onboardingSentOn: str(d.onboarding_sent_on),
+    npsScore: d.nps_score === null || d.nps_score === undefined ? null : num(d.nps_score),
+    npsComment: str(d.nps_comment),
+    npsRecordedOn: str(d.nps_recorded_on),
+    productPrice: p && p.price !== null && p.price !== undefined ? num(p.price) : null,
   };
 }
 
@@ -558,11 +577,11 @@ export type MaterialCategory =
   | 'outro';
 
 export const MATERIAL_CATEGORY_LABELS: Record<MaterialCategory, string> = {
-  contrato_intencao: 'Contrato de intenção',
-  contrato_definitivo: 'Contrato definitivo',
+  contrato_intencao: 'Contrato pessoa física',
+  contrato_definitivo: 'Contrato empresa',
   marketing: 'Marketing',
   script_venda: 'Script de venda',
-  planilha_modelo: 'Planilha modelo',
+  planilha_modelo: 'Tabela de preços',
   outro: 'Outro',
 };
 
@@ -651,7 +670,7 @@ export function usePendingRequests(enabled: boolean) {
   });
 }
 
-/** Invalida todas as consultas do CRM TAG (e a régua) após uma escrita. */
+/** Invalida todas as consultas do CRM Tag Saúde (e a régua) após uma escrita. */
 export function useInvalidateTag() {
   const qc = useQueryClient();
   return useCallback(() => {

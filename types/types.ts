@@ -199,6 +199,10 @@ export interface Product {
   sku?: string;
   /** Se está ativo no catálogo (itens inativos não devem aparecer no dropdown do deal). */
   active?: boolean;
+  /** Tag Saúde: público do plano. */
+  audience?: 'pf' | 'empresa' | 'ambos';
+  /** Tag Saúde: como o preço é cobrado (ex.: "por mês", "por colaborador, por mês"). */
+  priceUnit?: string;
 }
 
 export interface DealItem {

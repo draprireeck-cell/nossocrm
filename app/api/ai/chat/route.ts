@@ -91,7 +91,7 @@ export async function POST(req: Request) {
         .eq('id', user.id)
         .single();
 
-    // CRM TAG: as ferramentas da IA usam service role (filtram só por organização),
+    // CRM Tag Saúde: as ferramentas da IA usam service role (filtram só por organização),
     // então ainda não respeitam o escopo por vendedor/secretária. Até serem
     // adaptadas, o chat de IA fica restrito ao gestor.
     if (profile && profile.role !== 'admin') {

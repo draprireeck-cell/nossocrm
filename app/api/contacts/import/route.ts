@@ -65,11 +65,11 @@ const HEADER_SYNONYMS: Record<keyof ParsedRow, string[]> = {
   status: ['status', 'situacao'],
   stage: ['stage', 'lifecycle stage', 'ciclo de vida'],
   notes: ['notes', 'nota', 'notas', 'observacoes', 'observacao', 'obs', 'informacao adicional', 'informacoes adicionais'],
-  specialty: ['specialty', 'especialidade'],
+  specialty: ['specialty', 'especialidade', 'segmento', 'profissao', 'profissão', 'ramo', 'perfil'],
   city: ['city', 'cidade', 'municipio'],
   instagram: ['instagram', 'insta'],
   website: ['website', 'site', 'url'],
-  crmNumber: ['crm', 'cfm', 'crm/cfm', 'numero crm', 'crm numero'],
+  crmNumber: ['crm', 'cfm', 'crm/cfm', 'numero crm', 'crm numero', 'cpf', 'cnpj', 'cpf/cnpj', 'documento'],
   crmUf: ['uf', 'uf crm', 'crm uf', 'estado'],
   source: ['source', 'origem', 'canal', 'canal do primeiro contato', 'origem/canal'],
 };
@@ -155,7 +155,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     }
     if (profile.role !== 'admin' && profile.role !== 'secretaria') {
-      return NextResponse.json({ error: 'Somente gestor e secretária podem importar leads.' }, { status: 403 });
+      return NextResponse.json({ error: 'Somente o consultor e o operacional podem importar leads.' }, { status: 403 });
     }
     const orgId = profile.organization_id as string;
 
@@ -261,7 +261,7 @@ export async function POST(req: Request) {
 
       const specialty = getCell(r, mapping.specialty);
       if (!specialty) {
-        warnings.push({ rowNumber, message: 'Especialidade não informada.' });
+        warnings.push({ rowNumber, message: 'Segmento não informado.' });
       }
 
       parsed.push({

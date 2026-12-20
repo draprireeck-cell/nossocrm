@@ -134,7 +134,7 @@ export default function MaterialsPage() {
               <input type="checkbox" checked={toSellers} onChange={(e) => setToSellers(e.target.checked)} /> Vendedores
             </label>
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={toSecretary} onChange={(e) => setToSecretary(e.target.checked)} /> Secretária
+              <input type="checkbox" checked={toSecretary} onChange={(e) => setToSecretary(e.target.checked)} /> Operacional
             </label>
             {!toSellers && !toSecretary && <span className="text-xs text-slate-500 flex items-center gap-1"><Lock className="h-3 w-3" /> Somente o gestor verá</span>}
           </fieldset>
@@ -167,7 +167,7 @@ export default function MaterialsPage() {
                         <input type="checkbox" checked={m.visibleToVendedor} onChange={(e) => toggle(m.id, 'visible_to_vendedor', e.target.checked)} /> Vendedores
                       </label>
                       <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                        <input type="checkbox" checked={m.visibleToSecretaria} onChange={(e) => toggle(m.id, 'visible_to_secretaria', e.target.checked)} /> Secretária
+                        <input type="checkbox" checked={m.visibleToSecretaria} onChange={(e) => toggle(m.id, 'visible_to_secretaria', e.target.checked)} /> Operacional
                       </label>
                       {!m.visibleToVendedor && !m.visibleToSecretaria && <Badge><Lock className="h-3 w-3" /> Privado</Badge>}
                     </>

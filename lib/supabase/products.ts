@@ -49,6 +49,8 @@ type DbProduct = {
   created_at: string;
   updated_at: string;
   owner_id: string | null;
+  audience?: string | null;
+  price_unit?: string | null;
 };
 
 function transformProduct(db: DbProduct): Product {
@@ -60,6 +62,8 @@ function transformProduct(db: DbProduct): Product {
     price: Number(db.price ?? 0),
     sku: db.sku || undefined,
     active: db.active ?? true,
+    audience: db.audience === 'pf' || db.audience === 'empresa' ? db.audience : 'ambos',
+    priceUnit: db.price_unit || undefined,
   };
 }
 
@@ -70,7 +74,7 @@ export const productsService = {
 
       const { data, error } = await supabase
         .from('products')
-        .select('id, organization_id, name, description, price, sku, active, created_at, updated_at, owner_id')
+        .select('id, organization_id, name, description, price, sku, active, created_at, updated_at, owner_id, audience, price_unit')
         .order('created_at', { ascending: false });
 
       if (error) return { data: [], error };
@@ -89,7 +93,7 @@ export const productsService = {
 
       const { data, error } = await supabase
         .from('products')
-        .select('id, organization_id, name, description, price, sku, active, created_at, updated_at, owner_id')
+        .select('id, organization_id, name, description, price, sku, active, created_at, updated_at, owner_id, audience, price_unit')
         .eq('active', true)
         .order('created_at', { ascending: false });
 
@@ -102,7 +106,7 @@ export const productsService = {
     }
   },
 
-  async create(input: { name: string; price: number; sku?: string; description?: string }): Promise<{ data: Product | null; error: Error | null }> {
+  async create(input: { name: string; price: number; sku?: string; description?: string; audience?: 'pf' | 'empresa' | 'ambos'; priceUnit?: string }): Promise<{ data: Product | null; error: Error | null }> {
     try {
       if (!supabase) return { data: null, error: new Error('Supabase não configurado') };
 
@@ -116,11 +120,13 @@ export const productsService = {
           price: input.price,
           sku: input.sku || null,
           description: input.description || null,
+          audience: input.audience || 'ambos',
+          price_unit: input.priceUnit || null,
           active: true,
           owner_id: sanitizeUUID(user?.id),
           organization_id: organizationId,
         })
-        .select('id, organization_id, name, description, price, sku, active, created_at, updated_at, owner_id')
+        .select('id, organization_id, name, description, price, sku, active, created_at, updated_at, owner_id, audience, price_unit')
         .single();
 
       if (error) return { data: null, error };
@@ -130,7 +136,7 @@ export const productsService = {
     }
   },
 
-  async update(id: string, updates: Partial<{ name: string; price: number; sku?: string; description?: string; active: boolean }>): Promise<{ error: Error | null }> {
+  async update(id: string, updates: Partial<{ name: string; price: number; sku?: string; description?: string; active: boolean; audience: 'pf' | 'empresa' | 'ambos'; priceUnit?: string }>): Promise<{ error: Error | null }> {
     try {
       if (!supabase) return { error: new Error('Supabase não configurado') };
 
@@ -140,6 +146,8 @@ export const productsService = {
       if (updates.sku !== undefined) payload.sku = updates.sku || null;
       if (updates.description !== undefined) payload.description = updates.description || null;
       if (updates.active !== undefined) payload.active = updates.active;
+      if (updates.audience !== undefined) payload.audience = updates.audience;
+      if (updates.priceUnit !== undefined) payload.price_unit = updates.priceUnit || null;
       payload.updated_at = new Date().toISOString();
 
       const { error } = await supabase

@@ -13,14 +13,14 @@ describe('mergeAlertRules', () => {
       resumo_diario: { days: 3 },
     });
     expect(r.lead_parado.days).toBe(5);
-    expect(r.lead_parado.escalate_days).toBe(7);
+    expect(r.lead_parado.escalate_days).toBe(4);
     expect(r.lead_parado.to).toEqual(['gestor']);
     expect(r.parcela_vencida.enabled).toBe(false);
     expect(r.resumo_diario.days).toBeUndefined();
   });
 
   it('limita prazos fora da faixa', () => {
-    expect(mergeAlertRules({ lead_parado: { days: 0 } }).lead_parado.days).toBe(3);
+    expect(mergeAlertRules({ lead_parado: { days: 0 } }).lead_parado.days).toBe(2);
   });
 });
 

@@ -24,7 +24,7 @@ import { normalizePhoneE164 } from '@/lib/phone';
 import { generateFakeContacts } from '@/lib/debug';
 
 
-/** Estado do formulário de lead (CRM TAG). */
+/** Estado do formulário de lead (CRM Tag Saúde). */
 export interface ContactFormState {
   name: string;
   email: string;

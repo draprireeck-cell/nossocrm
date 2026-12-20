@@ -196,7 +196,7 @@ export default function LoginPage() {
                 </div>
 
                 <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
-                    &copy; {new Date().getFullYear()} CRM TAG · Acesso restrito a usuários cadastrados pelo gestor.
+                    &copy; {new Date().getFullYear()} CRM Tag Saúde · Acesso restrito a usuários cadastrados pelo gestor.
                 </p>
             </div>
         </div>

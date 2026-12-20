@@ -33,7 +33,7 @@ export type AlertRules = Record<AlertKey, AlertRule>;
 export const ALERT_DEFAULTS: AlertRules = {
   lead_direcionado: { enabled: true, to: ['vendedor'] },
   solicitacao_pendente: { enabled: true, remind_hours: 24, to: ['gestor'] },
-  lead_parado: { enabled: true, days: 3, escalate_days: 7, to: ['vendedor'], escalate_to: ['gestor'] },
+  lead_parado: { enabled: true, days: 2, escalate_days: 4, to: ['vendedor'], escalate_to: ['gestor'] },
   atividade_vencida: { enabled: true, to: ['vendedor'] },
   parcela_a_vencer: { enabled: true, days: 3, to: ['gestor', 'secretaria'] },
   parcela_vencida: { enabled: true, to: ['gestor', 'secretaria'] },
@@ -56,7 +56,7 @@ export const ALERT_META: Record<AlertKey, { label: string; when: string; roles: 
 
 export const ROLE_LABELS: Record<AlertRole, string> = {
   gestor: 'Gestor',
-  secretaria: 'Secretária',
+  secretaria: 'Operacional',
   vendedor: 'Vendedor responsável',
 };
 

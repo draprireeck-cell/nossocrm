@@ -16,7 +16,7 @@ import {
 
 export type PrimaryNavId = 'boards' | 'contacts' | 'painel' | 'activities' | 'more';
 
-/** Perfis do CRM TAG (gestor = admin). Itens sem `roles` aparecem para todos. */
+/** Perfis do CRM Tag Saúde (gestor = admin). Itens sem `roles` aparecem para todos. */
 export type NavRole = 'admin' | 'secretaria' | 'vendedor';
 
 export interface PrimaryNavItem {
@@ -49,7 +49,7 @@ export interface SecondaryNavItem {
 /** Mirrors non-primary destinations available in the desktop sidebar/user menu. */
 export const SECONDARY_NAV: SecondaryNavItem[] = [
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin'] },
-  { id: 'financeiro', label: 'Financeiro', href: '/financeiro', icon: Wallet, roles: ['admin', 'secretaria'] },
+  { id: 'financeiro', label: 'Financeiro', href: '/financeiro', icon: Wallet, roles: ['admin'] },
   { id: 'materiais', label: 'Materiais', href: '/materiais', icon: FolderOpen },
   { id: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox, roles: ['admin'] },
   { id: 'messaging', label: 'Mensagens', href: '/messaging', icon: MessageSquare, roles: ['admin'] },

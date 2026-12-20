@@ -128,19 +128,19 @@ export const ContactFormModal: React.FC<ContactFormModalProps> = ({
               aria-required="true"
               type="text"
               className="w-full bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500"
-              placeholder="Ex: Dra. Ana Souza"
+              placeholder="Ex: Ana Souza ou Empresa Exemplo Ltda."
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="contact-specialty" className={LABEL_CLASS}>Especialidade</label>
+              <label htmlFor="contact-specialty" className={LABEL_CLASS}>Segmento</label>
               <input
                 id="contact-specialty"
                 type="text"
                 className={INPUT_CLASS}
-                placeholder="Ex: Ortopedia"
+                placeholder="Ex: Família, Professora, Indústria têxtil"
                 value={formData.specialty}
                 onChange={e => setFormData({ ...formData, specialty: e.target.value })}
               />
@@ -231,12 +231,12 @@ export const ContactFormModal: React.FC<ContactFormModalProps> = ({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="contact-crm" className={LABEL_CLASS}>CRM/CFM <span className="normal-case font-normal">(opcional)</span></label>
+              <label htmlFor="contact-crm" className={LABEL_CLASS}>CPF/CNPJ <span className="normal-case font-normal">(opcional)</span></label>
               <input
                 id="contact-crm"
                 type="text"
                 className={INPUT_CLASS}
-                placeholder="Número do CRM"
+                placeholder="Somente números"
                 value={formData.crmNumber}
                 onChange={e => setFormData({ ...formData, crmNumber: e.target.value })}
               />

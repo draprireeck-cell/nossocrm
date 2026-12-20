@@ -102,9 +102,41 @@ export default function SellerPanelPage() {
     };
   }, [rows, panel.data?.commissions]);
 
+  // ---- Meta mensal (definida pelo consultor em Equipe → ficha do vendedor) ---------
+  const [goal, setGoal] = useState<{ sales: number | null; value: number | null } | null>(null);
+  useEffect(() => {
+    if (!supabase || !sellerId) return;
+    let cancelled = false;
+    void supabase
+      .from('seller_details')
+      .select('monthly_goal_sales, monthly_goal_value')
+      .eq('seller_id', sellerId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled) return;
+        const d = (data ?? {}) as { monthly_goal_sales?: number | null; monthly_goal_value?: number | string | null };
+        setGoal({
+          sales: d.monthly_goal_sales ?? null,
+          value: d.monthly_goal_value === null || d.monthly_goal_value === undefined ? null : Number(d.monthly_goal_value),
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sellerId]);
+
+  const month = useMemo(() => {
+    const prefix = todaySP().slice(0, 7);
+    const monthSales = rows.filter((r) => r.status === 'Venda concluída' && (r.sale.contractSignedOn ?? '').startsWith(prefix));
+    return { sales: monthSales.length, value: monthSales.reduce((sum, r) => sum + r.sale.value, 0) };
+  }, [rows]);
+
+  const pct = (done: number, target: number | null | undefined) =>
+    target && target > 0 ? `${Math.min(999, Math.round((done / target) * 100))}% da meta` : 'Sem meta definida';
+
   // ---- Exportação / impressão / WhatsApp ---------------------------------------
   const sheet = () => {
-    const header = ['Lead', 'Especialidade', 'Cidade', 'Telefone', 'Produto', 'Etapa', 'Situação', 'Valor (R$)', 'Recebido (R$)', 'Saldo (R$)', 'Próxima parcela'];
+    const header = ['Lead', 'Segmento', 'Cidade', 'Telefone', 'Produto', 'Etapa', 'Situação', 'Valor (R$)', 'Recebido (R$)', 'Saldo (R$)', 'Próxima parcela'];
     const data = rows.map((r) => [
       r.sale.contactName,
       r.sale.specialty,
@@ -191,7 +223,7 @@ export default function SellerPanelPage() {
             className={btnSecondary}
             disabled={!rows.length}
             onClick={async () => {
-              const mode = await shareSheetOnWhatsApp(sheet(), `Painel de ${seller?.name ?? 'vendedor'} — CRM TAG (${formatDateBR(todaySP())})`);
+              const mode = await shareSheetOnWhatsApp(sheet(), `Painel de ${seller?.name ?? 'vendedor'} — CRM Tag Saúde (${formatDateBR(todaySP())})`);
               if (mode === 'fallback') addToast('Planilha baixada. Anexe o arquivo na conversa do WhatsApp.', 'info');
             }}
           >
@@ -212,6 +244,21 @@ export default function SellerPanelPage() {
             <Kpi label="Recebido" value={formatBRL(totals.received)} tone="positive" />
             <Kpi label="Comissão pendente" value={formatBRL(totals.pending)} tone="warning" />
             <Kpi label="Comissão paga" value={formatBRL(totals.paidComm)} />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <Kpi
+              label="Vendas no mês"
+              value={goal?.sales ? `${month.sales} de ${goal.sales}` : month.sales}
+              hint={pct(month.sales, goal?.sales)}
+              tone={goal?.sales && month.sales >= goal.sales ? 'positive' : 'neutral'}
+            />
+            <Kpi
+              label="Valor mensal vendido no mês"
+              value={goal?.value ? `${formatBRL(month.value)} de ${formatBRL(goal.value)}` : formatBRL(month.value)}
+              hint={pct(month.value, goal?.value)}
+              tone={goal?.value && month.value >= goal.value ? 'positive' : 'neutral'}
+            />
           </div>
 
           <Card title="Meus leads" icon={FileText} bodyClassName="p-0 overflow-x-auto">
