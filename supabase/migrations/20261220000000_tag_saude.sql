@@ -9,7 +9,8 @@
 --  2. Ficha do cliente na venda: PF/empresa, nº de vidas, forma de pagamento,
 --     cadastro no Tenex, onboarding e NPS (o plano é o produto da venda e o
 --     valor mensal é deals.value).
---  3. Produtos com público e unidade de cobrança; planos iniciais do Tag Saúde.
+--  3. Produtos com público e unidade de cobrança; planos iniciais do Tag Saúde
+--     (linha empresarial: Empresa, Empresa VIP, Empresa MO e Empresa VIP MO).
 --  4. Metas mensais por vendedor (definidas pelo consultor, visíveis ao vendedor).
 --  5. Operacional (role 'secretaria'): atualiza vendas para as etapas
 --     administrativas e confirma pagamentos; sem acesso ao Financeiro.
@@ -84,7 +85,9 @@ BEGIN
     ('TAG VIP Individual', E'Todos os benefícios do Essencial\nTelemedicina 24h\nAssistências e reembolso', 89.00, 'pf', 'por mês', true, p_org),
     ('TAG VIP Dependente', E'Todos os benefícios do Essencial\nTelemedicina 24h\nAssistências e reembolso', 69.00, 'pf', 'por dependente, por mês (adicional ao VIP Individual)', true, p_org),
     ('TAG Empresa', E'Atendimento médico\nExames diagnósticos\nDescontos em especialidades', 59.00, 'empresa', 'por colaborador, por mês', true, p_org),
-    ('TAG Empresa Medicina Ocupacional', E'Gestão da saúde ocupacional da empresa\nExames admissionais, periódicos e demissionais\nProgramas e documentações (NRs)', 0, 'empresa', 'sob orçamento', true, p_org);
+    ('TAG Empresa VIP', E'Todos os benefícios do TAG Empresa\nTelemedicina 24h\nAssistências e reembolso', 89.00, 'empresa', 'por colaborador, por mês (valor inicial)', true, p_org),
+    ('TAG Empresa MO (Medicina Ocupacional)', E'Gestão da saúde ocupacional da empresa\nExames admissionais, periódicos e demissionais\nProgramas e documentações (NRs)', 0, 'empresa', 'sob orçamento', true, p_org),
+    ('TAG Empresa VIP MO', E'TAG Empresa VIP com Medicina Ocupacional\nProduto eventual; valor a definir', 0, 'empresa', 'sob orçamento', true, p_org);
 END;
 $$;
 REVOKE ALL ON FUNCTION private.ensure_tag_saude_products(UUID) FROM PUBLIC, anon, authenticated;
