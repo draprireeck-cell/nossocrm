@@ -12,6 +12,7 @@ import {
   UserSquare,
   Wallet,
   FolderOpen,
+  ClipboardList,
 } from 'lucide-react';
 
 export type PrimaryNavId = 'boards' | 'contacts' | 'painel' | 'activities' | 'more';
@@ -36,7 +37,7 @@ export const PRIMARY_NAV: PrimaryNavItem[] = [
   { id: 'more', label: 'Mais', icon: MoreHorizontal },
 ];
 
-export type SecondaryNavId = 'dashboard' | 'financeiro' | 'materiais' | 'inbox' | 'messaging' | 'settings' | 'profile';
+export type SecondaryNavId = 'meus-leads' | 'dashboard' | 'financeiro' | 'materiais' | 'inbox' | 'messaging' | 'settings' | 'profile';
 
 export interface SecondaryNavItem {
   id: SecondaryNavId;
@@ -48,6 +49,7 @@ export interface SecondaryNavItem {
 
 /** Mirrors non-primary destinations available in the desktop sidebar/user menu. */
 export const SECONDARY_NAV: SecondaryNavItem[] = [
+  { id: 'meus-leads', label: 'Meus leads', href: '/meus-leads', icon: ClipboardList },
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin'] },
   { id: 'financeiro', label: 'Financeiro', href: '/financeiro', icon: Wallet, roles: ['admin'] },
   { id: 'materiais', label: 'Materiais', href: '/materiais', icon: FolderOpen },

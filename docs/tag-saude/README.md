@@ -43,3 +43,10 @@ outro banco do zero foi preciso:
 3. A branch tem `git.deploymentEnabled.tag-saude = false` no `vercel.json` para que os
    projetos Vercel das cotas não gerem prévias desta branch com o banco das cotas.
    Ao criar o projeto próprio, remova essa linha nele.
+
+## Distribuição diária de leads (21/12/2026)
+
+- Tabelas `tag_lead_queue_members` (pessoas e cota diária), `tag_lead_assignments` (um lead só pode ter uma pessoa), `tag_lead_convenio_rules` (convênios que nunca entram ou ficam por último) e `tag_lead_holds` (leads segurados até decisão).
+- Função `tag_assign_daily_leads(org, dia)`: completa a cota de cada pessoa ativa no dia, sem repetir lead. Rodar de novo no mesmo dia não distribui mais nada.
+- Tela `/meus-leads`: cada pessoa vê os leads do dia e baixa um PDF com nome, telefone e espaço para anotar. Consultor e operacional escolhem a pessoa; o consultor ajusta a fila e liga cada nome ao usuário do CRM.
+- No banco de teste: 5.138 leads da planilha de pacientes, fila Salete, Dorival, Fran e Ana com 20 por dia, primeiro lote em 22/12/2026 e agendamento em dias úteis às 7h.
