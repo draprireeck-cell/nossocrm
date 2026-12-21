@@ -41,3 +41,14 @@ export function canSeeFinance(role: string | null | undefined): boolean {
 export function canOperate(role: string | null | undefined): boolean {
   return role === 'admin' || role === 'secretaria';
 }
+
+/**
+ * Vendedor não lança no CRM: usa só o próprio painel e a lista de leads do dia.
+ * Rotas liberadas para ele (o resto redireciona para /painel).
+ */
+export const VENDEDOR_ROUTES = ['/painel', '/meus-leads', '/profile'] as const;
+
+export function vendedorCanOpen(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return VENDEDOR_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}

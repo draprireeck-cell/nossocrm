@@ -65,6 +65,7 @@ import { UIChat } from './ai/UIChat';
 
 import { NotificationPopover } from './notifications/NotificationPopover';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { vendedorCanOpen } from '@/lib/tag/roles';
 
 /**
  * Props do componente Layout
@@ -198,6 +199,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     setDebugEnabled(isDebugMode());
   }, []);
 
+  // Tag Saúde: o vendedor só usa o próprio painel e a lista de leads do dia.
+  useEffect(() => {
+    if (profile?.role === 'vendedor' && !vendedorCanOpen(pathname)) router.replace('/painel');
+  }, [profile?.role, pathname, router]);
+
   // If the user signed out (or session expired), leave protected shell ASAP.
   // This prevents rendering fallbacks like "Usuário" while unauthenticated.
   useEffect(() => {
@@ -306,14 +312,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <nav className={`flex-1 p-4 space-y-2 flex flex-col ${sidebarCollapsed ? 'items-center px-2' : ''}`} aria-label="Navegação do sistema">
           {[
             // CRM Tag Saúde: navegação prevista no documento de requisitos, filtrada por perfil.
-            { to: '/contacts', icon: Users, label: 'Leads', prefetch: 'contacts' as const, badge: undefined, roles: ['admin', 'secretaria', 'vendedor'] },
-            { to: '/boards', icon: KanbanSquare, label: 'Régua', prefetch: 'boards' as const, badge: undefined, roles: ['admin', 'vendedor'] },
+            { to: '/contacts', icon: Users, label: 'Leads', prefetch: 'contacts' as const, badge: undefined, roles: ['admin', 'secretaria'] },
+            { to: '/boards', icon: KanbanSquare, label: 'Régua', prefetch: 'boards' as const, badge: undefined, roles: ['admin', 'secretaria'] },
             { to: '/painel', icon: UserSquare, label: 'Painel do vendedor', prefetch: undefined, badge: undefined, roles: ['admin', 'vendedor'] },
             { to: '/meus-leads', icon: ClipboardList, label: 'Meus leads', prefetch: undefined, badge: undefined, roles: ['admin', 'secretaria', 'vendedor'] },
             { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', prefetch: 'dashboard' as const, badge: undefined, roles: ['admin'] },
             { to: '/financeiro', icon: Wallet, label: 'Financeiro', prefetch: undefined, badge: undefined, roles: ['admin'] },
-            { to: '/materiais', icon: FolderOpen, label: 'Materiais', prefetch: undefined, badge: undefined, roles: ['admin', 'secretaria', 'vendedor'] },
-            { to: '/activities', icon: CheckSquare, label: 'Atividades', prefetch: 'activities' as const, badge: undefined, roles: ['admin', 'vendedor'] },
+            { to: '/materiais', icon: FolderOpen, label: 'Materiais', prefetch: undefined, badge: undefined, roles: ['admin', 'secretaria'] },
+            { to: '/activities', icon: CheckSquare, label: 'Atividades', prefetch: 'activities' as const, badge: undefined, roles: ['admin', 'secretaria'] },
             { to: '/inbox', icon: Inbox, label: 'Inbox', prefetch: 'inbox' as const, badge: undefined, roles: ['admin'] },
             { to: '/messaging', icon: MessageSquare, label: 'Mensagens', prefetch: undefined, badge: unreadMessagesCount, roles: ['admin'] },
             { to: '/settings', icon: Settings, label: 'Configurações', prefetch: 'settings' as const, badge: undefined, roles: ['admin'] },

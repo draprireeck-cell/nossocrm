@@ -75,3 +75,4 @@ describe('formatação pt-BR', () => {
     expect(todaySP(new Date('2026-12-08T02:00:00Z'))).toBe('2026-12-07');
   });
 });
+

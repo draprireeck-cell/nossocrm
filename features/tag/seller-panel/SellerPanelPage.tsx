@@ -242,7 +242,7 @@ export default function SellerPanelPage() {
             <Kpi label="Em andamento" value={totals.active} />
             <Kpi label="Vendas concluídas" value={totals.sales} tone="positive" />
             <Kpi label="Recebido" value={formatBRL(totals.received)} tone="positive" />
-            <Kpi label="Comissão pendente" value={formatBRL(totals.pending)} tone="warning" />
+            <Kpi label="Comissão pendente" value={formatBRL(totals.pending)} tone="warning" hint="Paga no dia 5 do mês seguinte, depois da mensalidade paga." />
             <Kpi label="Comissão paga" value={formatBRL(totals.paidComm)} />
           </div>
 
@@ -324,7 +324,7 @@ export default function SellerPanelPage() {
             <Card title="Minhas comissões" icon={Wallet} className="lg:col-span-2" bodyClassName="p-0 overflow-x-auto">
               {panel.data.commissions.length === 0 ? (
                 <div className="p-5">
-                  <Empty>As comissões são geradas a cada parcela recebida.</Empty>
+                  <Empty>A comissão entra quando a mensalidade do cliente é paga e é paga no dia 5 do mês seguinte.</Empty>
                 </div>
               ) : (
                 <table className="w-full">

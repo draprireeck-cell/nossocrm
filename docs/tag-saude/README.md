@@ -50,3 +50,10 @@ outro banco do zero foi preciso:
 - Função `tag_assign_daily_leads(org, dia)`: completa a cota de cada pessoa ativa no dia, sem repetir lead. Rodar de novo no mesmo dia não distribui mais nada.
 - Tela `/meus-leads`: cada pessoa vê os leads do dia e baixa um PDF com nome, telefone e espaço para anotar. Consultor e operacional escolhem a pessoa; o consultor ajusta a fila e liga cada nome ao usuário do CRM.
 - No banco de teste: 5.138 leads da planilha de pacientes, fila Salete, Dorival, Fran e Ana com 20 por dia, primeiro lote em 22/12/2026 e agendamento em dias úteis às 7h.
+
+## Vendedor só no painel (pedido de 20/12/2026)
+
+- O vendedor não lança no CRM: Leads, Régua, Atividades e Materiais saem do menu dele, e qualquer outra página redireciona para `/painel`. Ele usa só o Painel, Meus leads e Perfil.
+- No banco (`20261221010000_tag_saude_vendedor_so_painel.sql`): vendas, fichas de lead e atividades só são alteradas pelo consultor e pelo operacional.
+- Na aba Meus leads, cada pessoa registra a situação da conversa (sem resposta, conversando, interessado, pediu proposta, não quer, número errado) e uma anotação, na tabela `tag_lead_conversations`. A Fran lança a venda.
+- Comissão: aparece como paga no dia 5 do mês seguinte, depois da mensalidade paga.

@@ -15,7 +15,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 
-export type PrimaryNavId = 'boards' | 'contacts' | 'painel' | 'activities' | 'more';
+export type PrimaryNavId = 'boards' | 'contacts' | 'painel' | 'meus-leads' | 'activities' | 'more';
 
 /** Perfis do CRM Tag Saúde (gestor = admin). Itens sem `roles` aparecem para todos. */
 export type NavRole = 'admin' | 'secretaria' | 'vendedor';
@@ -30,10 +30,11 @@ export interface PrimaryNavItem {
 }
 
 export const PRIMARY_NAV: PrimaryNavItem[] = [
-  { id: 'contacts', label: 'Leads', href: '/contacts', icon: Users },
-  { id: 'boards', label: 'Régua', href: '/boards', icon: KanbanSquare, roles: ['admin', 'vendedor'] },
+  { id: 'contacts', label: 'Leads', href: '/contacts', icon: Users, roles: ['admin', 'secretaria'] },
+  { id: 'boards', label: 'Régua', href: '/boards', icon: KanbanSquare, roles: ['admin', 'secretaria'] },
   { id: 'painel', label: 'Painel', href: '/painel', icon: UserSquare, roles: ['admin', 'vendedor'] },
-  { id: 'activities', label: 'Atividades', href: '/activities', icon: CheckSquare, roles: ['admin', 'vendedor'] },
+  { id: 'meus-leads', label: 'Meus leads', href: '/meus-leads', icon: ClipboardList, roles: ['vendedor'] },
+  { id: 'activities', label: 'Atividades', href: '/activities', icon: CheckSquare, roles: ['admin', 'secretaria'] },
   { id: 'more', label: 'Mais', icon: MoreHorizontal },
 ];
 
@@ -49,10 +50,10 @@ export interface SecondaryNavItem {
 
 /** Mirrors non-primary destinations available in the desktop sidebar/user menu. */
 export const SECONDARY_NAV: SecondaryNavItem[] = [
-  { id: 'meus-leads', label: 'Meus leads', href: '/meus-leads', icon: ClipboardList },
+  { id: 'meus-leads', label: 'Meus leads', href: '/meus-leads', icon: ClipboardList, roles: ['admin', 'secretaria'] },
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin'] },
   { id: 'financeiro', label: 'Financeiro', href: '/financeiro', icon: Wallet, roles: ['admin'] },
-  { id: 'materiais', label: 'Materiais', href: '/materiais', icon: FolderOpen },
+  { id: 'materiais', label: 'Materiais', href: '/materiais', icon: FolderOpen, roles: ['admin', 'secretaria'] },
   { id: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox, roles: ['admin'] },
   { id: 'messaging', label: 'Mensagens', href: '/messaging', icon: MessageSquare, roles: ['admin'] },
   { id: 'settings', label: 'Configurações', href: '/settings', icon: Settings, roles: ['admin'] },

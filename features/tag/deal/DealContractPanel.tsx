@@ -79,8 +79,8 @@ export function DealContractPanel({ dealId }: { dealId: string }) {
 
   const role = profile?.role;
   const isGestor = role === 'admin';
-  const isOwner = profile?.id === sale.ownerId;
-  const canEdit = isGestor || isOwner || canOperate(role);
+  // Vendedor não lança: só consultor e operacional editam a venda.
+  const canEdit = isGestor || canOperate(role);
   const canPay = canOperate(role);
   const installments = contract.data?.installments ?? [];
   const paidTotal = installments.filter((i) => i.paidOn).reduce((s, i) => s + Number(i.paidAmount ?? i.amount), 0);
